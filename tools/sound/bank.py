@@ -23,8 +23,8 @@ def harm(y,f0): S=np.abs(np.fft.rfft(y[int(.15*SR):int(.8*SR)]*np.hanning(int(.8
 def even(y,f0,g): n=len(y)+9600; F=np.maximum(np.fft.rfftfreq(n,1/SR),1); G=np.interp(np.log(F),np.log(f0*np.arange(1,HN+1)),g); return np.fft.irfft(np.fft.rfft(y,n)*10**(G/20),n)[:len(y)]
 for note in sorted(seen):
     b=max(seen[note],key=lambda q:min(q[5],5.2*SR)*rms(cut(q)[int(2*SR):int(3*SR)])/rms(cut(q)[int(.2*SR):int(.5*SR)])); y=cut(b); f0=hz(note+b[8]/100); W.append((note,b,y,f0,min(len(y)/SR-.12,4.6),harm(y,f0)))
-for note,b,y,f0,hi,h in W:
-    near=np.array([q[5] for q in W if abs(q[0]-note)<=6]); g=np.clip(np.percentile(near,62,0)-h,-16,20)*.9; g[0]=0; y=even(y,f0,g); y=level(y,.35,30); z,a,l,c=loop(y,f0,min(1.4,hi*.4),hi,min(1.5,hi*.42)); rows.append((0,note,b[8],z,a,l,.25/rms(z[int(.1*SR):int(.5*SR)]))); print('steel',note,'loop',round(l/SR,2),'match',round(c,3),'H2-5',h[1:5].round().astype(int).tolist(),'->',harm(y,f0)[1:5].round().astype(int).tolist())
+for note,b,y,f0,hi,h in W:      # (the high strings are gone early: the loop lies before that, or it pumps)
+    near=np.array([q[5] for q in W if abs(q[0]-note)<=6]); g=np.clip(np.percentile(near,62,0)-h,-16,20)*.9; g[0]=0; y=even(y,f0,g); e=env(y); r0=e[int(.35*SR):int(.40*SR)].mean(); gone=np.where(e[int(.4*SR):]<r0*10**(-27/20))[0]; hi=min(hi,max(1.5,(gone[0]/SR+.38) if len(gone) else 9)); y=level(y,.35,30); z,a,l,c=loop(y,f0,min(1.4,hi*.4),hi,min(1.5,hi*.42)); rows.append((0,note,b[8],z,a,l,.25/rms(z[int(.1*SR):int(.5*SR)]))); print('steel',note,'loop',round(l/SR,2),'match',round(c,3),'H2-5',h[1:5].round().astype(int).tolist(),'->',harm(y,f0)[1:5].round().astype(int).tolist())
 # ---- the rhythm guitar and the bass get a wooden body: some hundred resonances of a box, dense and short, as they are in an old guitar with a curved top; after it the
 # tone is brought to the curve such a guitar has on a record of the time (third octaves from 63 Hz, dB)
 from scipy.signal import fftconvolve,minimum_phase,firwin2

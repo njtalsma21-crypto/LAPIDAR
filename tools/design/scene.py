@@ -217,7 +217,7 @@ c3=spl([(92,498),(60,520),(22,512),(-14,470),(-50,450)],80); tube(np.array([(*U(
 TOR=M('tortoise'); TOR.set(Base_Color=TOR.mix(TOR.rng(TOR.noise(5,det=5,dist=1.4),.42,.60),(.30,.085,.012),(.020,.006,.003)),Roughness=.12,Coat_Weight=1.,Coat_Roughness=.04,Subsurface_Weight=.2)
 q=spl([(-.17,.13),(0,.165),(.17,.13),(.13,-.05),(0,-.21),(-.13,-.05)],80,True); q=q if np.sum(q[:,0]*np.roll(q[:,1],-1)-np.roll(q[:,0],-1)*q[:,1])>0 else q[::-1]; o=flat([q*1.05],.035,.014,TOR,'pick',seg=5); a=U(842,226,WZ); o.location=(a[0],a[1],WZ+.022); o.rotation_euler=(0,0,.75)
 # ================================================================ the jukebox: titles and keys
-CARDS=[('LAZY PALM','four in the bar'),('LOW TIDE','slow swing'),('COCONUT WALK','two step'),('WET SAND','waltz'),('PAPER LANTERN','rumba'),('LAST FERRY','ballad')]; ON=0; JX0,JW,JY=469.2,168.6,(416,492); KYJ=(504,546); JZ=WZ+.30
+CARDS=[('COCONUT WALK','two step'),('LOW TIDE','slow swing'),('LAZY PALM','four in the bar'),('WET SAND','waltz'),('PAPER LANTERN','rumba'),('LAST FERRY','ballad')]; ON=0; JX0,JW,JY=469.2,168.6,(416,492); KYJ=(504,546); JZ=WZ+.30
 def jukebox():
     x0,x1=462,1490; a,b=U(x0,406,JZ),U(x1,555,JZ); w,h=b[0]-a[0],a[1]-b[1]; c=((a[0]+b[0])/2,(a[1]+b[1])/2)
     o=flat([rrect(-w/2,-h/2,w/2,h/2,.20)],.30,.05,BLK,'jukebox',seg=6); o.location=(*c,JZ-.15); o=flat([rrect(-w/2-.02,-h/2-.02,w/2+.02,h/2+.02,.22),rrect(-w/2+.055,-h/2+.055,w/2-.055,h/2-.055,.15)[::-1]],.14,.045,CHROMEW,'jrim',seg=6); o.location=(*c,JZ-.03)
