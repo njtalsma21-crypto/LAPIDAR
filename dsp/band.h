@@ -84,8 +84,8 @@ struct Two {
         if (n < 0 || n > 127 || down[n] == d) return; down[n] = d; nd += d ? 1 : -1; if (d) { if (nd == 1 || !playing) gather = (int)(.022 * SR); else gather = std::max(gather, (int)(.022 * SR)); har->hear(n, .8f); }
         else if (nd > 0 && sinceNew < .16 * SR && gather == 0) gather = 1; else if (nd == 0 && !k->hold && gather == 0) stop(); else if (nd == 0 && gather > 0) quick = true;
     }
-    bool quick = false;
-    void take() { if (nd == 0) { return; } const Chord was = c; c = Chord::of(down, 128); har->chord = c.set; har->root = c.root; grip(); sinceNew = 0; name = c.root << 8 | (c.kind < 0 ? 255 : c.kind); changed = was.set != c.set; turned |= changed;
+    bool quick = false; double resting = 0;
+    void take() { if (nd == 0) { return; } const Chord was = c; c = Chord::of(down, 128); har->play(c.set, c.root, resting / SR); resting = 0; grip(); sinceNew = 0; name = c.root << 8 | (c.kind < 0 ? 255 : c.kind); changed = was.set != c.set; turned |= changed;
         if (!playing) { playing = true; beating = true; fresh = true; if (!rolling) { pos = 0; last = -1e-6; } else { last = ppq - .13; } } else if (changed && sinceHit < .10 * SR) { for (auto &x : s) if (x.on && x.hold < 1 << 27) x.let = .003f; strum(false, false, .85f, .19, 0); if (sinceLow < .10 * SR) { bass(c.root, .95f, 1.5, 0); turned = false; } } }
     void stop() { playing = false; beating = false; for (auto &x : s) if (x.on) x.let = std::max(x.let, .0016f); for (auto &x : l) if (x.on) x.let = std::max(x.let, .0006f); beat = 0; }
     void quiet() { std::fill(down, down + 128, false); nd = 0; gather = 0; stop(); }
@@ -94,7 +94,7 @@ struct Two {
     void hands(bool roll, double q)
     {
         for (auto &x : s) follow(x); for (auto &x : l) follow(x);
-        sinceNew = std::min(sinceNew + STEP, 1 << 28); sinceHit = std::min(sinceHit + STEP, 1 << 28); sinceLow = std::min(sinceLow + STEP, 1 << 28); const auto &r = RHYTHMS[rhythmFor(k->rhythm)]; const double d = pace(r, bpm); tempo = bpm / d; q /= d; if (d != was) { last = roll ? q - 1e-6 : last; was = d; } if (rolling != roll) { if (!roll && nd == 0 && playing) stop(); if (roll) last = q - 1e-6; else { pos = std::ceil(last - 1e-6); last = pos - 1e-6; } rolling = roll; } ppq = q;
+        if (!playing) resting += STEP; sinceNew = std::min(sinceNew + STEP, 1 << 28); sinceHit = std::min(sinceHit + STEP, 1 << 28); sinceLow = std::min(sinceLow + STEP, 1 << 28); const auto &r = RHYTHMS[rhythmFor(k->rhythm)]; const double d = pace(r, bpm); tempo = bpm / d; q /= d; if (d != was) { last = roll ? q - 1e-6 : last; was = d; } if (rolling != roll) { if (!roll && nd == 0 && playing) stop(); if (roll) last = q - 1e-6; else { pos = std::ceil(last - 1e-6); last = pos - 1e-6; } rolling = roll; } ppq = q;
         if (gather > 0 && (gather -= STEP) <= 0) { gather = 0; if (nd > 0) take(); if (quick) { quick = false; if (nd == 0 && !k->hold) stop(); } } if (!playing) return; if (nd == 0 && !k->hold) { stop(); return; }
         double now; if (rolling) { now = q; if (now < last - .01 || now > last + 1) last = now - 1e-6; } else { pos += STEP / SR * tempo / 60; now = pos; }
         if (now > last) { const double b = r.beats; for (int i = 0; i < r.n; i++) { const double w = when(r.e[i], r.feel); const double n0 = std::floor((last - w) / b), n1 = std::floor((now - w) / b); if (n1 > n0) hit(r.e[i]); } last = now; } beat = (float)(now - std::floor(now));

@@ -12,20 +12,49 @@ constexpr unsigned bits(std::initializer_list<int> l) { unsigned m = 0; for (int
 constexpr int NSCALE = 9;
 inline const Scale SCALES[NSCALE] = { { "OFF", 0xfff, 0 }, { "HAWAII", bits({ 0, 2, 4, 7, 9 }), 0 }, { "SIXTH", bits({ 0, 4, 7, 9 }), 0 }, { "HAPA HAOLE", bits({ 0, 2, 3, 4, 7, 9 }), 0 }, { "MAJOR", bits({ 0, 2, 4, 5, 7, 9, 11 }), 0 }, { "MIXOLYDIAN", bits({ 0, 2, 4, 5, 7, 9, 10 }), 0 }, { "MINOR", bits({ 0, 2, 3, 5, 7, 8, 10 }), 1 }, { "MINOR PENTA", bits({ 0, 3, 5, 7, 10 }), 1 }, { "BLUES", bits({ 0, 3, 5, 6, 7, 10 }), 2 } };
 struct Harmony {
-    int tune = 0, tonic = -1, root = 0;      /* the chosen scale and its root (-1: from the chord), the chord's root */
-    /* the notes that are allowed now. On its own the root goes with the chord (a major scale over a minor chord: the major beside it, and the other way round), without a chord it is C. Where the chord
-     * itself has the other third, seventh or fifth, the chord is right */
-    unsigned allowed() const
+    int tune = 0, tonic = -1, root = 0;      /* the chosen scale and its key (-1: heard from the chords), the root of the chord that is held */
+    std::atomic<int> home { -1 }; bool dark = false;      /* the song's key, heard: its major root; the first chord was a minor one */
+    unsigned odd = 0, triad0 = 0; int away = 0;      /* chords in a row whose root is not in the key */
+    /* The rule of CHORD RUN and INSERT COIN: every key owns one note of the SONG's scale and keeps it. A new chord only bends a note that bites, by one semitone; so a key that is let go and struck again
+     * is the same note, and nothing jumps. The key is heard from the first chord and stays. A new one begins with a chord outside of it after a long rest, or with two in a row whose roots are outside (one is only colour) */
+    void play(unsigned set, int r, double rest)
     {
-        if (tune <= 0 || tune >= NSCALE) return 0xfff; const auto &s = SCALES[tune]; auto has = [&](int i) { return (chord >> ((root + i) % 12) & 1) != 0; }; int t = tonic; if (t < 0) { t = chord != 0 ? root : 0; if (chord != 0 && s.kind == 0 && has(3) && !has(4)) t += 3; else if (chord != 0 && s.kind == 1 && has(4)) t += 9; }
-        unsigned m = 0; for (int i = 0; i < 12; i++) if (s.mask >> i & 1) m |= 1u << ((t + i) % 12); if (chord != 0 && s.kind != 2) for (int a : { 3, 10, 6 }) { const unsigned lo = 1u << ((root + a) % 12), hi = 1u << ((root + a + 1) % 12); if ((m & lo) && (m & hi)) continue; if (has(a) && !has(a + 1) && (m & hi)) m = (m & ~hi) | lo; else if (has(a + 1) && !has(a) && (m & lo)) m = (m & ~lo) | hi; } return m;
+        chord = set; root = r; const bool min = (set >> ((r + 3) % 12) & 1) && !(set >> ((r + 4) % 12) & 1); const unsigned triad = 1u << r | 1u << ((r + (min ? 3 : 4)) % 12) | (set & 1u << ((r + 7) % 12));
+        if (home < 0 || (rest > 6 && (major(home) & triad) != triad)) { home = (r + (min ? 3 : 0)) % 12; dark = min; away = 0; odd = triad0 = 0; return; }
+        if (triad == triad0) return; triad0 = triad; if (major(home) >> r & 1) { away = 0; odd = 0; return; } odd |= triad; if (++away < 2) return;
+        auto count = [](unsigned m) { int n = 0; for (; m != 0; m &= m - 1) n++; return n; }; int best = home, w = -1; for (int k = 0; k < 12; k++) { const int v = count(major(k) & odd) * 4 + (k == (r + (min ? 3 : 0)) % 12 ? 2 : 0) + (major(k) >> r & 1); if (v > w) { w = v; best = k; } } home = best; dark = min; away = 0; odd = 0;
     }
-    /* the white keys are the scale, tone by tone, none twice. With a key of its own the root lies on middle C; when the scale goes with the chord, middle C is its first tone from there on up, so
-     * the hand stays where it is and the tones move as little as they can. A black key is the white one on its left: nothing on this keyboard is wrong */
+    int key0() const { const int k = lim(tune, 0, NSCALE - 1); if (tonic >= 0) return tonic; if (home < 0) return 0; return SCALES[k].kind == 1 || (SCALES[k].kind == 2 && dark) ? (home + 9) % 12 : home.load(); }
+    bool has(int i) const { return (chord >> ((root + i) % 12) & 1) != 0; }
+    static bool in(unsigned m, int t, int q) { return (m >> (((q - t) % 12 + 12) % 12) & 1) != 0; }
+    static int walk(unsigned m, int t, int q, int step) { while (!in(m, t, q)) q++; while (step > 0) { do q++; while (!in(m, t, q)); step--; } while (step < 0) { do q--; while (!in(m, t, q)); step++; } return q; }
+    /* where the chord has the other third, seventh or fifth, the chord is right; everything else may stay. Never onto a note another white key has: then the other way, or it stays as a blue one */
+    int bend(int q) const
+    {
+        if (chord == 0) return q; const int i = ((q - root) % 12 + 12) % 12, kind = SCALES[lim(tune, 0, NSCALE - 1)].kind; int d = 0;
+        if (i == 4 && has(3) && !has(4)) d = -1; else if (i == 3 && has(4) && !has(3) && kind != 2) d = 1; else if (i == 11 && has(10) && !has(11)) d = -1; else if (i == 10 && has(11) && !has(10)) d = 1; else if (i == 7 && !has(7)) d = has(6) ? -1 : has(8) ? 1 : 0;
+        if (d == 0) return q; const unsigned m = SCALES[lim(tune, 0, NSCALE - 1)].mask; const int t = key0(); if (!in(m, t, q + d)) return q + d; if (i == 4 && !in(m, t, q + 1)) return q + 1; return q;
+    }
+    int white(int step) const
+    {
+        const auto &s = SCALES[tune]; const int t = key0(); if (tonic >= 0) return walk(s.mask, t, 60 + (t > 6 ? t - 12 : t), step);      /* a chosen key: its root on middle C */
+        /* a heard one: every key as near to its own name as the scale allows */
+        int best = 0; double c = 1e9; for (int k = -3; k <= 3; k++) { double d = 0; for (int i = 0; i < 12; i++) d += std::abs(walk(s.mask, t, 60, i + k) - walk(s.mask, s.kind == 1 ? 9 : 0, 60, i)); if (d < c - .01 || (d < c + .01 && std::abs(k) < std::abs(best))) { c = d; best = k; } } return walk(s.mask, t, 60, step + best);
+    }
+    /* a black key owns a note too, one between its two white ones: the blue note of the scale, else one of the song's key; where there is none, it is the white one on its left. It gives way to the chord by a semitone as well */
+    int black(int step) const
+    {
+        const int a0 = white(step), b0 = white(step + 1), a = bend(a0), b = bend(b0), kind = SCALES[tune].kind, t = key0(); int q = a0, w = 0;
+        for (int n = a0 + 1; n < b0; n++) { const int i = ((n - t) % 12 + 12) % 12; const bool mine = (kind == 0 || (kind == 2 && !dark) ? major(t) : major((t + 3) % 12)) >> ((n + 120) % 12) & 1; const int v = i == (kind == 0 ? 3 : kind == 1 ? 6 : 4) ? 4 : kind == 0 && i == 10 ? 3 : mine ? 2 : i == 6 ? 1 : 0; if (v > w) { w = v; q = n; } }
+        auto of = [&](int n) { return has(((n - root) % 12 + 12) % 12); }; if (chord == 0) return q; if (q == a0) return a == a0 && a + 1 < b && of(a + 1) ? a + 1 : a;
+        if (!of(q)) { const int i = ((q - root) % 12 + 12) % 12, r = bend(q); if (r != q) q = r; else if (i == 1 || (i == 11 && !has(11))) q += of(q - 1) ? -1 : of(q + 1) ? 1 : 0; } return lim(q, a, b);
+    }
+    /* what the melody may rest on now: the white keys' notes and the chord's */
+    unsigned allowed() const { if (tune <= 0 || tune >= NSCALE) return 0xfff; unsigned m = chord; const int t = key0(); for (int i = 0; i < 12; i++) if (SCALES[tune].mask >> i & 1) m |= 1u << ((bend(60 + t + i) + 120) % 12); return m; }
     int fit(int n) const
     {
-        const unsigned m = allowed(); if (m == 0xfff) return n; static const int W[12] = { 0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6 }; int step = 7 * (n / 12 - 5) + W[n % 12]; int q = 60; if (tonic >= 0) q += tonic > 6 ? tonic - 12 : tonic; auto in = [&](int i) { return (m >> ((i + 120) % 12) & 1) != 0; };
-        while (!in(q)) q++; while (step > 0) { do q++; while (!in(q)); step--; } while (step < 0) { do q--; while (!in(q)); step++; } while (q > 98) q -= 12; while (q < 28) q += 12; return q;
+        if (tune <= 0 || tune >= NSCALE) return n; static const int W[12] = { 0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6 }; static const bool B[12] = { false, true, false, true, false, false, true, false, true, false, true, false };
+        const int step = 7 * (n / 12 - 5) + W[n % 12]; int q = B[n % 12] ? black(step) : bend(white(step)); for (int w = white(step); w > 96; w -= 12) q -= 12; for (int w = white(step); w < 29; w += 12) q += 12; return q;
     }
     unsigned chord = 0; float hist[12] = {}; int key = -1; unsigned scale = 0xfff;
     static unsigned major(int k) { unsigned m = 0; for (int i : { 0, 2, 4, 5, 7, 9, 11 }) m |= 1u << ((k + i) % 12); return m; }
@@ -33,7 +62,7 @@ struct Harmony {
     {
         for (auto &h : hist) h *= .965f; hist[note % 12] += w; float best = -1; int b = 0; for (int k = 0; k < 12; k++) { const unsigned m = major(k); float s = .30f * hist[k] + .14f * hist[(k + 7) % 12]; for (int i = 0; i < 12; i++) if (m >> i & 1) s += hist[i]; if (k == key) s *= 1.04f; if (s > best) { best = s; b = k; } } key = b; scale = major(b);
     }
-    void forget() { chord = 0; key = -1; scale = 0xfff; std::fill(hist, hist + 12, 0.f); }
+    void forget() { chord = 0; home = -1; dark = false; away = 0; odd = triad0 = 0; key = -1; scale = 0xfff; std::fill(hist, hist + 12, 0.f); }
     /* the k-th voice under a note: from the chord, without one from the key */
     int under(int n, int k) const
     {
@@ -100,7 +129,7 @@ struct Steel {
     void pedal(bool d) { foot = d; if (!d) for (auto &x : v) if (x.on && x.foot) { x.foot = false; x.let = .00036f; } }
     void quiet() { nh = 0; foot = false; for (auto &x : v) if (x.on) { x.held = x.foot = false; x.let = .001f; } }
     bool single() const { int n = 0; for (auto &x : v) n += x.on && x.held && x.lead == -1; return n == 1; }
-    void chordChanged() { for (int i = 0; i < NV; i++) if (v[i].on && v[i].held && v[i].lead == -1) { if (v[i].age < SR * .09) if (const int m = har->fit(v[i].key); m != v[i].midi) { glideTo(v[i], v[i].key, pitchOf(m), m); v[i].len = .03; } bool has = false; for (auto &x : v) has |= x.on && x.held && x.lead == i; if (has) harmonise(i, true); else if (k->strings > 1 && v[i].age < SR * .09 && !(k->mpe && v[i].ch > 1) && single()) harmonise(i, false); }      /* (both hands at once: the chord is known a moment later) */ }
+    void chordChanged() { for (int i = 0; i < NV; i++) if (v[i].on && v[i].held && v[i].lead == -1) { if (const int m = har->fit(v[i].key); har->tune > 0 && m != v[i].midi) { const bool young = v[i].age < SR * .09; glideTo(v[i], v[i].key, pitchOf(m), m); if (young) v[i].len = .03; }      /* (a held note that bites goes along, so the key and what is heard stay one) */ bool has = false; for (auto &x : v) has |= x.on && x.held && x.lead == i; if (has) harmonise(i, true); else if (k->strings > 1 && v[i].age < SR * .09 && !(k->mpe && v[i].ch > 1) && single()) harmonise(i, false); }      /* (both hands at once: the chord is known a moment later) */ }
     bool busy() const { for (auto &x : v) if (x.on) return true; return false; }
     void hands()      /* every STEP samples */
     {
