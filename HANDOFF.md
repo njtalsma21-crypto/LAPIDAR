@@ -23,6 +23,7 @@ Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitar
 - Gemeinsam: Zwischenschlag auf der Triole (0,65 bis 0,7 Schlaege nach dem Schlag), 8 bis 11 dB leiser, nicht jedes Mal. Bass zwischen C2 und B2, auf 1 Grundton, auf 3 die Quinte darunter; neuer Akkord mitten im Takt: zuerst sein Grundton. Griffe D3 bis E4, vier Saiten. Kurze Akkorde: nach rund 140 ms -10 dB.
 - COCONUT WALK ist abgenommen ("perfekt"), steht auf Karte 1 und ist der Massstab: gleiches Tempo (Heimat 96), gleicher Klang, jede andere Karte eine andere Spielart: 2 Gitarre antwortet nur, 3 Bass geht, Gitarre mit drei Fingern, 4 Walzer, 5 Rumba, 6 Ballade (Heimat 58, dicht: Triolen laufen durch). Kartennamen im Bild tauschen: `tools/design/swapcards.py`.
 - Jeder Rhythmus hat ein Heimattempo (`home`); ab dem 1,41-Fachen laeuft er halb so schnell, bleibt aber im Raster des Songs. LOOSE = wie menschlich: Anschlag mal tief zuerst, mal hoch, mal zusammen (`strum`, `harmonise`), kleines gemeinsames Schwanken (`sway`), nie zweimal dieselbe Steel-Aufnahme.
+- Spielweise der Steel nach der vierten Vorlage (gemessen): zwei Saiten = Sexten, drei = Dreiklang, das Rohr schiebt den ganzen Griff parallel (`under()`); Rutscher 0,2 s (1 Bund) bis 0,5 s; Phrasenanfang einen ganzen Bund tiefer, kurz liegen, dann hoch, nie in Laeufen; Vibrato 5,3 Hz ab 0,3 s, 12 bis 34 Cent; Anschlag weich (10 bis 20 ms).
 - Steel: ueber 4 kHz fast nichts, leicht ueberfahren, Vibrato 5,4 Hz erst nach 0,8 s. Vorlagen und Rohaufnahmen gehoeren nie ins Repo.
 
 ## GUI
