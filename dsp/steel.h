@@ -20,7 +20,13 @@ struct Harmony {
         if (tune <= 0 || tune >= NSCALE) return 0xfff; const auto &s = SCALES[tune]; auto has = [&](int i) { return (chord >> ((root + i) % 12) & 1) != 0; }; int t = tonic; if (t < 0) { t = chord != 0 ? root : 0; if (chord != 0 && s.kind == 0 && has(3) && !has(4)) t += 3; else if (chord != 0 && s.kind == 1 && has(4)) t += 9; }
         unsigned m = 0; for (int i = 0; i < 12; i++) if (s.mask >> i & 1) m |= 1u << ((t + i) % 12); if (chord != 0 && s.kind != 2) for (int a : { 3, 10, 6 }) { const unsigned lo = 1u << ((root + a) % 12), hi = 1u << ((root + a + 1) % 12); if ((m & lo) && (m & hi)) continue; if (has(a) && !has(a + 1) && (m & hi)) m = (m & ~hi) | lo; else if (has(a + 1) && !has(a) && (m & lo)) m = (m & ~lo) | hi; } return m;
     }
-    int fit(int n) const { const unsigned m = allowed(); for (int d = 0; d < 7; d++) for (int q : { n + d, n - d }) if (q >= 0 && q < 128 && (m >> (q % 12) & 1)) return q; return n; }
+    /* the white keys are the scale, tone by tone, none twice. With a key of its own the root lies on middle C; when the scale goes with the chord, middle C is its first tone from there on up, so
+     * the hand stays where it is and the tones move as little as they can. A black key is the white one on its left: nothing on this keyboard is wrong */
+    int fit(int n) const
+    {
+        const unsigned m = allowed(); if (m == 0xfff) return n; static const int W[12] = { 0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6 }; int step = 7 * (n / 12 - 5) + W[n % 12]; int q = 60; if (tonic >= 0) q += tonic > 6 ? tonic - 12 : tonic; auto in = [&](int i) { return (m >> ((i + 120) % 12) & 1) != 0; };
+        while (!in(q)) q++; while (step > 0) { do q++; while (!in(q)); step--; } while (step < 0) { do q--; while (!in(q)); step++; } while (q > 98) q -= 12; while (q < 28) q += 12; return q;
+    }
     unsigned chord = 0; float hist[12] = {}; int key = -1; unsigned scale = 0xfff;
     static unsigned major(int k) { unsigned m = 0; for (int i : { 0, 2, 4, 5, 7, 9, 11 }) m |= 1u << ((k + i) % 12); return m; }
     void hear(int note, float w)
@@ -36,7 +42,7 @@ struct Harmony {
         if (key < 0) return -1; int seen = 0; for (float h : hist) seen += h > .25f; if (seen < 4) return -1;      /* (too little heard to know the key: one string alone) */ for (int m : { k == 1 ? n - 3 : n - 8, k == 1 ? n - 4 : n - 9 }) if (scale >> ((m + 120) % 12) & 1) return m; return -1;
     }
 };
-struct Knobs { float slide = .46f, glide = .3f, vib = .55f, sustain = .66f, guitar = .62f, bass = .7f, swing = .55f, loose = .42f, dirt = .74f, tremolo = .18f, spring = .33f, room = .27f, tone = .8f; bool bar = false, magnet = true, solo = false, hold = false, mpe = false, spread = false; int strings = 2, rhythm = 0, split = 60, uke = 0; };
+struct Knobs { float slide = .46f, glide = .3f, vib = .55f, sustain = .66f, guitar = .62f, bass = .7f, swing = .55f, loose = .42f, dirt = .74f, tremolo = .18f, spring = .33f, room = .27f, tone = .8f; bool bar = false, magnet = true, solo = false, hold = false, mpe = false, spread = false; int strings = 2, rhythm = 0, split = 60; };
 struct Shown { std::atomic<float> loud { 0 }, fret { -1 }; };
 constexpr int OPEN[6] = { 48, 52, 55, 57, 60, 64 };      /* C6, as they tuned them; for the picture */
 struct Steel {

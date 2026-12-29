@@ -9,7 +9,9 @@ Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitar
 
 ## Code
 - `dsp/base.h` Tonbank, Filter. `dsp/steel.h` das Rohr: Taste zu gehaltener Taste = Rutscher ohne Anschlag, unter 50 ms = Akkord, WHEEL auf BAR = Mod-Rad ist das Rohr (+12), MAGNET zieht auf Akkord oder Tonart, STRINGS = Saiten darunter. `dsp/band.h` Akkorde, sechs Rhythmen, Zusammenspiel mit dem Song. `dsp/lapidar.h` Amp, Tremolo, Feder, Raum, Pegel.
-- `dsp/uke.h` die Ukulele: gerechnet (vier Nylonsaiten, G C E A), sucht sich echte Griffe, spielt von selbst auf den Karten 3 bis 6 (Parameter UKULELE: AUTO, ALWAYS, OFF). SCALE und KEY in `Harmony::fit` (steel.h): nur die Melodie, KEY auf AUTO geht mit dem Akkord. Alle drei im Menue des Displays.
+- SCALE und KEY (Menue des Displays): `Harmony::fit` in steel.h. Weisse Tasten = Skala, Ton fuer Ton, keiner doppelt; schwarze = die weisse links davon. KEY AUTO geht mit dem Akkord. Eine gerechnete Ukulele gab es kurz, abgelehnt (klang nach Computer).
+- Klang der Begleitung (`tools/sound/bank.py`): je 42 harte und weiche Toene vom Halstonabnehmer, Holzkorpus und Klangkurve schon eingerechnet; `some()` nimmt nie zweimal denselben. `Record` in lapidar.h: eine alte Platte ueber allem (Verdichtung, Saettigung, Grenze bei 4,7 kHz, Gleichlauf, etwas Staub). Alles soll EIN Klang sein, nichts nach Alleinunterhalter.
+- Besser geht es nur mit echten Akkordschlaegen vom Gitarristen (kurz abgestoppt, mit Plektrum).
 - `src/PluginProcessor.*` Huelle wie bei MOLLOCH (48 kHz innen, Ringpuffer). `src/PluginEditor.*` GUI: `panel.jpg`, darauf Lichter, Schalter, 3 x 48 Reglerbilder, Rohr. Masse wie in `tools/design/scene.py`.
 - `tools/sound/bank.py ../molloch/res/tones` macht `res/tones`. `tools/sound/play.cpp` spielt eine Textdatei ab (Zeilen `t on n v`, `t off n`, `t set NAME WERT`, `t end`).
 
