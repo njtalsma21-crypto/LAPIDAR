@@ -31,7 +31,7 @@ struct Chord {
     int fifth() const { for (int i : { 7, 6, 8 }) if (set >> ((root + i) % 12) & 1) return i; return 7; }
 };
 struct Two {
-    struct Str { Reader rd; double r = 1; float g = 0, out = 1, let = 0, a = 1; int wait = 0, hold = 0; bool on = false, ring = false; float tail = 0; } s[28]; struct Low { Reader rd; double r = 1; float g = 0, a = 0, fall = 1, out = 1, let = 0; int hold = 0, wait = 0; bool on = false; } l[3]; int ln = 0, sn = 0;
+    struct Str { Reader rd; int midi = -1; float was = 0; double r = 1; float g = 0, out = 1, let = 0, a = 1; int wait = 0, hold = 0; bool on = false, ring = false; float tail = 0; } s[28]; struct Low { Reader rd; int midi = -1; float was = 0; double r = 1; float g = 0, a = 0, fall = 1, out = 1, let = 0; int hold = 0, wait = 0; bool on = false; } l[3]; int ln = 0, sn = 0;
     const Tank *tank = nullptr; const Knobs *k = nullptr; Harmony *har = nullptr; const float *semis = nullptr; Rng dice { 77 }; bool down[128] = {}; int nd = 0; Chord c; bool playing = false, rolling = false, fresh = false; double pos = 0, bpm = 81, ppq = 0, last = 0; int gather = 0, sinceNew = 1 << 28, sinceHit = 1 << 28; int voice[4] = { 48, 53, 57, 60 }, nv = 0; bool walked = false; std::atomic<int> name { -1 }, lamp { 0 }; std::atomic<float> beat { 0 }; bool changed = false; std::atomic<bool> beating { false };
     void prepare(const Tank *t, const Knobs *q, Harmony *h) { tank = t; k = q; har = h; for (auto &x : s) x.on = false; for (auto &x : l) x.on = false; std::fill(down, down + 128, false); nd = 0; playing = false; beating = false; gather = 0; c = {}; nv = 0; name = -1; lamp = 0; }
     /* a grip in the middle of the neck, near to the one before */
@@ -44,13 +44,13 @@ struct Two {
     }
     void bass(int pc, float force, double beats, int wait)
     {
-        int n = 31 + ((pc - 31) % 12 + 12) % 12; if (n > 40) n -= 12; if (n < 28) n += 12; const auto *t = tank->near(BASS, n); if (t == nullptr) return; for (auto &x : l) if (x.on) x.let = .0009f; auto &x = l[ln]; ln = (ln + 1) % 3; x.rd.start(*tank, t); x.r = semi(n + (semis ? (double)semis[n] : 0.) - t->note); x.g = t->gain * force; x.a = 0; x.fall = (float)std::pow(10., -8.5 / 20 / SR); x.out = 1; x.let = 0; x.hold = (int)(beats * 60 / bpm * SR); x.wait = wait; x.on = true;
+        int n = 31 + ((pc - 31) % 12 + 12) % 12; if (n > 40) n -= 12; if (n < 28) n += 12; const auto *t = tank->near(BASS, n); if (t == nullptr) return; for (auto &x : l) if (x.on) x.let = .0009f; auto &x = l[ln]; ln = (ln + 1) % 3; x.midi = n; x.was = semis ? semis[n] : 0; x.rd.start(*tank, t); x.r = semi(n + (semis ? (double)semis[n] : 0.) - t->note); x.g = t->gain * force; x.a = 0; x.fall = (float)std::pow(10., -8.5 / 20 / SR); x.out = 1; x.let = 0; x.hold = (int)(beats * 60 / bpm * SR); x.wait = wait; x.on = true;
     }
     void strum(bool up, bool ring, float force, double secs, int wait)
     {
         for (auto &x : s) if (x.on) x.let = std::max(x.let, .004f); const int n = nv; const double gap = ring ? .021 : .0080; int o = up ? std::max(0, n - 3) : 0;
-        for (int i = o; i < n; i++) { const int at = up ? n - 1 - (i - o) : i; const auto *t = tank->near(CHOP, voice[at]); if (t == nullptr) continue; auto &x = s[sn]; sn = (sn + 1) % 28; x.rd.start(*tank, t); x.r = semi(voice[at] + (semis ? (double)semis[voice[at]] : 0.) - t->note); x.g = t->gain * force * (1 + .10f * dice.b()); x.wait = wait + (int)((i - o) * gap * SR); x.hold = (int)((secs + .008 * dice.b() * k->loose * 2) * SR) - (int)((i - o) * gap * SR); x.ring = ring; x.out = 1; x.let = 0; x.a = 1; x.on = true; x.tail = 0; }
-        const auto *t = tank->near(up ? UP : DOWN, 0, &dice); if (t != nullptr) { auto &x = s[sn]; sn = (sn + 1) % 28; x.rd.start(*tank, t); x.r = 1; x.g = -t->gain * force * .5f; x.wait = wait; x.hold = 1 << 28; x.ring = true; x.out = 1; x.let = 0; x.on = true; }      /* (a negative gain: the pick's click, it goes its own way) */
+        for (int i = o; i < n; i++) { const int at = up ? n - 1 - (i - o) : i; const auto *t = tank->near(CHOP, voice[at]); if (t == nullptr) continue; auto &x = s[sn]; sn = (sn + 1) % 28; x.midi = voice[at]; x.was = semis ? semis[voice[at]] : 0; x.rd.start(*tank, t); x.r = semi(voice[at] + (semis ? (double)semis[voice[at]] : 0.) - t->note); x.g = t->gain * force * (1 + .10f * dice.b()); x.wait = wait + (int)((i - o) * gap * SR); x.hold = (int)((secs + .008 * dice.b() * k->loose * 2) * SR) - (int)((i - o) * gap * SR); x.ring = ring; x.out = 1; x.let = 0; x.a = 1; x.on = true; x.tail = 0; }
+        const auto *t = tank->near(up ? UP : DOWN, 0, &dice); if (t != nullptr) { auto &x = s[sn]; sn = (sn + 1) % 28; x.midi = -1; x.rd.start(*tank, t); x.r = 1; x.g = -t->gain * force * .5f; x.wait = wait; x.hold = 1 << 28; x.ring = true; x.out = 1; x.let = 0; x.on = true; }      /* (a negative gain: the pick's click, it goes its own way) */
     }
     void hit(const Ev &e)
     {
@@ -69,8 +69,10 @@ struct Two {
     void stop() { playing = false; beating = false; for (auto &x : s) if (x.on) x.let = std::max(x.let, .0016f); for (auto &x : l) if (x.on) x.let = std::max(x.let, .0006f); beat = 0; }
     void quiet() { std::fill(down, down + 128, false); nd = 0; gather = 0; stop(); }
     bool busy() const { if (playing || gather > 0) return true; for (auto &x : s) if (x.on) return true; for (auto &x : l) if (x.on) return true; return false; }
+    template <class T> void follow(T &x) { if (!x.on || x.midi < 0) return; const float to = semis ? semis[x.midi] : 0, d = (to - x.was) * .05f; if (std::abs(d) > 1e-6f) { x.was += d; x.r *= semi(d); } }      /* (the scale has changed) */
     void hands(bool roll, double q)
     {
+        for (auto &x : s) follow(x); for (auto &x : l) follow(x);
         sinceNew = std::min(sinceNew + STEP, 1 << 28); sinceHit = std::min(sinceHit + STEP, 1 << 28); if (rolling != roll) { if (!roll && nd == 0 && playing) stop(); if (roll) last = q - 1e-6; else { pos = std::ceil(last - 1e-6); last = pos - 1e-6; } rolling = roll; } ppq = q;
         if (gather > 0 && (gather -= STEP) <= 0) { gather = 0; if (nd > 0) take(); if (quick) { quick = false; if (nd == 0 && !k->hold) stop(); } } if (!playing) return; if (nd == 0 && !k->hold) { stop(); return; }
         const auto &r = RHYTHMS[rhythmFor(k->rhythm)]; double now; if (rolling) { now = q; if (now < last - .01 || now > last + 1) last = now - 1e-6; } else { pos += STEP / SR * bpm / 60; now = pos; }
