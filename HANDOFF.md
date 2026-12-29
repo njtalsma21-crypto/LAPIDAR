@@ -1,11 +1,11 @@
 # LAPIDAR - Stand 29.12.2026
 
-Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitarre und Bass), die dem gehaltenen Akkord folgt. Erste spielbare Version als Test-PR (Labels `test` und `hold`, baut nur Windows). Klangskizze, GUI, Spielweise, alle sechs Rhythmen und die HIGH-Taste sind abgenommen. Es fehlt nur das Wort zur Veroeffentlichung.
+Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitarre und Bass), die dem gehaltenen Akkord folgt. Klangskizze, GUI, Spielweise, alle sechs Rhythmen und die HIGH-Taste sind abgenommen.
 
 ## Naechste Schritte
-1. Freigabe abwarten ("kann raus"). Dann zuerst Punkt 3, danach: Labels `test` und `hold` weg, dann Release (1.0 durch [major] in CHANGES.md), Homepage-Karte, Manual, Discord-Text.
-2. Echte Aufnahmen mit dem Metallrohr (Ordner LAPSTEEL REC auf dem Desktop), zuerst nur die G-Saite, Hals und Steg: Bund 3 5 7 9 12 15 ausklingen lassen; Slides 5-6 6-5 5-7 7-5 5-9 9-5 5-12 12-5, je langsam und schnell; Rohr-Vibrato Bund 7 und 12; eine Datei Geraeusche. Auf Scheppern pruefen, dann alle Saiten. Sie ersetzen Art 0 in `tools/sound/bank.py`.
-3. Vor dem Release: unabhaengiger Pruefer (Skill), Zeichenzeit unter Windows messen, Namen im Markenregister pruefen (Websuche: nichts gefunden).
+1. Freigegeben am 29.12.2026 ("kann raus"): 1.0 kommt von allein nach dem gruenen Build (Mac, Linux, Windows). Homepage: Entwurfs-PR mit `after-release`, der Postbote schaltet ihn frei, der Discord-Post folgt aus den Notizen.
+2. Spaeter, als Update: echte Aufnahmen mit dem Metallrohr (Ordner LAPSTEEL REC auf dem Desktop), zuerst nur die G-Saite, Hals und Steg: Bund 3 5 7 9 12 15 ausklingen lassen; Slides 5-6 6-5 5-7 7-5 5-9 9-5 5-12 12-5, je langsam und schnell; Rohr-Vibrato Bund 7 und 12; eine Datei Geraeusche. Auf Scheppern pruefen, dann alle Saiten. Sie ersetzen Art 0 in `tools/sound/bank.py`.
+3. Geprueft vor dem Release: unabhaengiger Pruefer (D im Neonschild neu, schwarzer Punkt weg, Texte), Zeichenzeit unter Windows 5 bis 18 ms pro Bild (`tools/paint_bench.cpp`), Name: Websuche ohne Fund, amtliche Register nicht direkt abgefragt.
 
 ## Code
 - `dsp/base.h` Tonbank, Filter. `dsp/steel.h` das Rohr: Taste zu gehaltener Taste = Rutscher, die Saite wird dabei neu gezupft (`again()`: frisch = weich, verklungen = deutlich; schnelle Tasten, unter 0,19 s Abstand, auch kurz losgelassen: EIN durchgehender Slide mit einem Zupfen, `flowTo()`, das Rohr behaelt sein Tempo), unter 50 ms = Akkord, WHEEL auf BAR = Mod-Rad ist das Rohr (+12), MAGNET zieht auf Akkord oder Tonart, STRINGS = Saiten darunter. `dsp/band.h` Akkorde, sechs Rhythmen, Zusammenspiel mit dem Song. `dsp/lapidar.h` Amp, Tremolo, Feder, Raum, Pegel.

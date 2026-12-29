@@ -12,5 +12,7 @@ An old, slightly dirty Hawaiian steel guitar as an instrument plugin. One hand h
 - One, two or three strings under the bar, MPE, scales by MTS-ESP.
 - Real guitar strings, a tired valve amp with a spring, a small room.
 
-Not released yet. License: GPL-3.0-or-later.
+Windows (VST3), Mac (VST3, AU, app) and Linux (VST3, LV2, app): https://swtdr34mz-afk.github.io
+
+License: GPL-3.0-or-later.
 The panel uses the typeface Josefin Sans (SIL Open Font License 1.1).

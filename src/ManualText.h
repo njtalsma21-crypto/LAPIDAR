@@ -26,7 +26,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "Key: AUTO", "The white keys, C major and A minor, until your chords clearly belong to another key. Or choose it yourself. Every key plays the note of its own name or the one beside it." },
     { 'R', "MAGNET, STRINGS", "They keep to the scale as well." },
     { 'H', "The bar", "" },
-    { 'R', "SLIDE", "A phrase begins one fret too low, rests there and is pushed up." },
+    { 'R', "SLIDE", "A phrase begins a fret too low, now and then two, rests there and is pushed up." },
     { 'R', "GLIDE", "How long the way takes from a held note to the next." },
     { 'R', "WHEEL on BAR", "The mod wheel is the bar. Hold a note and push: up to an octave higher, without a new pick. With MAGNET on it settles on a note that fits." },
     { 'R', "STRINGS", "One string; two, the sixths of the islands; three, the chord. The bar slides them together." },

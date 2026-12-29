@@ -102,7 +102,7 @@ def letter(c,x,y,w,h):      # x,y = upper left
     if c=='M': return [rounded([(L,B),(L,T),(L+w*.5,Mi+h*.12),(R,T),(R,B)],w*.13)]
     if c=='R': return [rounded([(L,B),(L,T),(R,T),(R,T+h*.50),(L+w*.20,T+h*.50)],r*.92),np.array([(L+w*.50,T+h*.60),(R,B)])]
     if c=='N': return [rounded([(L,B),(L,T),(R,B),(R,T)],w*.16)]
-    if c=='D': return [rounded([(L,T+h*.10),(L,B),(R,B),(R,T),(L+w*.16,T)],r)]
+    if c=='D': return [np.vstack([rounded([(L,B),(L,T),(L+w*.45,T)],w*.10),rounded([(L+w*.46,T),(R,T),(R,B),(L+w*.20,B)],w*.50)])]      # (a straight stem and a bow: with round corners on the left it read as a U)
 NAME='LAPIDAR'; NY,NW,NH,GAP=50,59,88,33; adv=lambda c:(5 if c=='I' else NW)+GAP; tot=sum(adv(c) for c in NAME)-GAP; x_=498+(626-tot)/2
 for c in NAME:
     for P in letter(c,x_,NY,NW,NH): neon(P,hold=(.22,.80) if len(P)>2 else (.5,))
