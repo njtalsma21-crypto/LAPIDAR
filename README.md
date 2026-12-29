@@ -11,3 +11,4 @@ An old, slightly dirty Hawaiian steel guitar as an instrument plugin. One hand h
 - Real guitar strings, a tired valve amp with a spring, a small room.
 
 Not released yet. License: GPL-3.0-or-later.
+The panel uses the typeface Josefin Sans (SIL Open Font License 1.1).
