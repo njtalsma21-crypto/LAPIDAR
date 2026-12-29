@@ -12,7 +12,7 @@ struct Ev { float at; char what; float force, len, often = 1; };
 struct Rhythm { const char *name, *sub; float beats, home, feel; int n; Ev e[26]; };
 inline const Rhythm RHYTHMS[6] = {
     /* the old records: every beat stopped short, the off beat a dragging triplet, the bass from the root down to the fifth */
-    { "LAZY PALM", "four in the bar", 4, 80, 1, 11, { { 0, 'b', 1.f, 1.96f }, { 2, 'f', .94f, 1.96f }, { 0, 'c', .90f, .132f }, { 1, 'c', 1.f, .146f }, { 2, 'c', .88f, .132f }, { 3, 'c', 1.f, .128f }, { .5f, 'u', .36f, .085f, .45f }, { 1.5f, 'u', .36f, .085f, .75f }, { 2.5f, 'u', .26f, .080f, .22f }, { 3.5f, 'u', .34f, .085f, .70f }, { .5f, 'b', .34f, .30f, .35f } } },
+    { "LAZY PALM", "four in the bar", 4, 80, 1, 11, { { 0, 'b', 1.f, 1.96f }, { 2, 'f', .94f, 1.96f }, { 0, 'c', .90f, .132f }, { 1, 'c', 1.f, .146f }, { 2, 'c', .88f, .132f }, { 3, 'c', 1.f, .128f }, { .5f, 'u', .36f, .085f, .45f }, { 1.5f, 'u', .36f, .085f, .75f }, { 2.5f, 'u', .26f, .080f, .22f }, { 3.5f, 'u', .34f, .085f, .70f }, { .5f, 'b', .40f, 1.32f, .35f } } },
     /* the bass with a run-up: boom, chick, ba-boom, chick, ba- */
     { "LOW TIDE", "slow swing", 4, 84, 1.35f, 10, { { 0, 'b', 1.f, 1.40f }, { 1.5f, 'a', .64f, .30f, .92f }, { 2, 'f', .96f, 1.40f }, { 3.5f, 'a', .60f, .30f, .85f }, { 0, 'c', .62f, .165f }, { 1, 'c', 1.f, .150f }, { 2, 'c', .62f, .165f }, { 3, 'c', 1.f, .135f }, { 1.5f, 'u', .34f, .085f, .55f }, { 3.5f, 'u', .36f, .085f, .70f } } },
     /* bass and chord take turns, the chord rolls over the strings and rings; every second bar the bass walks */
@@ -22,7 +22,7 @@ inline const Rhythm RHYTHMS[6] = {
     /* the dance floor under the lanterns, round 1960: long, long, short in the bass, straight strokes above it */
     { "PAPER LANTERN", "rumba", 4, 108, .12f, 10, { { 0, 'b', 1.f, 1.42f }, { 1.5f, 'f', .88f, 1.42f }, { 3, 'b', .92f, .92f }, { 0, 'c', .46f, .10f }, { .5f, 'u', .44f, .09f }, { 1, 'c', 1.f, .17f }, { 2, 'c', .50f, .10f, .90f }, { 2.5f, 'u', .50f, .09f }, { 3, 'c', .96f, .17f }, { 3.5f, 'u', .46f, .09f, .85f } } },
     /* the last dance: twelve small steps in a bar, one string after the other */
-    { "LAST FERRY", "ballad", 4, 66, 0, 16, { { 0, 'b', 1.f, 1.95f }, { 2, 'f', .86f, 1.60f }, { 3.6667f, 'f', .46f, .30f, .40f }, { 0, '1', .74f, 1.6f }, { .3333f, '2', .58f, 1.4f }, { .6667f, '3', .62f, 1.4f }, { 1, '4', .78f, 1.3f }, { 1.3333f, '3', .56f, 1.2f }, { 1.6667f, '2', .52f, 1.1f }, { 2, '1', .70f, 1.5f }, { 2.3333f, '2', .56f, 1.3f }, { 2.6667f, '3', .60f, 1.2f }, { 3, '4', .76f, 1.0f }, { 3.3333f, '3', .54f, .9f }, { 3.6667f, '2', .50f, .7f }, { 3, 'c', .30f, .16f, .75f } } } };
+    { "LAST FERRY", "ballad", 4, 66, 0, 16, { { 0, 'b', 1.f, 1.95f }, { 2, 'f', .86f, 1.96f }, { 3.6667f, 'f', .46f, .34f, .40f }, { 0, '1', .74f, 1.6f }, { .3333f, '2', .58f, 1.4f }, { .6667f, '3', .62f, 1.4f }, { 1, '4', .78f, 1.3f }, { 1.3333f, '3', .56f, 1.2f }, { 1.6667f, '2', .52f, 1.1f }, { 2, '1', .70f, 1.5f }, { 2.3333f, '2', .56f, 1.3f }, { 2.6667f, '3', .60f, 1.2f }, { 3, '4', .76f, 1.0f }, { 3.3333f, '3', .54f, .9f }, { 3.6667f, '2', .50f, .7f }, { 3, 'c', .30f, .16f, .75f } } } };
 inline int rhythmFor(int i) { return lim(i, 0, 5); }
 /* a chord: which of the twelve, its root, what it is called */
 struct Chord {
