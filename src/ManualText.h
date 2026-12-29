@@ -13,6 +13,7 @@ static const swtd::ManLine kManual[] = {
     { 'H', "The left hand", "" },
     { 'R', "One key", "A major chord. With the key three above it: minor. With the one ten above it: a seventh. More keys: exactly your chord." },
     { 'R', "The six cards", "Six rhythms. SWING moves the off beats, LOOSE makes the two of them human." },
+    { 'R', "Your song is fast?", "Each rhythm has the tempo it belongs to. In a fast song the two count half as fast, still in time." },
     { 'R', "HOLD", "They play on when you let go. Without HOLD they stop with your hand." },
     { 'R', "SOLO", "No rhythm, the whole keyboard is the steel guitar." },
     { 'R', "Where the melody begins", "At C3. Click the display to move it." },

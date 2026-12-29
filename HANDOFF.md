@@ -15,9 +15,11 @@ Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitar
 ## Pruefen
 - `cmake -B build -G Ninja -DLP_TOOLS=ON -DLP_FORMATS=VST3 && ninja -C build lp_test`, dann `xvfb-run lp_test shots` (Klang, Stimmung, Rhythmen, Schalter, Zustand, Bilder) und `lp_test fuzz 1`.
 
-## Klang (gemessen an der Vorlage)
-- 81 BPM. Gitarre auf jedem Schlag, rund 190 ms, dann gestoppt, MIDI 47 bis 60, kaum etwas ueber 300 Hz ausser dem Anschlag. Bass rund, ueber zwei Schlaege, faellt 9 dB/s. Steel: ueber 4 kHz fast nichts, leicht ueberfahren, Rutscher 1 bis 2 Halbtoene in 100 ms, Vibrato 5,4 Hz erst nach 0,8 s.
-- `tools/sound/measure.py DATEI` misst Schlag fuer Schlag. Vorlage und Rohaufnahmen gehoeren nie ins Repo.
+## Klang und Rhythmen (gemessen an drei Vorlagen: 80, 84 und 96 BPM)
+- Gemeinsam: Zwischenschlag auf der Triole (0,65 bis 0,7 Schlaege nach dem Schlag), 8 bis 11 dB leiser, nicht jedes Mal. Bass zwischen C2 und B2, auf 1 Grundton, auf 3 die Quinte darunter; neuer Akkord mitten im Takt: zuerst sein Grundton. Griffe D3 bis E4, vier Saiten. Kurze Akkorde: nach rund 140 ms -10 dB.
+- Karte 1 = Vorlage 1 (vier kurze Schlaege), Karte 2 = Vorlage 3 (Bass mit Anlauf, "ba-boom"), Karte 3 = Vorlage 2 (gerollte Akkorde). Karten 4 bis 6 angelehnt: Inselwalzer, Rumba um 1960, 12/8-Ballade.
+- Jeder Rhythmus hat ein Heimattempo (`home`); ab dem 1,41-Fachen laeuft er halb so schnell, bleibt aber im Raster des Songs.
+- Steel: ueber 4 kHz fast nichts, leicht ueberfahren, Vibrato 5,4 Hz erst nach 0,8 s. Vorlagen und Rohaufnahmen gehoeren nie ins Repo.
 
 ## GUI
 - Einzige Leuchtfarbe: Neon-Tuerkis #28dcc8. Nach Aenderungen an der Szene: Zeilen aus `tools/design/jobs.txt` in `now.txt`, Branch `art/...` pushen, GitHub rechnet, Ergebnisse laden, `python3 tools/design/assets.py ORDNER [knobs]`.
