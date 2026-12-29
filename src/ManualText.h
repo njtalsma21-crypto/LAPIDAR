@@ -7,7 +7,7 @@ static const swtd::ManLine kManual[] = {
     { 'H', "A song in 10 seconds", "" },
     { 'R', "STEP 1 Load it", "Put LAPIDAR on an instrument track. It's under the maker swtdr34mz." },
     { 'R', "STEP 2 Left hand", "Hold a chord below C3, or one or two fingers (in C: A gives A minor, G gives G): guitar and bass play it, in time with your song. While the song stands still they play on their own." },
-    { 'R', "STEP 3 Right hand", "Play the melody from C3 up. Hold one key and press the next: the bar slides there, and the right hand strikes the string again." },
+    { 'R', "STEP 3 Right hand", "Play the melody from C3 up. Hold one key and press the next: the bar slides there, and the right hand strikes the string again. Play a fast run and it becomes one long slide." },
     { 'R', "STEP 4 Wait", "Let a long note stand. After a moment the bar begins to roll." },
     { 'R', "Names", "C3 is the middle C (MIDI 60). FL Studio calls it C5, some others C4." },
     { 'H', "The left hand", "" },

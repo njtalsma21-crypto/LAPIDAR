@@ -4,7 +4,7 @@
 
 static const swtd::TipText kTips[] = {
     { "SLIDE", u8"How often a phrase begins one fret too low and is pushed up into its note. Down: every note begins on the spot." },
-    { "GLIDE", u8"How long the bar takes from one held note to the next. Hold a key and play another: the bar slides there and the string is struck again on the way, softly if it still rings, clearly if it has faded or you hit the key hard." },
+    { "GLIDE", u8"How long the bar takes from one held note to the next. Hold a key and play another: the bar slides there and the string is struck again on the way, softly if it still rings, clearly if it has faded or you hit the key hard. Fast keys are one long slide with a single pick." },
     { "VIBRATO", u8"The bar rolls by itself when a note stands still for a moment. How far it rolls. The mod wheel and pressure add more." },
     { "SUSTAIN", u8"How long the strings ring under the bar." },
     { "GUITAR", u8"How loud the rhythm guitar is." },
