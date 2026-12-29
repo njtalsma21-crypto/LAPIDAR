@@ -1,11 +1,12 @@
 """The bar: an old steel guitar of cast aluminium on a varnished counter, a neon sign, the titles of a jukebox, and its front of engine-turned metal with the knobs.
-   python3 scene.py OUT.exr PERCENT SAMPLES [x y w h]   places in panel points (1500 x 960)"""
+   python3 scene.py OUT.exr PERCENT SAMPLES WHAT [x y w h]   places in panel points (1500 x 960)
+   WHAT: full (as it looks in use), base (no knobs, no bar of steel, nothing chosen), lit (all keys and titles alight), t1 t2 (the switches the other ways), bar, knob0..2 (alone, clear around them; knobs: every place of the turn, OUT_00.exr ...)"""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 from mathutils import Vector
 from scipy.interpolate import splprep,splev
 from PIL import Image,ImageDraw,ImageFont
-OUT,pct,spp=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); fine=pct>70; rnd=random.Random(5); HERE=os.path.dirname(os.path.abspath(__file__)); FT=HERE+'/fonts/'
+OUT,pct,spp,WHAT=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; FULL=WHAT=='full'; LIT=WHAT=='lit'; fine=pct>70; rnd=random.Random(5); HERE=os.path.dirname(os.path.abspath(__file__)); FT=HERE+'/fonts/'
 _U=U
 def U(px,py,z=0.): return (*_U(px,py,z),z)
 NEON=(.030,.80,.70); NEONH=(.20,1.,.90); CREAM=(.86,.76,.54)
@@ -204,12 +205,12 @@ def gknob(x,y,z,R_,m,flutes=30,hh=.34):
 GK=((305,481,'VOLUME',38),(163,484,'TONE',-52))
 for i,(x,y_,t,a) in enumerate(GK):
     p=G(x,y_,.0); turn([(.305,-.06),(.305,-.035),(.295,-.022),(.25,-.020)],NICKEL,p[0],p[1],0,64); gknob(p[0],p[1],-.02,.235,bakelite('gk%d'%i,i+30,(.020,.0085,.0060),(.0060,.0040,.0036))); k=6 if fine else 3; z=np.zeros((60*k,60*k),'f4'); yy,xx=np.mgrid[0:60*k,0:60*k].astype('f4')/k-30; z=np.clip((1.2-np.abs(np.hypot(xx,yy)-21))*1.,0,1)*.8; m=M('gcap%d'%i); _,q=m.picture(np.repeat(z[...,None],3,-1)); m.set(Base_Color=m.mix(q[0],(.60,.54,.43),(.010,.008,.007)),Metallic=m.rng(q[0],0,1,1,0),Roughness=.28,Normal=m.bump(m.noise(30,(1,7,1),det=4),.05,.003)); cap(p[0],p[1],.298,.165,m,-GA)
-    an=math.radians(a); d=np.array((math.sin(an),math.cos(an))); bar(p[0]+d[0]*.215,p[1]+d[1]*.215,.30,.018,.085,.02,BONE,.004,(0,0,-an))
+    an=math.radians(a); d=np.array((math.sin(an),math.cos(an))); (bar(p[0]+d[0]*.215,p[1]+d[1]*.215,.30,.018,.085,.02,BONE,.004,(0,0,-an)) if FULL else None)
 # ---- the bar of steel, where the note is
 BF=7; bx=fret(BF)
 p=G(bx,GC[1]-8,ZS+.24); RB=.235; pr=[(.004,-.86),(.09,-.855),(.17,-.83),(.215,-.785),(RB,-.72),(RB,.72)]+[(RB*math.cos(a),.72+RB*.95*math.sin(a)) for a in np.linspace(.15,1.50,9)]
 turn(pr,STEEL,p[0],p[1],ZS+.045+RB,96,None,(-pi/2,0,-GA),name='bar',sharp=50)
-turn([(.12,0),(.105,-.02),(.03,-.022)],STEEL,p[0],p[1]-.86,ZS+.045+RB,40,None,(pi/2,0,-GA))
+turn([(.12,0),(.105,-.02),(.03,-.022)],STEEL,p[0],p[1]-.86,ZS+.045+RB,40,None,(pi/2,0,-GA),name='barend')
 # ---- a cord wrapped in cloth, a thumb pick
 CL=M('cord'); v=CL.op('SINE',CL.op('ADD',CL.op('MULTIPLY',CL.at('gx'),60.),CL.op('MULTIPLY',CL.at('gy'),3.))); w=CL.op('SINE',CL.op('SUBTRACT',CL.op('MULTIPLY',CL.at('gx'),60.),CL.op('MULTIPLY',CL.at('gy'),3.))); v=CL.op('MULTIPLY',v,w); CL.set(Base_Color=CL.mix(CL.rng(v,-.4,.6),(.030,.016,.009),(.20,.125,.060)),Roughness=.8,Normal=CL.bump(v,.6,.02),Sheen_Weight=.4)
 c3=spl([(92,498),(60,520),(22,512),(-14,470),(-50,450)],80); tube(np.array([(*U(a,b,WZ+.12)[:2],WZ+.12-.0*i) for i,(a,b) in enumerate(c3)]),.075,CL,'cord',n=20); d_=U(100,494,-.3); 
@@ -223,11 +224,11 @@ def jukebox():
     for i,(t,sub) in enumerate(CARDS):
         u=JX0+i*JW; W,H=JW-10,JY[1]-JY[0]; k=5 if fine else 2.5; ink=words(W,H,k,[(W/2,31,t,18. if len(t)<12 else 16.,.4,'Elite'),(W/2,63,sub,14.6,.2,'Elite')]); fr=np.zeros_like(ink); hh,ww=ink.shape; yy,xx=np.mgrid[0:hh,0:ww].astype('f4')/k; e=np.minimum(np.minimum(xx,W-xx),np.minimum(yy,H-yy)); fr=((e>3.2)&(e<5.4)).astype('f4'); mid=(np.abs(yy-40)<4.2)&(e>5.4); tri=np.where((xx-W/2)*np.sign(W/2-xx)>-200,1,0); arrow=mid&(np.abs(xx-W/2)>0); fr=np.maximum(fr,(np.abs(yy-40)<1.1)&(e>5.4)&(np.abs(np.abs(xx-W/2)-W/4+3)<W/4-13)); fr=np.maximum(fr,(np.abs(yy-40)+np.abs(xx-W/2)<4.6)).astype('f4')
         f=lambda p_,s_:Q.field((hh,ww),p_*k,p_*k,700+i*9+s_,4); pap=np.array((.60,.50,.32),'f4')*(1+.10*f(60,1)+.05*f(5,2))[...,None]; pap=Q.lerp(pap,(.20,.105,.040),np.clip((f(34,3)-.7)*.55+.45*np.exp(-e/5),0,.8)); cc=Q.lerp(pap,(.020,.105,.105),cv2.GaussianBlur(fr,(0,0),.25*k)*(.72+.2*f(6,4))); cc=Q.lerp(cc,(.012,.008,.007),np.clip(cv2.GaussianBlur(ink,(0,0),.28*k)*1.75,0,1)*np.clip(.97+.10*f(4,5),0,1))
-        m=M('card%d'%i); col,_=m.picture(cc,True); m.set(Base_Color=col,Roughness=.62,Emission_Color=col,Emission_Strength=.62 if i==ON else .10,Coat_Weight=.9,Coat_Roughness=.05); dy=rnd.uniform(-.8,.8); sheetpx(u+5,JY[0]+dy,u+5+W,JY[1]+dy,JZ+.012,m,8,4,'card')
+        m=M('card%d'%i); col,_=m.picture(cc,True); m.set(Base_Color=col,Roughness=.62,Emission_Color=col,Emission_Strength=(.62 if (i==ON if FULL else LIT) else .10),Coat_Weight=.9,Coat_Roughness=.05); dy=rnd.uniform(-.8,.8); sheetpx(u+5,JY[0]+dy,u+5+W,JY[1]+dy,JZ+.012,m,8,4,'card')
         for q in (0,1): pt=[U(u+5+(W+2)*(-0.0 if q==0 else 1),y_,JZ+.03) for y_ in (JY[0]-1,JY[1]+1)]; P=np.array([(pt[0][0]+(pt[1][0]-pt[0][0])*s_,pt[0][1]+(pt[1][1]-pt[0][1])*s_,JZ+.022) for s_ in np.linspace(0,1,12)]); tube(P,.022,CHROMEW,'cardrim',n=12)
         for y_ in (JY[0]-1,JY[1]+1): A,B_=U(u+4,y_,JZ+.03),U(u+7+W,y_,JZ+.03); P=np.array([(A[0]+(B_[0]-A[0])*s_,A[1],JZ+.022) for s_ in np.linspace(0,1,20)]); tube(P,.022,CHROMEW,'cardrim',n=12)
     names=['1','2','3','4','5','6']; KW=JW
-    for i in range(6): key(JX0+i*JW+5+(JW-10)*.5,sum(KYJ)/2,JW-62,KYJ[1]-KYJ[0]-8,names[i],i==ON,i)
+    for i in range(6): key(JX0+i*JW+5+(JW-10)*.5,sum(KYJ)/2,JW-62,KYJ[1]-KYJ[0]-8,names[i],(i==ON if FULL else LIT),i)
 def key(px,py,w,h,t,on,i,z=None,sz=19.):
     z=JZ if z is None else z; a=U(px,py,z+.14); W,H=w/200,h/200; k=6 if fine else 3; ink=words(w,h,k,[(w/2,h/2+sz*.33,t,sz,.8)]); hh,ww=ink.shape; yy,xx=np.mgrid[0:hh,0:ww].astype('f4'); f=lambda p_,s_:Q.field((hh,ww),p_*k,p_*k,1700+i*9+s_,4); e=np.minimum(np.minimum(xx,ww-xx),np.minimum(yy,hh-yy))/k; c=np.array((.56,.47,.30),'f4')*(1+.09*f(30,1))[...,None]; c=Q.lerp(c,(.22,.13,.055),np.clip(.42*np.exp(-e/3.5)+.18*(f(12,2)-.6),0,.8)); c=Q.lerp(c,(.018,.012,.010),ink*np.clip(.93+.2*f(5,3),0,1)); core=np.clip(e/(h*.42),0,1)
     m=M('key%s%d'%(t,i)); col,_=m.picture(c,True); _,q=m.picture(np.stack([core,ink,ink],-1)); m.set(Base_Color=(m.mix(q[1],(.04,.30,.27),(.001,.008,.008)) if on else col),Roughness=.20,Coat_Weight=.6,Coat_Roughness=.06,Subsurface_Weight=.1,Subsurface_Radius=(.05,.035,.02))
@@ -276,7 +277,8 @@ def dial(i,px,py,v):
     # the pointer knob: a skirt, a grip like a beak
     m=bakelite('kn%d'%i,i+1); e=bpy.data.objects.new('kn%d'%i,None); s.collection.objects.link(e); e.location=(x,y,EZ+.036); e.rotation_euler=(0,0,-math.radians(-135+270*v)); turn([(.335,0),(.345,.012),(.345,.05),(.332,.070),(.30,.088),(.20,.105),(.01,.11)],m,0,0,0,72,e)
     P=[(0,.415),(.030,.385),(.062,.28),(.098,.12),(.112,-.04),(.104,-.20),(.066,-.300),(0,-.330)]; P=P+[(-a,b) for a,b in P[-2:0:-1]]; q=spl(P,130,True); q=q if np.sum(q[:,0]*np.roll(q[:,1],-1)-np.roll(q[:,0],-1)*q[:,1])>0 else q[::-1]; o=flat([q*1.06],.36,.050,m,'grip',e,7); me=o.data; co=np.zeros(len(me.vertices)*3,'f4'); me.vertices.foreach_get('co',co); co=co.reshape(-1,3); t=np.clip((co[:,2]+.18)/.36,0,1); co[:,0]*=1.10-.34*t; co[:,1]*=1.0-.10*t; me.vertices.foreach_set('co',co.ravel()); me.update(); o.location=(0,0,.235)
-    bar(0,.245,.4165,.020,.24,.010,BONE,.003,(0,0,0),e)
+    bar(0,.245,.4165,.020,.24,.010,BONE,.003,(0,0,0),e); KN_.append(e)
+KN_=[]
 for i,(n_,v) in enumerate(KNOBS): dial(i,KX[i],KY0,v)
 # ================================================================ below: switches, the window with the sound's name, buttons
 def plate(x0,y0,x1,y1,items,lines=()): band(y0,y1,items,x0,x1,lines)
@@ -284,16 +286,16 @@ def toggle(px,py,ang,sideways=0.):
     x,y,_=U(px,py,EZ); turn([(.205,.022),(.205,.034),(.185,.040),(.150,.040)],CHROMEW,x,y,EZ,48); turn([(.165,.03),(.165,.105),(.150,.120),(.105,.122)],NICKEL,x,y,EZ,6,None,(0,0,rnd.uniform(0,1)),None,'nut',20); turn([(.105,.05),(.105,.170),(.092,.185),(.070,.188),(.060,.15)],CHROMEW,x,y,EZ,40); turn([(.066,.0),(.002,.001)],VOID,x,y,EZ+.165,24)
     t=math.radians(ang); d=Vector((math.sin(sideways)*math.sin(t),math.cos(sideways)*math.sin(t),math.cos(t))); e=d.to_track_quat('Z','Y').to_euler(); turn([(.034,.05),(.036,.16),(.044,.30),(.058,.44),(.070,.52),(.074,.575),(.066,.625),(.044,.658),(.002,.668)],NICKEL,x,y,EZ+.03,40,None,e)
 LY=(806,924)
-plate(40,LY[0],200,LY[1],[(80,20,'WHEEL',16.,1.2),(112,56,'VIBRATO',14.,.4),(112,96,'BAR',14.,.4)]); toggle(88,886,33)
-plate(216,LY[0],334,LY[1],[(59,20,'MAGNET',16.,1.2),(88,56,'ON',14.,.4),(88,96,'OFF',14.,.4)]); toggle(256,886,33)
-plate(350,LY[0],468,LY[1],[(59,20,'STRINGS',16.,1.2),(88,50,'3',15.,0),(88,76,'2',15.,0),(88,102,'1',15.,0)]); toggle(390,880,0)
+plate(40,LY[0],200,LY[1],[(80,20,'WHEEL',16.,1.2),(112,56,'VIBRATO',14.,.4),(112,96,'BAR',14.,.4)]); toggle(88,881,-33 if WHAT=='t1' else 33)
+plate(216,LY[0],334,LY[1],[(59,20,'MAGNET',16.,1.2),(88,56,'ON',14.,.4),(88,96,'OFF',14.,.4)]); toggle(256,881,-33 if WHAT=='t1' else 33)
+plate(350,LY[0],468,LY[1],[(59,20,'STRINGS',16.,1.2),(88,50,'3',15.,0),(88,76,'2',15.,0),(88,102,'1',15.,0)]); toggle(390,879,{'t1':33,'t2':-33}.get(WHAT,0))
 def window(x0,y0,x1,y1):
-    k=5 if fine else 2.5; w,h=x1-x0,y1-y0; ink=words(w,h,k,[(w/2,h/2+9.5,'BLUE SMOKE',28,3.2,'Josefin-Semi')]); im=Image.fromarray((ink*255).astype('u1')); d=ImageDraw.Draw(im)
-    for sx,xx_ in ((-1,34),(1,w-34)): d.polygon([((xx_+sx*8)*k,h/2*k),((xx_-sx*5)*k,(h/2-9)*k),((xx_-sx*5)*k,(h/2+9)*k)],fill=255)
+    k=5 if fine else 2.5; w,h=x1-x0,y1-y0; ink=words(w,h,k,[(w/2,h/2+9.5,'BLUE SMOKE' if FULL else '',28,3.2,'Josefin-Semi')]); im=Image.fromarray((ink*255).astype('u1')); d=ImageDraw.Draw(im)
+    for sx,xx_ in (((-1,34),(1,w-34)) if FULL else ()): d.polygon([((xx_+sx*8)*k,h/2*k),((xx_-sx*5)*k,(h/2-9)*k),((xx_-sx*5)*k,(h/2+9)*k)],fill=255)
     ink=np.asarray(im,'f4')/255; gl=np.clip(cv2.GaussianBlur(ink,(0,0),4*k)*1.6,0,1); m=M('display'); _,q=m.picture(np.stack([ink,gl,ink],-1)); m.set(Base_Color=(.0016,.0030,.0032),Roughness=.12,Coat_Weight=1.,Coat_Roughness=.03,Emission_Color=m.mix(q[0],NEON,NEONH),Emission_Strength=m.op('ADD',m.op('MULTIPLY',q[0],2.6),m.op('ADD',m.op('MULTIPLY',q[1],.10),.006))); sheetpx(x0,y0,x1,y1,EZ+.03,m,12,4,'glass'); a,b=U(x0,y0,EZ),U(x1,y1,EZ); W,H=(b[0]-a[0])/2,(a[1]-b[1])/2; o=flat([rrect(-W-.10,-H-.10,W+.10,H+.10,.16),rrect(-W+.02,-H+.02,W-.02,H-.02,.06)[::-1]],.13,.045,CHROMEW,'glassrim',seg=7); o.location=((a[0]+b[0])/2,(a[1]+b[1])/2,EZ+.045)
 window(500,812,1000,870)
 def lampkey(px,t,on,i): key(px,905,74,27,t,on,20+i,EZ,14.8 if len(t)<6 else 13.)
-for i,(t,on) in enumerate((('HOLD',1),('SOLO',0),('MPE',0),('SPREAD',0),('SAVE',0),('INIT',0))): lampkey(535+86*i,t,on,i)
+for i,(t,on) in enumerate((('HOLD',1),('SOLO',0),('MPE',0),('SPREAD',0),('SAVE',0),('INIT',0))): lampkey(535+86*i,t,(on if FULL else LIT),i)
 def button(px,py,kind,i):
     x,y,_=U(px,py,EZ); k=8 if fine else 4; S=40; im=Image.new('L',(S*k,S*k),0); d=ImageDraw.Draw(im)
     if kind=='?': d.text((S*k/2,S*k/2+1.5*k),'?',font=font('Josefin-Bold',26*k),fill=255,anchor='mm')
@@ -347,5 +349,25 @@ for l in SIDE: l.light_linking.receiver_collection=CT_
 world((.012,.014,.018),1.)
 cam=bpy.data.cameras.new('c'); cam.sensor_width=36; cam.lens=36*DIST/15.; co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co; co.location=(0,-math.sin(TILT)*DIST,math.cos(TILT)*DIST); co.rotation_euler=(TILT,0,0)
 r=s.render; r.resolution_x=1500; r.resolution_y=960; r.resolution_percentage=pct; s.cycles.max_bounces=6; s.cycles.glossy_bounces=4; s.cycles.diffuse_bounces=3; s.cycles.blur_glossy=.4; s.cycles.sample_clamp_indirect=5; s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.018; s.cycles.denoising_prefilter='ACCURATE'; s.cycles.denoising_input_passes='RGB_ALBEDO_NORMAL'
-if len(sys.argv)>7: x,y,w,h=map(float,sys.argv[4:8]); r.use_border=True; r.use_crop_to_border=True; r.border_min_x=x/1500; r.border_max_x=(x+w)/1500; r.border_min_y=1-(y+h)/960; r.border_max_y=1-y/960
-r.image_settings.file_format='OPEN_EXR'; r.image_settings.color_depth='16'; go(os.path.abspath(OUT),spp)
+BARS=[o for o in s.objects if o.name.split('.')[0]=='bar' or o.name=='barend']; KIDS=[[c for c in e.children] for e in KN_]
+if not FULL:
+    [bpy.data.objects.remove(c) for k,K in enumerate(KIDS) if not (WHAT.startswith('knob') and k==4+int(WHAT[4:])) for c in K]
+    if WHAT!='bar': [bpy.data.objects.remove(o) for o in BARS]
+def catcher(x0,y0,x1,y1,z): m=M('catcher'); m.set(Base_Color=(.2,.2,.2),Roughness=.8); o=sheetpx(x0,y0,x1,y1,z,m,2,2,'catcher'); o.is_shadow_catcher=True; return o
+box_=list(map(float,sys.argv[5:9])) if len(sys.argv)>8 else None
+if WHAT=='bar' or WHAT.startswith('knob'):
+    keep=set(BARS if WHAT=='bar' else KIDS[4+int(WHAT[4:])]); r.film_transparent=True; r.image_settings.color_mode='RGBA'
+    for o in list(s.objects):
+        if o.type=='MESH' and o not in keep:
+            if WHAT=='bar': o.visible_camera=False; o.visible_shadow=False
+            else: bpy.data.objects.remove(o)
+    if WHAT=='bar': box_=box_ or [1012,205,120,215]; ct=catcher(960,266,1180,392,.05)
+    else: x_=KX[4+int(WHAT[4:])]; box_=[x_-60,KY0-60,120,120]; ct=catcher(x_-58,KY0-58,x_+58,KY0+58,EZ+.034)
+if box_: x,y,w,h=box_; r.use_border=True; r.use_crop_to_border=True; r.border_min_x=x/1500; r.border_max_x=(x+w)/1500; r.border_min_y=1-(y+h)/960; r.border_max_y=1-y/960
+r.image_settings.file_format='OPEN_EXR'; r.image_settings.color_depth='16'
+def cover(path): ct.hide_render=True; go(path,12); ct.hide_render=False
+if WHAT=='bar': go(os.path.abspath(OUT),spp); cover(os.path.abspath(OUT)[:-4]+'_c.exr')
+elif WHAT.startswith('knob'):
+    e=KN_[4+int(WHAT[4:])]
+    for f in range(0,48,int(os.environ.get('STEP','1'))): e.rotation_euler=(0,0,math.radians(135-270*f/47)); q='%s_%02d'%(os.path.abspath(OUT)[:-4],f); go(q+'.exr',spp); cover(q+'_c.exr')
+else: go(os.path.abspath(OUT),spp)

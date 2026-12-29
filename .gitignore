@@ -2,3 +2,8 @@ __pycache__/
 *.exr
 *.wav
 *.npy
+*.f32
+*.s16
+/build*/
+shots/
+/out/
