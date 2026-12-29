@@ -74,7 +74,7 @@ void LapProcessor::handle(const juce::MidiMessage &m)
 void LapProcessor::processBlock(juce::AudioBuffer<float> &buf, juce::MidiBuffer &midi)
 {
     juce::ScopedNoDenormals nd; const int n = buf.getNumSamples(); tuning.update(); trio->semis = tuning.semis; if (isNonRealtime() && !loaded()) tones->wait(30000); if (!made && loaded()) { trio->prepare(&tones->tank); made = true; } controls();      /* (a switch and a key in the same moment: the switch first) */
-    rolling = false; if (auto *h = getPlayHead()) if (const auto p = h->getPosition()) { if (const auto t = p->getBpm()) bpm = juce::jlimit(20.0, 400.0, *t); if (p->getIsPlaying()) if (const auto q = p->getPpqPosition()) { rolling = true; ppq0 = *q; read0 = readAt; } }
+    rolling = false; if (auto *h = getPlayHead()) if (const auto p = h->getPosition()) { if (const auto t = p->getBpm()) bpm = juce::jlimit(20.0, 400.0, *t); if (const auto t = p->getTimeSignature(); t && t->numerator > 0 && t->denominator > 0) trio->meter = 4.0 * t->numerator / t->denominator; if (p->getIsPlaying()) if (const auto q = p->getPpqPosition()) { rolling = true; ppq0 = *q; read0 = readAt; } }
     float *l = buf.getNumChannels() > 0 ? buf.getWritePointer(0) : nullptr, *r = buf.getNumChannels() > 1 ? buf.getWritePointer(1) : nullptr; if (l == nullptr) return; const float to = juce::Decibels::decibelsToGain(value(VOL), -30.0f), kv = 1 - std::exp(-1.f / (.02f * (float)getSampleRate()));
     auto out = [&](int from, int till) {
         for (int i = from; i < till; i++) {

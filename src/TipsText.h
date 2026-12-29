@@ -28,7 +28,7 @@ static const swtd::TipText kTips[] = {
     { "STRINGS", u8"How many strings the bar lies on: one; two, the sweet sixths of the islands; or three, the whole chord. The bar pushes them all together." },
     { "HOLD", u8"The rhythm goes on when you let go of the chord. The next chord changes it, HOLD off ends it." },
     { "SOLO", u8"The steel guitar alone, over the whole keyboard. No rhythm." },
-    { "HIGH", u8"The melody one octave higher, chords and bass stay. A note you hold stays where it is; play the next one bound and the bar slides up there. Right click: put it on a pad, a knob or a pedal." },
+    { "HIGH", u8"The melody one octave higher, chords and bass stay. A note you hold stays where it is; play the next one bound and the bar slides up there. Right click: MIDI Learn, for a pad or a pedal that sends a CC." },
     { "MPE", u8"For MPE keyboards: every finger bends its own string (48 semitones)." },
     { "SPREAD", u8"With MPE: the strings lie next to each other from left to right." },
     { "SAVE", u8"Keep this sound under a name of your own." },

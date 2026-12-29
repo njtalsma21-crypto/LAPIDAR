@@ -49,7 +49,7 @@ struct Record {
     }
 };
 struct Trio {
-    Tank *tank = nullptr; Knobs k; Harmony har; Steel steel; Two two; Amp amp, side; Springs springs; Room room; Record record; Biq deep; float gv = 0, bv = 0, tr = 0, sp = 0, rm = 0; double ph = 0; const float *semis = nullptr; double bpm = 81, ppq = 0; bool rolling = false; std::atomic<float> glow { 0 }; float level = 0; bool wide = false;
+    Tank *tank = nullptr; Knobs k; Harmony har; Steel steel; Two two; Amp amp, side; Springs springs; Room room; Record record; Biq deep; float gv = 0, bv = 0, tr = 0, sp = 0, rm = 0; double ph = 0; const float *semis = nullptr; double bpm = 81, ppq = 0, meter = 4; bool rolling = false; std::atomic<float> glow { 0 }; float level = 0; bool wide = false;
     void prepare(Tank *t) { tank = t; steel.prepare(t, &k, &har); two.prepare(t, &k, &har); har.forget(); amp.prepare(); side.prepare(); springs.prepare(); room.prepare(); record.prepare(); deep.set(Biq::BELL, 70, .8, 4); deep.clear(); gv = bv = tr = sp = rm = 0; ph = 0; level = 0; }
     /* which hand a key belongs to */
     bool left(int n) const { return !k.solo && n < k.split; }
@@ -60,7 +60,7 @@ struct Trio {
     float rest() const { return std::max(springs.left(), room.left()); }
     void render(float *L, float *R)
     {
-        steel.semis = two.semis = semis; two.bpm = bpm; amp.knobs(k.dirt, k.tone); wide = k.spread && k.mpe; if (wide) side.knobs(k.dirt, k.tone); if (k.solo && (two.playing || two.nd > 0)) two.quiet(); if (k.solo) har.chord = 0;
+        steel.semis = two.semis = semis; two.bpm = bpm; two.meter = meter; amp.knobs(k.dirt, k.tone); wide = k.spread && k.mpe; if (wide) side.knobs(k.dirt, k.tone); if (k.solo && (two.playing || two.nd > 0)) two.quiet(); if (k.solo) har.chord = 0;
         const float gt = k.guitar * k.guitar * 1.15f, bt = k.bass * k.bass * 2.55f, tt = k.tremolo, st = k.spring * k.spring * 1.8f, rt = k.room * k.room * 4.4f;
         for (int at = 0; at < Q; at += STEP) {
             float a[STEP] = {}, b[STEP] = {}, g[STEP] = {}, lo[STEP] = {}; two.hands(rolling, ppq + at / SR * bpm / 60); if (two.changed) { two.changed = false; steel.chordChanged(); } steel.hands(); steel.render(a, b); two.render(g, lo); float e = 0;
