@@ -8,6 +8,7 @@ An old, slightly dirty Hawaiian steel guitar as an instrument plugin. One hand h
 - WHEEL on BAR: the mod wheel is the bar itself. MAGNET lets it settle on a note that fits.
 - Six rhythms that follow your chord, in time with the song or on their own.
 - Seven scales for the melody, the same in every octave. A key keeps its note when the chord changes; the blue notes are on the black keys.
+- HIGH puts the melody an octave up at once, for small keyboards; the bar slides there.
 - One, two or three strings under the bar, MPE, scales by MTS-ESP.
 - Real guitar strings, a tired valve amp with a spring, a small room.
 

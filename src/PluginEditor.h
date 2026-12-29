@@ -73,7 +73,7 @@ public:
     juce::Font font(float h, float kern = .06f) const { return juce::Font(juce::FontOptions(face)).withHeight(h).withExtraKerningFactor(kern); }
     LapProcessor &proc; juce::Typeface::Ptr face;
     juce::OwnedArray<Control> controls; juce::OwnedArray<Key> keys; juce::OwnedArray<Toggle> toggles; Neck neck; Coffee kofi; Help help { "lapidar" };
-    enum { CARDS = 0, SMALL = 6, SWT = 12, SIGN = 16, PIECES = 17 };      /* SWT: WHEEL on BAR, MAGNET off, STRINGS on 3, on 1 */
+    enum { CARDS = 0, SMALL = 6, SWT = 12, SIGN = 16, HI = 17, PIECES = 18 };      /* SWT: WHEEL on BAR, MAGNET off, STRINGS on 3, on 1; HI: the key and the lamp above it */
     static constexpr int FRAMES = 48;
     struct Look { juce::Image dark, piece[PIECES], grip[3][FRAMES], bar; double px = 0; };
     static juce::Rectangle<int> place(int piece);

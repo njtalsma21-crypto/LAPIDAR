@@ -1,5 +1,5 @@
 """The rendered shares (jobs.txt) become the plugin's pictures and the table of places: python3 assets.py DIR_WITH_THE_EXR_FILES
-   panel.jpg (nothing chosen, no knobs, no bar), lit*.jpg (pieces of it with everything alight), t1.jpg t2.jpg (the switches the other ways), knob0..2 (48 places of the turn in a sheet: colour + cover), bar.png"""
+   panel.jpg (nothing chosen, no knobs, no bar), lit*.jpg (pieces of it with everything alight; k0 k1 n0 are later shares laid over the first ones), t1.jpg t2.jpg (the switches the other ways), knob0..2 (48 places of the turn in a sheet: colour + cover), bar.png"""
 import OpenEXR,cv2,numpy as np,sys,glob,os,math,maps as Q
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__)); RES=HERE+'/../../res/gui/'; SRC=sys.argv[1]; os.makedirs(RES,exist_ok=True); K=2; W,H=1500*K,960*K
@@ -24,8 +24,8 @@ def film(z): br=np.clip(z-.85,0,6); z=z+sum(cv2.GaussianBlur(br,(0,0),s*K)*a for
 def jpg(a,n,q=90): Image.fromarray(a).save(RES+n+'.jpg',quality=q,subsampling=0 if q>88 else 2)
 def cut(a,n,x,y,w,h,q=90): jpg(a[y*K:(y+h)*K,x*K:(x+w)*K],n,q)
 ONLY=sys.argv[2:]      # knobs, bar: only these
-if not ONLY: b=base(); p=film(b); jpg(p,'panel',89)
-if not ONLY: l=b.copy(); [lay(l,n) for n in ('j0','j1','l0','t1')]; q=film(l); cut(q,'lit0',450,392,1050,180); cut(q,'lit1',480,870,568,74); cut(q,'t1',30,796,450,140)
+if not ONLY: b=base(); [lay(b,n) for n in ('k0','k1','n0') if glob.glob(SRC+'/**/%s.exr'%n,recursive=True)]; p=film(b); jpg(p,'panel',89)
+if not ONLY: l=b.copy(); [lay(l,n) for n in ('j0','j1','l0','n1','t1')]; q=film(l); cut(q,'lit0',450,392,1050,180); cut(q,'lit1',480,870,568,74); cut(q,'lit2',1092,812,90,120); cut(q,'t1',30,796,450,140)
 if not ONLY: l=b.copy(); lay(l,'t2'); q=film(l); cut(q,'t2',336,796,150,140)
 def sprite(a,c,v):      # premultiplied colour and cover; what is not the thing itself is its shadow
     c=np.clip(c[...,3:4],0,1); s=np.clip((a[...,3:4]-c)/np.maximum(1-c,1e-3),0,1)*(c<.995); col=curve(a[...,:3]/np.maximum(c,.02)*v)*c; return np.clip(col,0,1),np.clip(c+(1-c)*(1-(1-s)**.45),0,1)

@@ -95,19 +95,20 @@ constexpr int OPEN[6] = { 48, 52, 55, 57, 60, 64 };      /* C6, as they tuned th
 struct Steel {
     static constexpr int NV = 12;
     struct Voice {
-        Reader rd; bool on = false, held = false, foot = false; int key = -1, ch = 1, lead = -1, under = 0, str = 0; int midi = 60; double tuned = 0, re = 0; double base = 0, from = 0, to = 0, at = 0, len = 0, now = 0, r0 = 1; float env = 0, vel = 1, out = 1, let = 0, loud = 0; int wait = 0, age = 0, moved = 1 << 28; float top = 0, hit = 0, in = 1, rise = 1; double speed = 0, v0 = 0; bool flow = false; int gone = 1 << 28; LP1 lift, soft; float pan = 0;
+        Reader rd; bool on = false, held = false, foot = false; int oct = 0; int key = -1, ch = 1, lead = -1, under = 0, str = 0; int midi = 60; double tuned = 0, re = 0; double base = 0, from = 0, to = 0, at = 0, len = 0, now = 0, r0 = 1; float env = 0, vel = 1, out = 1, let = 0, loud = 0; int wait = 0, age = 0, moved = 1 << 28; float top = 0, hit = 0, in = 1, rise = 1; double speed = 0, v0 = 0; bool flow = false; int gone = 1 << 28; LP1 lift, soft; float pan = 0;
     } v[NV];
     const Tank *tank = nullptr; const Knobs *k = nullptr; Harmony *har = nullptr; const float *semis = nullptr; Rng dice; Shown shown[6]; std::atomic<float> barAt { 7 };
     const Tone *used[3] = {}; struct Held { int key = 0, ch = 1; }; Held held[32]; int nh = 0; int since = 1 << 28, still = 0, stamp = 0; bool foot = false;
     float wheel = 0, press = 0, bend = 0, bendTo = 0, chBend[17] = {}, chNow[17] = {}; double ph = 0, rate = 5.4, walk = 0, walkTo = 0; float roll = 0, vibNow = 0; double ref = 0, raw = 0, off = 0, speed = 0, pull = 0; bool wheeled = false; Biq scr[2]; float rub = 0; double lastBar = 0;
     void prepare(const Tank *t, const Knobs *q, Harmony *h) { tank = t; k = q; har = h; for (auto &x : v) x.on = false; nh = 0; barAt = 7; for (auto &x : shown) { x.loud = 0; x.fret = -1; } since = 1 << 28; foot = false; wheel = press = bend = bendTo = roll = vibNow = rub = 0; raw = off = speed = pull = ref = 0; std::fill(chBend, chBend + 17, 0.f); std::fill(chNow, chNow + 17, 0.f); scr[0].set(Biq::HIGH, 900, .7); scr[1].set(Biq::LOW, 2600, .7); for (auto &s : scr) s.clear(); }
-    double tune(int n) const { return semis != nullptr ? (double)semis[(n - 12 * har->octave) & 127] : 0.; }      /* (the tuning is that of the key; OCTAVE moves the sound by true octaves) */
+    double tune(int n, int oct) const { return semis != nullptr ? (double)semis[(n - 12 * oct) & 127] : 0.; }
+    double tune(int n) const { return tune(n, har->octave); }      /* (the tuning is that of the key; OCTAVE moves the sound by true octaves) */
     double pitchOf(int n) const { return n + tune(n); }
     Voice &fresh() { Voice *b = &v[0]; float s = 1e9f; for (auto &x : v) { const float q = !x.on ? -1.f : (x.held || x.foot ? 10.f : 0.f) + x.loud * 5 + 1.f / (1 + (float)x.age); if (q < s) { s = q; b = &x; } } return *b; }
     /* where the bar would lie for this note, near to where it is */
     /* the scale may change while a string sounds: how far this one has to follow */
-    double lag(const Voice &x) const { return tune(x.midi) - x.tuned; }
-    void tunedTo(Voice &x, int midi) { x.midi = midi; x.tuned = pitchOf(midi) - midi; x.re = 0; }
+    double lag(const Voice &x) const { return tune(x.midi, x.oct) - x.tuned; }
+    void tunedTo(Voice &x, int midi) { x.midi = midi; x.oct = har->octave; x.tuned = pitchOf(midi) - midi; x.re = 0; }
     int stringFor(double n) const { int b = 5; double s = 1e9; for (int i = 0; i < 6; i++) { const double f = n - OPEN[i]; if (f < 1 || f > 24) continue; double c = .7 * std::abs(f - barAt) + (5 - i) * .8 + (f > 12 ? (f - 12) * 1.1 : 0); for (auto &x : v) if (x.on && x.held && x.str == i) c += 9; if (c < s) { s = c; b = i; } } return b; }
     void pick(int key, float vel, int ch, int lead, int under, double note, int wait, double scoop, int midi)
     {
@@ -175,7 +176,8 @@ struct Steel {
     void pedal(bool d) { foot = d; if (!d) for (auto &x : v) if (x.on && x.foot) { x.foot = false; x.let = .00036f; } }
     void quiet() { nh = 0; foot = false; for (auto &x : v) if (x.on) { x.held = x.foot = false; x.let = .001f; } }
     bool single() const { int n = 0; for (auto &x : v) n += x.on && x.held && x.lead == -1; return n == 1; }
-    void chordChanged() { for (int i = 0; i < NV; i++) if (v[i].on && v[i].held && v[i].lead == -1) { if (const int m = har->fit(v[i].key); har->tune > 0 && m != v[i].midi) { const bool young = v[i].age < SR * .09; glideTo(v[i], v[i].key, pitchOf(m), m); if (young) v[i].len = .03; }      /* (a held note that bites goes along, so the key and what is heard stay one) */ bool has = false; for (auto &x : v) has |= x.on && x.held && x.lead == i; if (has) harmonise(i, true); else if (k->strings > 1 && v[i].age < SR * .09 && !(k->mpe && v[i].ch > 1) && single()) harmonise(i, false); }      /* (both hands at once: the chord is known a moment later) */ }
+    /* (a note keeps the octave it was struck in: HIGH waits for the next one) */
+    void chordChanged() { const int own = har->octave; for (int i = 0; i < NV; i++) if (v[i].on && v[i].held && v[i].lead == -1) { har->octave = v[i].oct; if (const int m = har->fit(v[i].key); har->tune > 0 && m != v[i].midi) { const bool young = v[i].age < SR * .09; glideTo(v[i], v[i].key, pitchOf(m), m); if (young) v[i].len = .03; }      /* (a held note that bites goes along, so the key and what is heard stay one) */ bool has = false; for (auto &x : v) has |= x.on && x.held && x.lead == i; if (has) harmonise(i, true); else if (k->strings > 1 && v[i].age < SR * .09 && !(k->mpe && v[i].ch > 1) && single()) harmonise(i, false); }      /* (both hands at once: the chord is known a moment later) */ har->octave = own; }
     bool busy() const { for (auto &x : v) if (x.on) return true; return false; }
     void hands()      /* every STEP samples */
     {

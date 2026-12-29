@@ -59,7 +59,7 @@ void Control::mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDet
 
 
 Key::Key(Panel &p, Kind kd, int w) : kind(kd), which(w), panel(p) { setMouseCursor(juce::MouseCursor::PointingHandCursor); setTitle(kd == CARD ? RHYTHMS[w].name : kd == SAVE ? "SAVE" : kd == INIT ? "INIT" : DEF[w].name); }
-bool Key::hitTest(int x, int y) { const auto r = getLocalBounds(); return kind == CARD ? r.reduced(6, 2).contains(x, y) : r.withSizeKeepingCentre(78, 31).contains(x, y); }
+bool Key::hitTest(int x, int y) { const auto r = getLocalBounds(); if (which == HIGH && kind == SWITCH) return r.withSizeKeepingCentre(78, r.getHeight()).withTrimmedBottom(8).withTrimmedTop(4).contains(x, y); return kind == CARD ? r.reduced(6, 2).contains(x, y) : r.withSizeKeepingCentre(78, 31).contains(x, y); }
 void Key::tick(float dt)
 {
     auto &t = *panel.proc.trio; float to = down ? 1.0f : 0.0f; if (kind == SWITCH) to = panel.proc.value(which) > .5f ? 1.0f : 0.0f; else if (kind == CARD) { to = panel.proc.choice(RHYTHM) == which ? panel.proc.value(SOLO) > .5f ? .25f : 1.0f : 0.0f; if (const int h = t.two.lamp; h != hits) { hits = h; beat = 1; } beat = juce::jmax(0.0f, beat - dt * 4); if (to > .5f && t.two.beating) to = .80f + .20f * beat; }
@@ -67,7 +67,7 @@ void Key::tick(float dt)
 }
 void Key::paint(juce::Graphics &g)
 {
-    shown = glow; panel.shine(g, *this, kind == CARD ? Panel::CARDS + which : Panel::SMALL + (which == HOLD ? 0 : which == SOLO ? 1 : which == MPE ? 2 : which == SPREAD ? 3 : kind == SAVE ? 4 : 5), juce::jmax(0.0f, glow));
+    shown = glow; panel.shine(g, *this, kind == CARD ? Panel::CARDS + which : Panel::SMALL + (which == HOLD ? 0 : which == SOLO ? 1 : which == MPE ? 2 : which == SPREAD ? 3 : which == HIGH ? Panel::HI - Panel::SMALL : kind == SAVE ? 4 : 5), juce::jmax(0.0f, glow));
     if (param() >= 0 && panel.proc.midiLearn.isLearning(panel.proc.param(param())->getParameterIndex()) && (kind != CARD || panel.proc.choice(RHYTHM) == which)) { g.setColour(AQUA); g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(3), 6, 2.5f); }
 }
 void Key::mouseDown(const juce::MouseEvent &e)
@@ -119,7 +119,7 @@ Panel::Panel(LapProcessor &p) : proc(p), neck(*this)
     neck.setBounds(Neck::X, Neck::Y, Neck::W_, Neck::H_); addAndMakeVisible(neck);
     for (int i = 0; i < 12; i++) { auto *q = controls.add(new Control(*this, SLIDE + i, i)); q->setBounds(juce::roundToInt(KX0 + KDX * (float)i) - 60, (int)KY - 60, 120, 120); addAndMakeVisible(q); }
     for (int i = 0; i < 2; i++) { auto *q = controls.add(new Control(*this, i ? VOL : TONE, -1)); const auto c = i ? Neck::on(305, 481) : Neck::on(163, 484); q->setBounds(juce::roundToInt(c.x) - 34, juce::roundToInt(c.y) - 34, 68, 68); addAndMakeVisible(q); }
-    auto key = [&](Key::Kind k, int w, int piece) { auto *q = keys.add(new Key(*this, k, w)); q->setBounds(place(piece)); addAndMakeVisible(q); }; for (int i = 0; i < 6; i++) key(Key::CARD, i, CARDS + i); { int i = 0; for (int w : { HOLD, SOLO, MPE, SPREAD }) key(Key::SWITCH, w, SMALL + i++); } key(Key::SAVE, -1, SMALL + 4); key(Key::INIT, -2, SMALL + 5);
+    auto key = [&](Key::Kind k, int w, int piece) { auto *q = keys.add(new Key(*this, k, w)); q->setBounds(place(piece)); addAndMakeVisible(q); }; for (int i = 0; i < 6; i++) key(Key::CARD, i, CARDS + i); { int i = 0; for (int w : { HOLD, SOLO, MPE, SPREAD }) key(Key::SWITCH, w, SMALL + i++); } key(Key::SWITCH, HIGH, HI); key(Key::SAVE, -1, SMALL + 4); key(Key::INIT, -2, SMALL + 5);
     { int i = 0; for (int w : { WHEEL, MAGNET, STRINGS }) { auto *q = toggles.add(new Toggle(*this, w)); q->setBounds(place(SWT + i++)); addAndMakeVisible(q); } }
     help.withManual(kManual, "LAPIDAR"); help.setBounds(1050 - 21, 841 - 21, 42, 42); addAndMakeVisible(help); kofi.setBounds(1050 - 21, 903 - 21, 42, 42); addAndMakeVisible(kofi);
     entry.setBounds(NAME.reduced(3, 4)); entry.setFont(font(20)); entry.setJustification(juce::Justification::centred); entry.setInputRestrictions(24); entry.setSelectAllWhenFocused(true); entry.setTextToShowWhenEmpty("NAME", AQUA.withAlpha(0.4f));
@@ -134,7 +134,7 @@ std::vector<szoom::Section> Panel::sections()
 juce::Rectangle<int> Panel::place(int i)
 {
     if (i < SMALL) return { juce::roundToInt(JX + JW * (float)i) - 1, 402, 170, 150 }; if (i < SWT) return { 535 + 86 * (i - SMALL) - 43, 905 - 24, 86, 48 };
-    return i == SWT ? juce::Rectangle<int>(36, 802, 170, 126) : i == SWT + 1 ? juce::Rectangle<int>(212, 802, 126, 126) : i < SIGN ? juce::Rectangle<int>(346, 802, 126, 126) : juce::Rectangle<int>(456, 4, 1036, 190);
+    return i == SWT ? juce::Rectangle<int>(36, 802, 170, 126) : i == SWT + 1 ? juce::Rectangle<int>(212, 802, 126, 126) : i == HI ? juce::Rectangle<int>(1094, 815, 86, 114) : i < SIGN ? juce::Rectangle<int>(346, 802, 126, 126) : juce::Rectangle<int>(456, 4, 1036, 190);
 }
 void Panel::shine(juce::Graphics &g, const juce::Component &c, int i, float o) const { const auto &im = look().piece[i]; if (o <= 0.004f || !im.isValid()) return; g.setOpacity(juce::jmin(1.0f, o)); g.drawImage(im, (place(i) - c.getPosition()).toFloat()); g.setOpacity(1); }
 void Panel::fit(double s, double near)
@@ -158,11 +158,11 @@ void Panel::make(Look &l, double s)
 {
     const int w = juce::jmax(1, juce::roundToInt(W * s)), h = juce::jmax(1, juce::roundToInt(H * s)); l.px = s; pics::Rgb a[3], sheet[3], cover[3]; const pics::Rgb raw = pics::unpack(pics::load("panel_jpg")); const char *kinds[] = { "knob0", "knob1", "knob2" }, *covers[] = { "cover0", "cover1", "cover2" };
     auto onto = [](pics::Rgb &d, const char *n, int x, int y) { const auto q = pics::unpack(pics::load(n)); for (int j = 0; j < q.h && y + j < d.h; j++) std::copy_n(&q.p[(size_t)(j * q.w * 3)], (size_t)(juce::jmin(q.w, d.w - x) * 3), &d.p[(size_t)(((y + j) * d.w + x) * 3)]); };
-    pics::each(7, [&](int i) { if (i < 3) { pics::Rgb t; const pics::Rgb *from = &raw; if (i > 0) { t = raw; if (i == 1) { onto(t, "lit0_jpg", 900, 784); onto(t, "lit1_jpg", 960, 1740); onto(t, "t1_jpg", 60, 1592); } else onto(t, "t2_jpg", 672, 1592); from = &t; } a[i].w = w; a[i].h = h; a[i].p.resize((size_t)(w * h * 3)); pics::scale(from->p.data(), from->w, from->h, from->w * 3, a[i].p.data(), w, h, 3); }
+    pics::each(7, [&](int i) { if (i < 3) { pics::Rgb t; const pics::Rgb *from = &raw; if (i > 0) { t = raw; if (i == 1) { onto(t, "lit0_jpg", 900, 784); onto(t, "lit1_jpg", 960, 1740); onto(t, "lit2_jpg", 2184, 1624); onto(t, "t1_jpg", 60, 1592); } else onto(t, "t2_jpg", 672, 1592); from = &t; } a[i].w = w; a[i].h = h; a[i].p.resize((size_t)(w * h * 3)); pics::scale(from->p.data(), from->w, from->h, from->w * 3, a[i].p.data(), w, h, 3); }
         else if (i < 6) { sheet[i - 3] = pics::unpack(pics::load(juce::String(kinds[i - 3]) + "_jpg")); cover[i - 3] = pics::unpack(pics::load(juce::String(covers[i - 3]) + "_png")); } else l.bar = pics::clear("bar_png", juce::jmax(1, juce::roundToInt(120 * s)), juce::jmax(1, juce::roundToInt(215 * s))); });
     l.dark = pics::finished(pics::image(a[0])); l.bar = pics::finished(l.bar); juce::Image out[PIECES]; std::vector<juce::Image> g((size_t)(3 * FRAMES)); const int k = juce::jmax(1, juce::roundToInt(120 * s));
     pics::each(PIECES + 3 * FRAMES, [&](int i) {
-        if (i < PIECES) { const auto r = place(i); const auto q = juce::Rectangle<int>::leftTopRightBottom(juce::roundToInt(r.getX() * s), juce::roundToInt(r.getY() * s), juce::roundToInt(r.getRight() * s), juce::roundToInt(r.getBottom() * s)); out[i] = cutOut(a[i == SIGN ? 0 : i == SWT + 3 ? 2 : 1], q, (float)((i < SMALL ? 30 : i < SWT ? 7 : i < SIGN ? 5 : 26) * s), (float)((i < SMALL ? 5 : i < SWT ? 7 : i < SIGN ? 5 : 26) * s), i == SIGN)      /* (across a card wide: in the lit picture its neighbours shine too) */; return; }
+        if (i < PIECES) { const auto r = place(i); const auto q = juce::Rectangle<int>::leftTopRightBottom(juce::roundToInt(r.getX() * s), juce::roundToInt(r.getY() * s), juce::roundToInt(r.getRight() * s), juce::roundToInt(r.getBottom() * s)); out[i] = cutOut(a[i == SIGN ? 0 : i == SWT + 3 ? 2 : 1], q, (float)((i < SMALL ? 30 : i < SWT ? 7 : i < SIGN ? 5 : i == HI ? 7 : 26) * s), (float)((i < SMALL ? 5 : i < SWT ? 7 : i < SIGN ? 5 : i == HI ? 7 : 26) * s), i == SIGN)      /* (across a card wide: in the lit picture its neighbours shine too) */; return; }
         const int n = i - PIECES, kd = n / FRAMES, f = n % FRAMES; const auto &c = sheet[kd], &m = cover[kd]; if (c.w < 1920 || m.w < 1920) return; std::vector<uint8_t> from(240 * 240 * 4), to((size_t)(k * k * 4)); uint8_t *o = from.data();
         for (int y = 0; y < 240; y++) for (int x = 0; x < 240; x++, o += 4) { const size_t j = (size_t)(((f / 8 * 240 + y) * c.w + f % 8 * 240 + x) * 3); o[3] = m.p[j]; for (int z = 0; z < 3; z++) o[z] = juce::jmin(o[3], c.p[j + (size_t)z]); }
         pics::scale(from.data(), 240, 240, 240 * 4, to.data(), k, k, 4); juce::Image im(juce::Image::ARGB, k, k, true, juce::SoftwareImageType()); { juce::Image::BitmapData b(im, juce::Image::BitmapData::writeOnly); const uint8_t *q = to.data(); for (int y = 0; y < k; y++) for (int x = 0; x < k; x++, q += 4) ((juce::PixelARGB *)b.getPixelPointer(x, y))->setARGB(q[3], juce::jmin(q[0], q[3]), juce::jmin(q[1], q[3]), juce::jmin(q[2], q[3])); } g[(size_t)n] = im; });

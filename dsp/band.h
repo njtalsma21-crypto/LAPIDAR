@@ -4,8 +4,8 @@
 #pragma once
 #include "steel.h"
 namespace lap {
-/* one thing a hand does: at which beat, what (bass: b root, f fifth, t third, x sixth, a the last one again; guitar: c the chord stopped short, u a light stroke upwards, r a chord that rings, 1 2 3 4 one string alone, from the lowest),
- * how hard, how long (beats; c and u: seconds), and how often it comes (1: always) */
+/* one thing a hand does: at which beat, what (bass: b root, f fifth, t third, x sixth, a the last one again; guitar: c the chord stopped short, u a light stroke upwards, k a stroke over damped strings, no more than a click, d and v an open stroke down and up that sounds until the next one, r a chord that rolls and rings, 1 2 3 4 one string alone, from the lowest),
+ * how hard, how long (beats; c, u and k: seconds), and how often it comes (1: always) */
 struct Ev { float at; char what; float force, len, often = 1; };
 /* home: the tempo a rhythm belongs to. A song at 130 is no beach: from 1.41 times home on, the two count half as fast. feel: how much of SWING goes for it */
 struct Rhythm { const char *name, *sub; float beats, home, feel; int n; Ev e[40]; };
@@ -14,13 +14,18 @@ inline const Rhythm RHYTHMS[6] = {
     { "COCONUT WALK", "two step", 8, 96, 1.1f, 19, { { 0, 'b', 1.f, 1.96f }, { 2, 'f', .94f, 1.96f }, { 4, 'b', 1.f, 1.96f }, { 6, 'f', .92f, .96f }, { 7, 'x', .84f, .96f }, { 0, 'c', .56f, .170f }, { 1, 'c', 1.f, .205f }, { 2, 'c', .56f, .170f }, { 3, 'c', 1.f, .200f }, { 4, 'c', .56f, .170f }, { 5, 'c', 1.f, .205f }, { 6, 'c', .56f, .170f }, { 7, 'c', 1.f, .190f }, { 1.5f, 'u', .36f, .085f, .70f }, { 3.5f, 'u', .38f, .085f, .75f }, { 5.5f, 'u', .36f, .085f, .65f }, { 7.5f, 'u', .42f, .085f, .85f }, { .5f, 'u', .30f, .080f, .30f }, { 4.5f, 'u', .30f, .080f, .30f } } },
     /* the bass alone on one and three, the guitar only answers, a longer chord with a flick behind it. First the bass takes a run-up, then it walks; the last chord rolls over the strings */
     { "LOW TIDE", "slow swing", 8, 96, 1.2f, 15, { { 0, 'b', 1.f, 1.40f }, { 1.5f, 'a', .64f, .30f, .92f }, { 2, 'f', .96f, 1.40f }, { 3.5f, 'a', .60f, .30f, .85f }, { 4, 'b', 1.f, .95f }, { 5, 't', .80f, .95f }, { 6, 'f', .90f, .95f }, { 7, 'x', .82f, .95f }, { 1, 'c', 1.f, .290f }, { 1.5f, 'u', .52f, .110f }, { 3, 'c', .96f, .290f }, { 3.5f, 'u', .54f, .110f }, { 5, 'c', 1.f, .290f }, { 5.5f, 'u', .52f, .110f, .90f }, { 7, 'r', .84f, .78f } } },
-    /* the bass walks every beat; the guitar drops a short chord on one and three and answers with three fingers, one string after the other */
-    { "LAZY PALM", "four in the bar", 8, 96, 1.1f, 26, { { 0, 'b', 1.f, .96f }, { 1, 't', .80f, .94f }, { 2, 'f', .92f, .96f }, { 3, 'x', .82f, .94f }, { 4, 'b', 1.f, .96f }, { 5, 'x', .80f, .94f }, { 6, 'f', .92f, .96f }, { 7, 't', .84f, .94f },
-        { 0, 'c', .96f, .190f }, { 2, 'c', .90f, .180f }, { 4, 'c', .96f, .190f }, { 6, 'c', .90f, .180f }, { 7, 'c', 1.f, .200f }, { 7.5f, 'u', .46f, .085f, .92f }, { 3.667f, 'u', .36f, .085f, .40f },
-        { 1, '2', .74f, .46f }, { 1.333f, '3', .62f, .46f }, { 1.667f, '4', .72f, .60f }, { 3, '4', .72f, .46f }, { 3.333f, '3', .60f, .46f }, { 3.667f, '2', .64f, .60f, .80f }, { 5, '1', .74f, .46f }, { 5.333f, '3', .62f, .46f }, { 5.667f, '4', .72f, .60f }, { 2.667f, '1', .40f, .30f, .35f }, { 6.667f, 'u', .32f, .080f, .30f } } },
-    { "WET SAND", "waltz", 6, 96, 1.1f, 14, { { 0, 'b', 1.f, 2.96f }, { 3, 'f', .94f, 1.96f }, { 5, 'x', .82f, .96f }, { 0, 'c', .54f, .170f }, { 1, 'c', 1.f, .205f }, { 2, 'c', .82f, .190f }, { 3, 'c', .54f, .170f }, { 4, 'c', 1.f, .205f }, { 5, 'c', .84f, .190f }, { 1.5f, 'u', .36f, .085f, .55f }, { 2.5f, 'u', .40f, .085f, .85f }, { 4.5f, 'u', .36f, .085f, .55f }, { 5.5f, 'u', .44f, .085f, .90f }, { .5f, 'u', .28f, .080f, .20f } } },
-    /* long, long, short: the bass and the hard strokes of the guitar say it together, the soft ones fill it up; hardly any drag */
-    { "PAPER LANTERN", "rumba", 8, 96, .45f, 23, { { 0, 'b', 1.f, 1.44f }, { 1.5f, 'f', .88f, 1.42f }, { 3, 'b', .92f, .95f }, { 4, 'b', 1.f, 1.44f }, { 5.5f, 'f', .88f, 1.42f }, { 7, 'x', .86f, .95f }, { 0, 'c', .96f, .205f }, { 1.5f, 'c', .90f, .190f }, { 3, 'c', 1.f, .215f }, { 4, 'c', .96f, .205f }, { 5.5f, 'c', .90f, .190f }, { 7, 'c', 1.f, .215f }, { .5f, 'u', .34f, .080f, .60f }, { 1, 'u', .40f, .080f, .85f }, { 2, 'u', .38f, .080f, .80f }, { 2.5f, 'u', .46f, .085f, .92f }, { 3.5f, 'u', .42f, .085f, .85f }, { 4.5f, 'u', .34f, .080f, .60f }, { 5, 'u', .40f, .080f, .85f }, { 6, 'u', .38f, .080f, .80f }, { 6.5f, 'u', .46f, .085f, .92f }, { 7.5f, 'u', .42f, .085f, .85f }, { 7.5f, 'a', .46f, .30f, .35f } } },
+    /* the strum of the islands: down, down up, up down up, heavily swung. The third beat belongs to the bass alone, the hand comes up behind it: that is where it sways. Open strings from stroke to stroke, where the first card stops every one; two beats of bass to a note, a step at the end of the second bar */
+    { "LAZY PALM", "island strum", 8, 96, 1.2f, 17, { { 0, 'b', 1.f, 1.96f }, { 2, 'f', .94f, 1.96f }, { 4, 'b', 1.f, 1.96f }, { 6, 'f', .92f, .96f }, { 7, 't', .84f, .96f },
+        { 0, 'd', .58f, .80f }, { 1, 'd', .88f, .52f }, { 1.5f, 'v', .48f, .55f }, { 2.5f, 'v', .58f, .36f }, { 3, 'd', .86f, .52f }, { 3.5f, 'v', .44f, .36f, .92f },
+        { 4, 'd', .58f, .80f }, { 5, 'd', .88f, .52f }, { 5.5f, 'v', .48f, .55f }, { 6.5f, 'v', .58f, .36f }, { 7, 'd', .86f, .52f }, { 7.5f, 'v', .48f, .36f } } },
+    /* one, two, three: the bass alone has the one and lets it sing, the guitar answers with two lighter chords, the second one lighter still. Root, fifth, root, and in the fourth bar the bass steps over into the next round; now and then a flick into the one */
+    { "WET SAND", "waltz", 12, 96, 1.1f, 19, { { 0, 'b', 1.f, 2.94f }, { 3, 'f', .92f, 2.94f }, { 6, 'b', .98f, 2.94f }, { 9, 'f', .92f, 1.94f }, { 11, 'x', .82f, .94f },
+        { 1, 'd', .84f, .50f }, { 2, 'd', .66f, .44f }, { 4, 'd', .84f, .50f }, { 5, 'd', .66f, .44f }, { 7, 'd', .84f, .50f }, { 8, 'd', .66f, .44f }, { 10, 'd', .84f, .50f }, { 11, 'd', .70f, .44f },
+        { 2.5f, 'v', .34f, .30f, .35f }, { 5.5f, 'v', .40f, .30f, .75f }, { 8.5f, 'v', .34f, .30f, .35f }, { 11.5f, 'v', .44f, .30f, .92f }, { 4.5f, 'v', .30f, .30f, .20f }, { 10.5f, 'v', .30f, .30f, .20f } } },
+    /* a rumba of the ballrooms: eighths as straight as a rule. The bass says long, short, short: one, three, four. The guitar leans against it: a chord on the and of two, one on the four, and between them the hand goes on over damped strings, like a pair of maracas */
+    { "PAPER LANTERN", "rumba", 8, 96, 0, 22, { { 0, 'b', 1.f, 1.94f }, { 2, 't', .84f, .94f }, { 3, 'f', .92f, .94f }, { 4, 'b', 1.f, 1.94f }, { 6, 'f', .88f, .94f }, { 7, 't', .86f, .94f },
+        { 0, 'd', .62f, .42f }, { 1.5f, 'd', 1.f, .80f }, { 3, 'd', .92f, .46f }, { 4, 'd', .62f, .42f }, { 5.5f, 'd', 1.f, .80f }, { 7, 'd', .92f, .40f }, { 7.5f, 'v', .52f, .34f, .85f },
+        { .5f, 'k', .50f, .016f, .85f }, { 1, 'k', .74f, .016f }, { 2.5f, 'k', .60f, .016f }, { 3.5f, 'k', .58f, .016f, .92f }, { 4.5f, 'k', .50f, .016f, .85f }, { 5, 'k', .74f, .016f }, { 6.5f, 'k', .60f, .016f }, { 2, 'k', .40f, .016f, .35f }, { 6, 'k', .40f, .016f, .35f } } },
     /* the last dance. Slow, but never empty: the first card's strokes on two and four, and under them the fingers keep running over ringing strings in triplets, as a player fills the room of a slow song; the bass sings on and leads over */
     { "LAST FERRY", "ballad", 8, 58, 1.f, 36, { { 0, 'b', 1.f, 1.97f }, { 2, 'f', .90f, 1.97f }, { 3.667f, 't', .62f, .32f, .75f }, { 4, 'b', .97f, 1.97f }, { 6, 'f', .90f, .97f }, { 7, 'x', .80f, .97f }, { 7.667f, 'a', .56f, .32f, .70f }, { 0, 'r', .74f, 1.30f }, { 4, 'r', .62f, 1.20f, .80f },
         { 1, 'c', .92f, .260f }, { 3, 'c', .96f, .260f }, { 5, 'c', .92f, .260f }, { 7, 'c', 1.f, .270f }, { 1.667f, 'u', .42f, .120f, .60f }, { 3.667f, 'u', .44f, .120f, .80f }, { 5.667f, 'u', .42f, .120f, .60f }, { 7.667f, 'u', .48f, .120f, .92f },
@@ -42,6 +47,7 @@ struct Chord {
     int fifth() const { for (int i : { 7, 6, 8 }) if (set >> ((root + i) % 12) & 1) return i; return 7; }
 };
 struct Two {
+    static constexpr float PALM = .9f;
     struct Str { Reader rd; int midi = -1; float was = 0; double r = 1; float g = 0, out = 1, let = 0, dull = 1; LP1 lp; int wait = 0, hold = 0; bool on = false, ring = false, lifted = false; } s[28]; const Tone *used[16] = {}; int un = 0; struct Low { Reader rd; int midi = -1; float was = 0; double r = 1; float g = 0, a = 0, fall = 1, out = 1, let = 0; int hold = 0, wait = 0; bool on = false; } l[3]; int ln = 0, sn = 0;
     const Tank *tank = nullptr; const Knobs *k = nullptr; Harmony *har = nullptr; const float *semis = nullptr; Rng dice { 77 }; bool down[128] = {}; int nd = 0; Chord c; bool playing = false, rolling = false, fresh = false; double pos = 0, bpm = 81, ppq = 0, last = 0; int gather = 0, sinceNew = 1 << 28, sinceHit = 1 << 28; int voice[4] = { 48, 53, 57, 60 }, nv = 0; bool walked = false; std::atomic<int> name { -1 }, lamp { 0 }; std::atomic<float> beat { 0 }; bool changed = false; std::atomic<bool> beating { false };
     void prepare(const Tank *t, const Knobs *q, Harmony *h) { tank = t; k = q; har = h; for (auto &x : s) x.on = false; for (auto &x : l) x.on = false; std::fill(down, down + 128, false); nd = 0; playing = false; beating = false; gather = 0; c = {}; nv = 0; name = -1; lamp = 0; }
@@ -62,10 +68,15 @@ struct Two {
         const auto *t = tank->some(soft ? SOFT : CHOP, n, dice, used, 16); if (t == nullptr) return; std::copy_backward(used, used + 15, used + 16); used[0] = t; auto &x = s[sn]; sn = (sn + 1) % 28;
         x.midi = n; x.was = semis ? semis[n] : 0; x.rd.start(*tank, t); x.r = semi(n + (semis ? (double)semis[n] : 0.) - t->note + .035 * dice.b()); x.g = t->gain * force; x.wait = wait; x.hold = (int)(secs * SR); x.ring = ring; x.lifted = false; x.out = 1; x.let = 0; x.dull = 1; x.lp.z = 0; x.on = true;
     }
-    void strum(bool up, bool ring, float force, double secs, int wait)
+    void strum(bool up, bool ring, float force, double secs, int wait, bool open = false, bool dead = false)
     {
         for (auto &x : s) if (x.on) x.let = std::max(x.let, .0022f); const int n = nv; const double gap = (ring ? .026 : up ? .0085 : .0125) * (1 + .25 * dice.b()); const int most = up ? 3 : n; /* a hand is no machine: mostly it rakes down, sometimes a finger pulls up through the strings and the high one speaks first, sometimes the thumb and the fingers pinch, one of them a hair early */ const float lo_ = k->loose, w = dice.u(); const int way = up || ring || w > .75f * std::min(1.f, lo_ * 1.6f) ? 0 : w < .28f * std::min(1.f, lo_ * 1.6f) ? 1 : 2; const int loud = (int)(dice.u() * (float)n), early = (int)(dice.u() * (float)n); const double slow = lim(84 / tempo, 1., 1.45); const int skip = !ring && n > 3 && dice.u() < .22f ? 1 + (int)(dice.u() * 2) : -1;      /* (no hand hits every string every time) */ int c_ = 0;
-        for (int i = 0; i < n && c_ < most; i++) { if (i == skip) continue; const bool from = up || way == 1; const int at = from ? n - 1 - i : i; const double t = way == 2 ? (i == early ? 0 : .005 + .011 * dice.u()) : (c_ + .18 * dice.b()) * gap * slow; const float f = force * (from ? 1 - (up ? .16f : .07f) * (float)c_ : way == 2 ? .96f : .84f + .08f * (float)c_) * (1 + .18f * dice.b()) * (1 + (i == loud ? .30f : -.06f) * lo_); string(voice[at], up || force < .55f, f, wait + (int)(t * SR) + 40, secs + .012 * dice.u() - (way == 2 ? 0 : c_ * gap * .8), ring); c_++; }
+        for (int i = 0; i < n && c_ < most; i++) { if (i == skip) continue; const bool from = up || way == 1; const int at = from ? n - 1 - i : i; const double t = way == 2 ? (i == early ? 0 : .005 + .011 * dice.u()) : (c_ + .18 * dice.b()) * gap * slow; const float f = force * (from ? 1 - (up ? .16f : .07f) * (float)c_ : way == 2 ? .96f : .84f + .08f * (float)c_) * (1 + .18f * dice.b()) * (1 + (i == loud ? .30f : -.06f) * lo_); string(voice[at], up || force < .55f, f, wait + (int)(t * SR) + 40, secs + .012 * dice.u() - (way == 2 ? 0 : c_ * gap * .8), ring || open); if (dead) s[(sn + 27) % 28].let = .0011f; c_++; }
+    }
+    /* the palm on the strings: wood and skin, no note */
+    void palm(float g, int wait, double r)
+    {
+        const auto *t = tank->near(HAND, 0, &dice); if (t == nullptr) return; auto &h = s[sn]; sn = (sn + 1) % 28; h.midi = -1; h.rd.start(*tank, t); h.r = r; h.g = t->gain * g; h.wait = wait; h.hold = 1 << 28; h.ring = true; h.lifted = true; h.out = 1; h.let = 0; h.dull = 1; h.lp.z = 0; h.on = true;
     }
     void pluck(int at, float force, double secs, int wait)
     {
@@ -74,9 +85,9 @@ struct Two {
     int lifts = 0; float sway = 0;      /* the two lean back and forward a little, together, over several beats */
     void hit(const Ev &e)
     {
-        const float lo = k->loose; if (e.often < 1 && (lo < .02f ? e.often < .5f : dice.u() > e.often)) return; const bool low = e.what == 'b' || e.what == 'f' || e.what == 't' || e.what == 'x' || e.what == 'a'; const double one = 60 / tempo; sway += (.011f * lo * dice.b() - sway) * .35f; const int late = (int)(std::max(0., .004 + lo * (.013 * dice.u() + .006) + sway + (e.what == 'u' ? .010 * lo * dice.b() : 0)) * SR * (low ? .4 : 1)); const float f = e.force * (1 + lo * .22f * dice.b()); sinceHit = 0;
-        if (low) { const bool first = turned; turned = false; sinceLow = 0; if (e.what != 'a' || first) step = e.what == 'b' || first ? 0 : e.what == 'f' ? c.fifth() : e.what == 't' ? c.third() : 9; bass(c.root + step, f, e.len, late); } else if (e.what >= '1' && e.what <= '4') pluck(e.what - '1', f, e.len * one, late); else strum(e.what == 'u', e.what == 'r', f, e.what == 'r' ? e.len * one : std::min((double)e.len, .42 * one), late);
-        if (e.what != 'u' && e.force > .45f) lamp = lamp + 1;
+        const float lo = k->loose; if (e.often < 1 && (lo < .02f ? e.often < .5f : dice.u() > e.often)) return; const bool low = e.what == 'b' || e.what == 'f' || e.what == 't' || e.what == 'x' || e.what == 'a'; const double one = 60 / tempo; sway += (.011f * lo * dice.b() - sway) * .35f; const int late = (int)(std::max(0., .004 + lo * (.013 * dice.u() + .006) + sway + (e.what == 'u' || e.what == 'v' ? .010 * lo * dice.b() : 0)) * SR * (low ? .4 : 1)); const float f = e.force * (1 + lo * .22f * dice.b()); sinceHit = 0;
+        if (low) { const bool first = turned; turned = false; sinceLow = 0; if (e.what != 'a' || first) step = e.what == 'b' || first ? 0 : e.what == 'f' ? c.fifth() : e.what == 't' ? c.third() : 9; bass(c.root + step, f, e.len, late); } else if (e.what >= '1' && e.what <= '4') pluck(e.what - '1', f, e.len * one, late); else { const bool open = e.what == 'd' || e.what == 'v'; strum(e.what == 'u' || e.what == 'v', e.what == 'r', f, open || e.what == 'r' ? e.len * one : std::min((double)e.len, .42 * one), late, open, e.what == 'k'); if (e.what == 'k') palm(f * PALM, late, 1.1 + .4 * dice.u()); }
+        if (e.what != 'u' && e.what != 'v' && e.what != 'k' && e.force > .45f) lamp = lamp + 1;
     }
     /* SWING at two thirds is a true triplet */
     double when(const Ev &e, float feel) const { return e.at + (std::abs(e.at - std::floor(e.at) - .5) < .01 ? k->swing * .25 * feel : 0); }
@@ -120,7 +131,7 @@ struct Two {
     void render(float *g, float *lo)      /* STEP samples: the guitar, the bass */
     {
         for (auto &x : s) {
-            if (!x.on) continue; if (x.hold <= 0 && !x.lifted && x.wait <= 0) { x.lifted = true; if (!x.ring && x.midi >= 0 && lifts++ % 3 == 0) if (const auto *t = tank->near(HAND, 0, &dice)) { auto &h = s[sn]; sn = (sn + 1) % 28; h.midi = -1; h.rd.start(*tank, t); h.r = .85 + .3 * dice.u(); h.g = t->gain * std::abs(x.g) * .16f; h.wait = 0; h.hold = 1 << 28; h.ring = true; h.lifted = true; h.out = 1; h.let = 0; h.dull = 1; h.lp.z = 0; h.on = true; } }
+            if (!x.on) continue; if (x.hold <= 0 && !x.lifted && x.wait <= 0) { x.lifted = true; if (!x.ring && x.midi >= 0 && lifts++ % 3 == 0) palm(std::abs(x.g) * .16f, 0, .85 + .3 * dice.u()); }
             const bool gone = x.lifted && x.midi >= 0; if (gone) { x.dull += (.030f - x.dull) * (float)(1 - std::exp(-STEP / (SR * (x.ring ? .060 : .016)))); x.lp.f(7000 * x.dull + 90); x.let = std::max(x.let, x.ring ? .00030f : .00052f); }
             for (int i = 0; i < STEP; i++) { if (x.wait > 0) { x.wait--; continue; } float y = x.rd.next(x.r); if (x.hold > 0) x.hold--; if (gone) y = x.lp.p(y); else x.lp.z = y; x.out -= x.out * x.let; g[i] += y * x.g * x.out; }
             if (x.rd.t == nullptr || x.out < .0005f) x.on = false;
