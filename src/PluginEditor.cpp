@@ -144,13 +144,13 @@ void Panel::fit(double s, double near)
     if (zoomed && std::abs(near - closer.px) > 1e-4) { make(closer, near); changed = true; } if (changed) repaint();
 }
 /* a piece with soft edges; or only its light, to be added */
-static juce::Image cutOut(const pics::Rgb &a, juce::Rectangle<int> r, float feather, bool light)
+static juce::Image cutOut(const pics::Rgb &a, juce::Rectangle<int> r, float across, float feather, bool light)
 {
     juce::Image im(juce::Image::ARGB, juce::jmax(1, r.getWidth()), juce::jmax(1, r.getHeight()), true, juce::SoftwareImageType()); const juce::Image::BitmapData b(im, juce::Image::BitmapData::writeOnly);
     for (int y = 0; y < r.getHeight(); y++) for (int x = 0; x < r.getWidth(); x++) {
         const int sx = r.getX() + x, sy = r.getY() + y; if (sx < 0 || sy < 0 || sx >= a.w || sy >= a.h) continue; const uint8_t *q = &a.p[(size_t)((sy * a.w + sx) * 3)]; float c[3] = { (float)q[0], (float)q[1], (float)q[2] }, al = 255;
         if (light) { const float k = juce::jlimit(0.0f, 1.0f, (c[1] - .8f * c[0] - 14) / 90) * .62f; for (auto &v : c) v *= k; al = juce::jmax(c[0], c[1], c[2]); }
-        float k = juce::jlimit(0.0f, 1.0f, ((float)juce::jmin(juce::jmin(x, r.getWidth() - 1 - x), juce::jmin(y, r.getHeight() - 1 - y)) + .5f) / juce::jmax(1.0f, feather)); k = k * k * (3 - 2 * k);
+        auto soft = [](int n, int most, float f) { const float v = juce::jlimit(0.0f, 1.0f, ((float)juce::jmin(n, most - 1 - n) + .5f) / juce::jmax(1.0f, f)); return v * v * (3 - 2 * v); }; const float k = soft(x, r.getWidth(), across) * soft(y, r.getHeight(), feather);
         ((juce::PixelARGB *)b.getPixelPointer(x, y))->setARGB((uint8_t)(k * al), (uint8_t)juce::jmin(k * al, k * c[0]), (uint8_t)juce::jmin(k * al, k * c[1]), (uint8_t)juce::jmin(k * al, k * c[2])); }
     return im;
 }
@@ -162,7 +162,7 @@ void Panel::make(Look &l, double s)
         else if (i < 6) { sheet[i - 3] = pics::unpack(pics::load(juce::String(kinds[i - 3]) + "_jpg")); cover[i - 3] = pics::unpack(pics::load(juce::String(covers[i - 3]) + "_png")); } else l.bar = pics::clear("bar_png", juce::jmax(1, juce::roundToInt(120 * s)), juce::jmax(1, juce::roundToInt(215 * s))); });
     l.dark = pics::finished(pics::image(a[0])); l.bar = pics::finished(l.bar); juce::Image out[PIECES]; std::vector<juce::Image> g((size_t)(3 * FRAMES)); const int k = juce::jmax(1, juce::roundToInt(120 * s));
     pics::each(PIECES + 3 * FRAMES, [&](int i) {
-        if (i < PIECES) { const auto r = place(i); const auto q = juce::Rectangle<int>::leftTopRightBottom(juce::roundToInt(r.getX() * s), juce::roundToInt(r.getY() * s), juce::roundToInt(r.getRight() * s), juce::roundToInt(r.getBottom() * s)); out[i] = cutOut(a[i == SIGN ? 0 : i == SWT + 3 ? 2 : 1], q, (float)((i < SMALL ? 5 : i < SWT ? 7 : i < SIGN ? 5 : 26) * s), i == SIGN); return; }
+        if (i < PIECES) { const auto r = place(i); const auto q = juce::Rectangle<int>::leftTopRightBottom(juce::roundToInt(r.getX() * s), juce::roundToInt(r.getY() * s), juce::roundToInt(r.getRight() * s), juce::roundToInt(r.getBottom() * s)); out[i] = cutOut(a[i == SIGN ? 0 : i == SWT + 3 ? 2 : 1], q, (float)((i < SMALL ? 30 : i < SWT ? 7 : i < SIGN ? 5 : 26) * s), (float)((i < SMALL ? 5 : i < SWT ? 7 : i < SIGN ? 5 : 26) * s), i == SIGN)      /* (across a card wide: in the lit picture its neighbours shine too) */; return; }
         const int n = i - PIECES, kd = n / FRAMES, f = n % FRAMES; const auto &c = sheet[kd], &m = cover[kd]; if (c.w < 1920 || m.w < 1920) return; std::vector<uint8_t> from(240 * 240 * 4), to((size_t)(k * k * 4)); uint8_t *o = from.data();
         for (int y = 0; y < 240; y++) for (int x = 0; x < 240; x++, o += 4) { const size_t j = (size_t)(((f / 8 * 240 + y) * c.w + f % 8 * 240 + x) * 3); o[3] = m.p[j]; for (int z = 0; z < 3; z++) o[z] = juce::jmin(o[3], c.p[j + (size_t)z]); }
         pics::scale(from.data(), 240, 240, 240 * 4, to.data(), k, k, 4); juce::Image im(juce::Image::ARGB, k, k, true, juce::SoftwareImageType()); { juce::Image::BitmapData b(im, juce::Image::BitmapData::writeOnly); const uint8_t *q = to.data(); for (int y = 0; y < k; y++) for (int x = 0; x < k; x++, q += 4) ((juce::PixelARGB *)b.getPixelPointer(x, y))->setARGB(q[3], juce::jmin(q[0], q[3]), juce::jmin(q[1], q[3]), juce::jmin(q[2], q[3])); } g[(size_t)n] = im; });
