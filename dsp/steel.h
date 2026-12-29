@@ -16,27 +16,32 @@ struct Harmony {
     int tune = 0, tonic = -1, root = 0, octave = 0;      /* the chosen scale and its key (-1: heard from the chords), the root of the chord that is held */
     std::atomic<int> home { -1 }; bool dark = false;      /* the song's key, heard: its major root; the first chord was a minor one */
     /* The rule of CHORD RUN and INSERT COIN: every key owns one note of the SONG's scale and keeps it. A new chord only bends a note that bites, by one semitone; so a key that is let go and struck again
-     * is the same note, and nothing jumps. The key is the one the last eight chords fit best; it changes only when another fits clearly better */
+     * is the same note, and nothing jumps. The key begins as the white keys (C, A minor) and stays, until the chords of the left hand clearly belong to another: a white key is a white key as long as nobody plays black ones */
     struct Seen { int root = 0; unsigned triad = 0; } seen[8]; int nseen = 0;
     static float fits(int k, const Seen &c) { const unsigned m = major(k); if ((m & c.triad) == c.triad) return 1; if (m >> c.root & 1) return .6f; const int i = (c.root - k + 12) % 12; return i == 10 || i == 8 || i == 3 ? .5f : 0; }      /* (a borrowed chord: the flat seventh, sixth, third) */
     void play(unsigned set, int r, double rest)
     {
-        chord = set; root = r; const bool min = (set >> ((r + 3) % 12) & 1) && !(set >> ((r + 4) % 12) & 1); const unsigned triad = 1u << r | 1u << ((r + (min ? 3 : 4)) % 12) | (set & 1u << ((r + 7) % 12)); const Seen c { r, triad };
-        if (home >= 0 && rest > 6 && fits(home, c) < 1) { home = -1; nseen = 0; } if (home < 0) { home = (r + (min ? 3 : 0)) % 12; dark = min; }
-        if (nseen > 0 && seen[0].triad == triad) return; for (int i = 7; i > 0; i--) seen[i] = seen[i - 1]; seen[0] = c; nseen = std::min(8, nseen + 1);
-        auto sum = [&](int k) { float a = 0; for (int i = 0; i < nseen; i++) a += fits(k, seen[i]); return a; }; int best = home; float w = sum(home) + .6f; for (int k = 0; k < 12; k++) if (const float q = sum(k); q > w + .01f) { w = q; best = k; } if (best != home) { home = best; dark = min; }
+        chord = set; root = r; const bool min = (set >> ((r + 3) % 12) & 1) && !(set >> ((r + 4) % 12) & 1); const Seen c { r, set & (1u << r | 1u << ((r + (min ? 3 : 4)) % 12) | 1u << ((r + 7) % 12)) }; if (home < 0) { home = 0; dark = min; }
+        if (rest > 6 && fits(home, c) < 1) nseen = 0; if (nseen > 0 && seen[0].triad == c.triad) return; for (int i = 7; i > 0; i--) seen[i] = seen[i - 1]; seen[0] = c; nseen = std::min(8, nseen + 1);
+        auto sum = [&](int k) { float a = 0; for (int i = 0; i < nseen; i++) a += fits(k, seen[i]); const int f = k * 7 % 12; return a - .12f * (float)std::min(f, 12 - f); }; int best = home; float w = sum(home) + .6f; for (int k = 0; k < 12; k++) if (const float q = sum(k); q > w + .01f) { w = q; best = k; } if (best != home) { home = best; dark = min; }
     }
-    /* one finger on the left: the chord this key has there (in C: C, Dm, Em, F, G, Am, Bdim). Without a key yet it is C, or for a black key the nearest key that has it; a root from outside: major */
-    unsigned finger(int r)
+    /* what is missing in one or two fingers comes from the key: in C the A is A minor, B (which has no good chord of its own) the G7 it belongs to, a root from outside is major. HARMONIC MINOR brings its own E major */
+    unsigned finger(int &r) const
     {
-        if (tonic < 0 && home < 0) { static const int near[12] = { 0, 8, 0, 10, 0, 0, 1, 0, 3, 0, 5, 0 }; home = near[r]; dark = r == 9 || r == 2 || r == 4; }
-        const int t = tonic < 0 ? home.load() : tune > 0 && SCALES[lim(tune, 0, NSCALE - 1)].kind == 1 ? (tonic + 3) % 12 : tonic; const unsigned m = major(t); auto bit = [&](int i) { return 1u << ((r + i) % 12); }; if (!(m >> r & 1)) return bit(0) | bit(4) | bit(7); return bit(0) | (m & bit(4) ? bit(4) : bit(3)) | (m & bit(7) ? bit(7) : bit(6));
+        const bool own = tune > 0 && tune < NSCALE && SCALES[tune].kind == 1; const int t = tonic < 0 ? std::max(0, home.load()) : own ? (tonic + 3) % 12 : tonic; unsigned m = major(t); if (tune == 6) { m &= ~(1u << ((t + 7) % 12)); m |= 1u << ((t + 8) % 12); }
+        auto in = [&](int i) { return (m >> ((r + i) % 12) & 1) != 0; }; auto bit = [&](int i) { return 1u << ((r + i) % 12); }; if (!in(0) || in(4)) return bit(0) | bit(4) | bit(7); if (!in(7) && in(6)) { r = (r + (in(8) ? 8 : 5)) % 12; return bit(0) | bit(4) | bit(7) | bit(10); } return bit(0) | bit(3) | bit(7);
+    }
+    /* two fingers: a third, a sixth, a fifth, a fourth, a seventh; what lies too close together is no chord, then the low one speaks alone */
+    unsigned pair(int low, int high, int &r) const
+    {
+        const int i = (high - low + 12) % 12; const unsigned both = 1u << low | 1u << high; r = low; auto third = [&](int q) { int z = q; const unsigned f = finger(z); return z != q ? 1u << ((q + 3) % 12) : f & (1u << ((q + 3) % 12) | 1u << ((q + 4) % 12)); };
+        if (i == 3) { int z = low; const unsigned f = finger(z); if (z != low) { r = z; return f; } return both | 1u << ((low + 7) % 12); } if (i == 4) return both | 1u << ((low + 7) % 12); if (i == 8 || i == 9) { r = high; return both | 1u << ((high + 7) % 12); } if (i == 7 || i == 10 || i == 11) return both | third(low); if (i == 5) { r = high; return both | third(high); } return finger(r);
     }
     int key0() const { const int k = lim(tune, 0, NSCALE - 1); if (tonic >= 0) return tonic; if (home < 0) return 0; return SCALES[k].kind == 1 || (SCALES[k].kind == 2 && dark) ? (home + 9) % 12 : home.load(); }
     bool has(int i) const { return (chord >> ((root + i) % 12) & 1) != 0; }
     static bool in(unsigned m, int t, int q) { return (m >> (((q - t) % 12 + 12) % 12) & 1) != 0; }
     static int walk(unsigned m, int t, int q, int step) { while (!in(m, t, q)) q++; while (step > 0) { do q++; while (!in(m, t, q)); step--; } while (step < 0) { do q--; while (!in(m, t, q)); step++; } return q; }
-    /* how far each of the scale's notes goes for this chord. A note of the chord the scale does not have: the one beside it gives way. After that, what still rubs against the root or the third makes room, if there is room */
+    /* how far each of the scale's notes goes for this chord. A note of the chord the scale does not have: the one beside it gives way. Nothing else moves */
     struct Bent { unsigned chord = 0, key = ~0u; signed char d[12] = {}; }; mutable Bent now;
     int bend(int q) const
     {
@@ -47,7 +52,7 @@ struct Harmony {
             auto go = [&](int i, int d) { const int a = (root + i + 24) % 12, b = (a + d + 12) % 12; if (!(m >> a & 1) || (m >> b & 1) || from[a] != a) return false; m = (m & ~(1u << a)) | 1u << b; from[b] = a; now.d[a] = (signed char)d; return true; };
             auto need = [&](int i, int first) { if (!has(i) || on(i)) return; if (!has(i - first) && go(i - first, first)) return; if (!has(i + first)) go(i + first, -first); };
             need(0, -1); if (kind != 2) { need(4, 1); need(3, -1); } need(7, has(4) ? -1 : 1); need(6, -1); need(8, 1); need(10, -1); need(11, 1);
-            if (kind != 2) { if (on(3) && has(4) && !has(3)) go(3, -1); if (on(4) && has(3) && !has(4)) go(4, 1); } if (on(11) && has(10) && !has(11)) go(11, -1); if (on(1) && !has(1) && kind != 1) go(1, 1);
+            if (kind != 2) { if (on(3) && has(4) && !has(3)) go(3, -1); if (on(4) && has(3) && !has(4)) go(4, 1); } if (on(11) && has(10) && !has(11)) go(11, -1);
         }
         return q + now.d[((q % 12) + 12) % 12];
     }
@@ -56,14 +61,8 @@ struct Harmony {
     {
         const auto &s = SCALES[tune]; const int t = key0(); int best = 0; double c = 1e9; for (int k = -3; k <= 3; k++) { double d = 0; for (int i = 0; i < 7; i++) { const double e = walk(s.mask, t, 60, i + k) - walk(0xab5, 0, 60, i); d += e * e; } if (d < c - .01 || (d < c + .01 && std::abs(k) < std::abs(best))) { c = d; best = k; } } return walk(s.mask, t, 60, step + best);
     }
-    /* a black key owns a note too, one between its two white ones: the blue note of the scale, else one of the song's key; where there is none, it is the white one on its left. It gives way to the chord by a semitone as well */
-    int black(int step) const
-    {
-        const int a0 = white(step), b0 = white(step + 1), a = bend(a0), b = bend(b0), kind = SCALES[tune].kind, t = key0(); int q = a0, w = 0;
-        for (int n = a0 + 1; n < b0; n++) { const int i = ((n - t) % 12 + 12) % 12; const bool mine = (kind == 0 || (kind == 2 && !dark) ? major(t) : major((t + 3) % 12)) >> ((n + 120) % 12) & 1; const int v = i == (kind == 0 ? 3 : kind == 1 ? 6 : 4) ? 4 : kind == 0 && i == 10 ? 3 : mine ? 2 : i == 6 ? 1 : 0; if (v > w) { w = v; q = n; } }
-        auto of = [&](int n) { return has(((n - root) % 12 + 12) % 12); }; if (chord == 0) return q; if (q == a0) return a == a0 && a + 1 < b && of(a + 1) ? a + 1 : a;
-        if (!of(q)) { const int i = ((q - root) % 12 + 12) % 12, r = bend(q); if (r != q) q = r; else if (i == 1 || (i == 11 && !has(11))) q += of(q - 1) ? -1 : of(q + 1) ? 1 : 0; } return lim(q, a, b);
-    }
+    /* a black key is the semitone in between, always: the blue notes, the leading tones, the ones on the way. Only where the scale has moved a white key onto it are the two the same */
+    int black(int step) const { const int o = (step % 7 + 7) % 7; return lim(walk(0xab5, 0, 60, step) + (o == 2 || o == 6 ? 0 : 1), bend(white(step)), bend(white(step + 1))); }
     /* what the melody may rest on now: the white keys' notes and the chord's */
     unsigned allowed() const { if (tune <= 0 || tune >= NSCALE) return 0xfff; unsigned m = chord; const int t = key0(); for (int i = 0; i < 12; i++) if (SCALES[tune].mask >> i & 1) m |= 1u << ((bend(60 + t + i) + 120) % 12); return m; }
     int fit(int n) const
