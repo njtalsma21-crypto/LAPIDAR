@@ -3,7 +3,7 @@
   "plugin": "LAPIDAR",
   "shelf": "INSTR",
   "kind": "guitar",
-  "tile": { "code": "MLCH", "name": "LAPIDAR", "body": "#121110", "accent": "#ff8438" },
+  "tile": { "code": "LPDR", "name": "LAPIDAR", "body": "#0b2321", "accent": "#28dcc8" },
   "pitch": "mpe-switch",
-  "tip": { "text": "A guitar tuned down to C for slow, dark music. The mod wheel is the finger's vibrato, the low keys switch to palm mutes, slides or dead strings.", "roles": ["pluck", "lead", "drone"], "genres": ["weird"] }
+  "tip": { "text": "A lap steel guitar in a beach bar. Hold a chord below C3 and a guitar and a bass play the rhythm, the melody goes above. Hold a key and press the next: the bar slides.", "roles": ["lead", "pluck", "strings"], "genres": ["weird"] }
 }

@@ -67,8 +67,7 @@ juce_add_plugin(Lapidar
     BLUETOOTH_PERMISSION_TEXT "LAPIDAR uses Bluetooth to connect Bluetooth MIDI keyboards and controllers.")
 
 file(GLOB LP_DATA CONFIGURE_DEPENDS res/gui/*.jpg res/gui/*.png res/gui/*.ttf)
-list(APPEND LP_DATA res/swtdr34mz-tag.png)
-file(GLOB LP_NOTES CONFIGURE_DEPENDS res/tones/*.ogg res/tones/*.bin)      # the recorded tones (tools/real/pack.py)
+file(GLOB LP_NOTES CONFIGURE_DEPENDS res/tones/*.ogg res/tones/*.bin)      # the recorded tones (tools/sound/bank.py)
 list(APPEND LP_DATA ${LP_NOTES})
 juce_add_binary_data(LPData SOURCES ${LP_DATA})
 set(LP_SOURCES src/PluginProcessor.cpp src/PluginEditor.cpp)
@@ -106,7 +105,7 @@ if(LP_TOOLS)
         JUCE_USE_XRANDR=0 JUCE_USE_XINERAMA=0 JUCE_USE_XSHM=0 JUCE_USE_XRENDER=0 JUCE_USE_XCURSOR=0
         JUCE_MODAL_LOOPS_PERMITTED=1)
     juce_add_binary_data(LPToolData SOURCES ${LP_DATA})
-    foreach(t lp_test)
+    foreach(t lp_test paint_bench)
         juce_add_console_app(${t} PRODUCT_NAME "${t}")
         target_sources(${t} PRIVATE tools/${t}.cpp ${LP_SOURCES})
         target_include_directories(${t} PRIVATE ${LP_INCLUDES})

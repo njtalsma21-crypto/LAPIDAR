@@ -102,7 +102,7 @@ def letter(c,x,y,w,h):      # x,y = upper left
     if c=='M': return [rounded([(L,B),(L,T),(L+w*.5,Mi+h*.12),(R,T),(R,B)],w*.13)]
     if c=='R': return [rounded([(L,B),(L,T),(R,T),(R,T+h*.50),(L+w*.20,T+h*.50)],r*.92),np.array([(L+w*.50,T+h*.60),(R,B)])]
     if c=='N': return [rounded([(L,B),(L,T),(R,B),(R,T)],w*.16)]
-    if c=='D': return [rounded([(L,T+h*.10),(L,B),(R,B),(R,T),(L+w*.16,T)],r)]
+    if c=='D': return [np.vstack([rounded([(L,B),(L,T),(L+w*.45,T)],w*.10),rounded([(L+w*.46,T),(R,T),(R,B),(L+w*.20,B)],w*.50)])]      # (a straight stem and a bow: with round corners on the left it read as a U)
 NAME='LAPIDAR'; NY,NW,NH,GAP=50,59,88,33; adv=lambda c:(5 if c=='I' else NW)+GAP; tot=sum(adv(c) for c in NAME)-GAP; x_=498+(626-tot)/2
 for c in NAME:
     for P in letter(c,x_,NY,NW,NH): neon(P,hold=(.22,.80) if len(P)>2 else (.5,))
@@ -217,7 +217,7 @@ c3=spl([(92,498),(60,520),(22,512),(-14,470),(-50,450)],80); tube(np.array([(*U(
 TOR=M('tortoise'); TOR.set(Base_Color=TOR.mix(TOR.rng(TOR.noise(5,det=5,dist=1.4),.42,.60),(.30,.085,.012),(.020,.006,.003)),Roughness=.12,Coat_Weight=1.,Coat_Roughness=.04,Subsurface_Weight=.2)
 q=spl([(-.17,.13),(0,.165),(.17,.13),(.13,-.05),(0,-.21),(-.13,-.05)],80,True); q=q if np.sum(q[:,0]*np.roll(q[:,1],-1)-np.roll(q[:,0],-1)*q[:,1])>0 else q[::-1]; o=flat([q*1.05],.035,.014,TOR,'pick',seg=5); a=U(842,226,WZ); o.location=(a[0],a[1],WZ+.022); o.rotation_euler=(0,0,.75)
 # ================================================================ the jukebox: titles and keys
-CARDS=[('LAZY PALM','four in the bar'),('LOW TIDE','slow swing'),('COCONUT WALK','two step'),('WET SAND','waltz'),('PAPER LANTERN','rumba'),('LAST FERRY','ballad')]; ON=0; JX0,JW,JY=469.2,168.6,(416,492); KYJ=(504,546); JZ=WZ+.30
+CARDS=[('COCONUT WALK','two step'),('LOW TIDE','slow swing'),('LAZY PALM','island strum'),('WET SAND','waltz'),('PAPER LANTERN','rumba'),('LAST FERRY','ballad')]; ON=0; JX0,JW,JY=469.2,168.6,(416,492); KYJ=(504,546); JZ=WZ+.30
 def jukebox():
     x0,x1=462,1490; a,b=U(x0,406,JZ),U(x1,555,JZ); w,h=b[0]-a[0],a[1]-b[1]; c=((a[0]+b[0])/2,(a[1]+b[1])/2)
     o=flat([rrect(-w/2,-h/2,w/2,h/2,.20)],.30,.05,BLK,'jukebox',seg=6); o.location=(*c,JZ-.15); o=flat([rrect(-w/2-.02,-h/2-.02,w/2+.02,h/2+.02,.22),rrect(-w/2+.055,-h/2+.055,w/2-.055,h/2-.055,.15)[::-1]],.14,.045,CHROMEW,'jrim',seg=6); o.location=(*c,JZ-.03)
@@ -304,8 +304,14 @@ def button(px,py,kind,i):
 button(1050,841,'?',0); button(1050,903,'cup',1)
 def maker():      # a sticker, worn, a little askew
     tag=Image.open(HERE+'/swtdr34mz-tag.png').split()[3]; k=5 if fine else 3; w,h=330,72; im=Image.new('L',(w*k,h*k),0); tw=int(286*k); tg=tag.resize((tw,int(tag.height*tw/tag.width)),Image.LANCZOS); im.paste(tg,((w*k-tw)//2,(h*k-tg.height)//2)); ink=np.asarray(im,'f4')/255; H_,W_=ink.shape; f=lambda a,s:Q.field((H_,W_),a*k,a*k,3300+s,4); wear=np.clip((f(26,1)*.5+f(4,2)*.55-1.15)*3,0,1); sc=Q.lines((H_,W_),36,70*k,33,.6,1,.2); c=np.array((.0080,.0085,.0092),'f4')*(1+.15*f(60,3))[...,None]; c=Q.lerp(c,(.62,.57,.46),ink*(1-.85*wear)*(1-.6*sc)); c=Q.lerp(c,(.10,.095,.085),np.clip(.4*sc,0,1)); m=M('sticker'); col,_=m.picture(c,True); m.set(Base_Color=col,Roughness=.38,Coat_Weight=.35,Coat_Roughness=.2)
-    a=U(1272,866,EZ); W,Hh=w/200,h/200; xs=np.linspace(-W,W,40); ys=np.linspace(-Hh,Hh,14); V=np.array([[(x,y,.010+.085*max(0,(x/W+y/Hh-1.62))**1.5*2) for x in xs] for y in ys]); o=grid(V,m,'sticker',cu=np.repeat(((xs+W)/(2*W))[None],14,0),cv=np.repeat(((ys+Hh)/(2*Hh))[:,None],40,1)); o.location=(a[0],a[1],EZ); o.rotation_euler=(0,0,math.radians(1.3))
+    a=U(1330,866,EZ); W,Hh=w/200*.76,h/200*.76; xs=np.linspace(-W,W,40); ys=np.linspace(-Hh,Hh,14); V=np.array([[(x,y,.010+.085*max(0,(x/W+y/Hh-1.62))**1.5*2) for x in xs] for y in ys]); o=grid(V,m,'sticker',cu=np.repeat(((xs+W)/(2*W))[None],14,0),cv=np.repeat(((ys+Hh)/(2*Hh))[:,None],40,1)); o.location=(a[0],a[1],EZ); o.rotation_euler=(0,0,math.radians(1.3))
 maker()
+# one octave up: a key like its neighbours, a jewel lamp above it
+def jewel(px,py,on):
+    x,y,_=U(px,py,EZ); turn([(.165,0),(.170,.015),(.165,.035),(.140,.060),(.118,.066),(.108,.050),(.106,.02)],CHROMEW,x,y,EZ,64); m=M('jewel'); m.set(Base_Color=(.010,.115,.100),Roughness=.10,Coat_Weight=1.,Coat_Roughness=.03)
+    if on: q=m.n('LayerWeight'); m.set(Emission_Color=NEON,Emission_Strength=m.rng(q.outputs['Facing'],.02,.75,2.5,.30))      # (glowing from within: the middle bright, the edge deep)
+    turn([(.108,.03),(.106,.060),(.092,.092),(.066,.114),(.034,.125),(.001,.128)],m,x,y,EZ,24,None,(0,0,.2),(lambda u,h:.006*(.5+.5*math.cos(2*pi*u*12))),'jewel',40)
+jewel(1137,841,LIT); lampkey(1137,'HIGH',LIT,6)
 # ================================================================ flowers
 def petals(x,y,z,R_,n,col,edge,heart,shape,cup,ruff,seed,rot=0.,tilt=(0,0),over=.16,rough=.45):
     r2=np.random.default_rng(seed); e=bpy.data.objects.new('flower',None); s.collection.objects.link(e); e.location=(x,y,z); e.rotation_euler=(tilt[0],tilt[1],rot); m=M('petal%d'%seed); vein=m.op('SINE',m.op('ADD',m.op('MULTIPLY',m.at('pv'),34.),m.op('MULTIPLY',m.noise(4,det=3),3.))); base=m.mix(m.rng(m.at('pu'),.42,.92),col,edge); base=m.mix(m.rng(m.at('pu'),.10,.46),heart,base); base=m.mix(m.op('MULTIPLY',m.rng(vein,.3,1.),.16),base,heart); m.set(Base_Color=base,Roughness=rough,Subsurface_Weight=.25,Subsurface_Radius=(.12,.06,.04),Sheen_Weight=.25,Normal=m.bump(vein,.10,.008))

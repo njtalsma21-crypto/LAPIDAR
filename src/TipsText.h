@@ -1,0 +1,38 @@
+/* the tooltips' words of LAPIDAR */
+#pragma once
+#include "SwtdHelp.h"
+
+static const swtd::TipText kTips[] = {
+    { "SLIDE", u8"How often a phrase begins a fret too low, now and then two, and is pushed up into its note. Down: every note begins on the spot." },
+    { "GLIDE", u8"How long the bar takes from one held note to the next. Hold a key and play another: the bar slides there and the string is struck again on the way, softly if it still rings, clearly if it has faded or you hit the key hard. Fast keys are one long slide with a single pick." },
+    { "VIBRATO", u8"The bar rolls by itself when a note stands still for a moment. How far it rolls. The mod wheel and pressure add more." },
+    { "SUSTAIN", u8"How long the strings ring under the bar." },
+    { "GUITAR", u8"How loud the rhythm guitar is." },
+    { "BASS", u8"How loud the bass is." },
+    { "SWING", u8"How late the off beats come. A bit above the middle is the drag of the old records." },
+    { "LOOSE", u8"How human the hands are, on the steel as well: a little late, a little uneven, now the low string first, now the high one, now all together. Down: like a machine." },
+    { "DIRT", u8"The steel guitar's amp. Down: clean and open. Up: two tired valves and a speaker with dust in it." },
+    { "TREMOLO", u8"The amp's slow sway in loudness." },
+    { "SPRING", u8"The spring in the bottom of the amp, for the steel guitar." },
+    { "ROOM", u8"The small room all three of them sit in." },
+    { "TONE", u8"The knob on the guitar: down for dark, up for bright." },
+    { "VOLUME", u8"How loud the whole thing is. It is not part of a sound." },
+    { "LAZY PALM", u8"The strum of the islands: down, down up, up down up, with open strings. The third beat belongs to the bass." },
+    { "LOW TIDE", u8"The bass is alone on one and three: a run-up in the first bar, a walk in the second. The guitar only answers, and the last chord rolls." },
+    { "COCONUT WALK", u8"The one to begin with: chords cut short that lean on two and four, a dragging stroke in between. Every second bar the bass takes a step to the next one." },
+    { "WET SAND", u8"An island waltz. The bass has the one, the guitar answers with two light chords, and every fourth bar the bass steps over into the next round." },
+    { "PAPER LANTERN", u8"A ballroom rumba, straight, without swing. The bass goes long, short, short; the guitar leans against it, and the hand keeps brushing over damped strings." },
+    { "LAST FERRY", u8"The last dance, half as fast: the fingers keep running over ringing strings, the short chords on two and four." },
+    { "WHEEL", u8"What the mod wheel does. VIBRATO: it rolls the bar. BAR: it is the bar. Hold a note and push the wheel: up to an octave higher, and back." },
+    { "MAGNET", u8"For the wheel on BAR. On: when the bar comes to rest it settles on a note that fits the chord. Off: it stays exactly where you leave it." },
+    { "STRINGS", u8"How many strings the bar lies on: one; two, the sweet sixths of the islands; or three, the whole chord. The bar pushes them all together." },
+    { "HOLD", u8"The rhythm goes on when you let go of the chord. The next chord changes it, HOLD off ends it." },
+    { "SOLO", u8"The steel guitar alone, over the whole keyboard. No rhythm." },
+    { "HIGH", u8"The melody one octave higher, chords and bass stay. A note you hold stays where it is; play the next one bound and the bar slides up there. Right click: MIDI Learn, for a pad or a pedal that sends a CC." },
+    { "MPE", u8"For MPE keyboards: every finger bends its own string (48 semitones)." },
+    { "SPREAD", u8"With MPE: the strings lie next to each other from left to right." },
+    { "SAVE", u8"Keep this sound under a name of your own." },
+    { "INIT", u8"Back to the first sound." },
+    { "THE BAR", u8"It lies where the note is." },
+    { "THE DISPLAY", u8"Click for all sounds, your own ones, the scale of the melody, and the key where the melody begins." },
+};
