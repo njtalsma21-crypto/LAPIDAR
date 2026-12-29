@@ -1,27 +1,23 @@
 # LAPIDAR - Stand 29.12.2026
 
-Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung, die dem gehaltenen Akkord folgt. Bisher: Klangskizze (abgenommen: "geil") und GUI-Entwurf. Noch kein Plugin-Code.
+Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitarre und Bass), die dem gehaltenen Akkord folgt. Erste spielbare Version als Test-PR (Labels `test` und `hold`, baut nur Windows). Klangskizze und GUI sind abgenommen, die Testversion noch nicht.
 
 ## Naechste Schritte
-1. Sein Urteil zum GUI-Entwurf (`docs/gui.jpg`).
-2. Seine Aufnahmen mit dem Metallrohr, zuerst nur die G-Saite, Hals und Steg (Ordner LAPSTEEL REC auf dem Desktop). Pro Saite: Toene Bund 3 5 7 9 12 15 ausklingen lassen; Slides 5-6 6-5 5-7 7-5 5-9 9-5 5-12 12-5, je langsam und schnell; Rohr-Vibrato Bund 7 und 12; dazu eine Datei Geraeusche. Auf Scheppern pruefen, erst dann alle Saiten.
-3. Offen: hat er eine Akustikgitarre fuer kurze Akkordschlaege?
-4. Plugin auf Basis von MOLLOCH (`dsp/band.h`: Muster, HOLD). Zuerst die Ablaeufe auf `main` legen, dann der erste PR mit [major].
+1. Urteil zur Testversion einarbeiten. Erst nach dem Okay: Labels `test` und `hold` weg, dann Release (1.0 durch [major] in CHANGES.md), Homepage-Karte, Manual, Discord-Text.
+2. Echte Aufnahmen mit dem Metallrohr (Ordner LAPSTEEL REC auf dem Desktop), zuerst nur die G-Saite, Hals und Steg: Bund 3 5 7 9 12 15 ausklingen lassen; Slides 5-6 6-5 5-7 7-5 5-9 9-5 5-12 12-5, je langsam und schnell; Rohr-Vibrato Bund 7 und 12; eine Datei Geraeusche. Auf Scheppern pruefen, dann alle Saiten. Sie ersetzen Art 0 in `tools/sound/bank.py`.
+3. Offen: eine Akustikgitarre fuer kurze Akkordschlaege? Vor dem Release: unabhaengiger Pruefer (Skill), Zeichenzeit unter Windows messen, Namen im Markenregister pruefen (Websuche: nichts gefunden).
 
-## Klang (gemessen an seiner Vorlage)
-- 81 BPM. Gitarre: kurzer Akkord auf JEDEM Schlag, rund 190 ms, dann gestoppt, Lage MIDI 47 bis 60, kaum etwas ueber 300 Hz ausser dem Anschlag. Bass: eigener runder Ton ueber zwei Schlaege, faellt rund 9 dB/s.
-- Steel: ueber 4 kHz fast nichts, Amp leicht ueberfahren, oft zwei Toene, die 75 ms nacheinander kommen. Rutscher meist 1 bis 2 Halbtoene in rund 100 ms, lange selten. Vibrato 5,4 Hz, rund 30 Cent, erst nach etwa 0,8 s.
-- `sound/sketch.py` rechnet die Skizze aus den MOLLOCH-Toenen (Repo daneben), `sound/measure.py DATEI` misst Schlag fuer Schlag. Seine Vorlage und die Rohaufnahmen gehoeren nie ins Repo.
+## Code
+- `dsp/base.h` Tonbank, Filter. `dsp/steel.h` das Rohr: Taste zu gehaltener Taste = Rutscher ohne Anschlag, unter 50 ms = Akkord, WHEEL auf BAR = Mod-Rad ist das Rohr (+12), MAGNET zieht auf Akkord oder Tonart, STRINGS = Saiten darunter. `dsp/band.h` Akkorde, sechs Rhythmen, Zusammenspiel mit dem Song. `dsp/lapidar.h` Amp, Tremolo, Feder, Raum, Pegel.
+- `src/PluginProcessor.*` Huelle wie bei MOLLOCH (48 kHz innen, Ringpuffer). `src/PluginEditor.*` GUI: `panel.jpg`, darauf Lichter, Schalter, 3 x 48 Reglerbilder, Rohr. Masse wie in `tools/design/scene.py`.
+- `tools/sound/bank.py ../molloch/res/tones` macht `res/tones`. `tools/sound/play.cpp` spielt eine Textdatei ab (Zeilen `t on n v`, `t off n`, `t set NAME WERT`, `t end`).
 
-## Bedienung (Entwurf)
-- WHEEL: VIBRATO oder BAR. In BAR ist das Mod-Rad das Metallrohr: Taste schlaegt an, Rad schiebt den Ton stufenlos, Wackeln ergibt Vibrato. MAGNET zieht auf die Toene der Tonart. STRINGS: 1, 2 oder 3 Saiten.
-- Sechs Titel der Jukebox = Begleitmuster, HOLD wie MOLLOCH. GUITAR und BASS = Lautstaerke der Begleiter. DIRT von edel bis alt, ab Werk alt.
-- Links (unter C3) der Akkord, rechts die Melodie.
+## Pruefen
+- `cmake -B build -G Ninja -DLP_TOOLS=ON -DLP_FORMATS=VST3 && ninja -C build lp_test`, dann `xvfb-run lp_test shots` (Klang, Stimmung, Rhythmen, Schalter, Zustand, Bilder) und `lp_test fuzz 1`.
+
+## Klang (gemessen an der Vorlage)
+- 81 BPM. Gitarre auf jedem Schlag, rund 190 ms, dann gestoppt, MIDI 47 bis 60, kaum etwas ueber 300 Hz ausser dem Anschlag. Bass rund, ueber zwei Schlaege, faellt 9 dB/s. Steel: ueber 4 kHz fast nichts, leicht ueberfahren, Rutscher 1 bis 2 Halbtoene in 100 ms, Vibrato 5,4 Hz erst nach 0,8 s.
+- `tools/sound/measure.py DATEI` misst Schlag fuer Schlag. Vorlage und Rohaufnahmen gehoeren nie ins Repo.
 
 ## GUI
-- Hawaii: Koa-Tresen, Bambusrahmen, dunkles meerblaues Perlmutt-Zelluloid, Neonschild mit Palme, Blueten, Palmenszene in den Korpus geaetzt. Einzige Leuchtfarbe: Neon-Tuerkis. Das Rohr liegt, wo der Ton ist.
-- `design/scene.py OUT.exr PROZENT SAMPLES [x y w h]` rechnet das Bild (pip: bpy opencv-python-headless scipy pillow OpenEXR), `design/post.py IN.exr OUT.png` Rauch, Schein, Farben.
-- Fuers Plugin noch noetig: jedes bewegte Teil einzeln (Regler je Stellung, Rohr, Tasten, Schalter, Neon an/aus).
-
-## Entscheidungen
-- Name LAPIDAR (sein Vorschlag). Websuche: kein Plugin oder Geraet mit dem Namen gefunden; Markenregister nicht geprueft.
+- Einzige Leuchtfarbe: Neon-Tuerkis #28dcc8. Nach Aenderungen an der Szene: Zeilen aus `tools/design/jobs.txt` in `now.txt`, Branch `art/...` pushen, GitHub rechnet, Ergebnisse laden, `python3 tools/design/assets.py ORDNER [knobs]`.

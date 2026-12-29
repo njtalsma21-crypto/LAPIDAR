@@ -1,0 +1,37 @@
+/* the tooltips' words of LAPIDAR */
+#pragma once
+#include "SwtdHelp.h"
+
+static const swtd::TipText kTips[] = {
+    { "SLIDE", u8"How far below a note the bar starts before it slips up into it. Down: every note begins on the spot." },
+    { "GLIDE", u8"How long the bar takes from one held note to the next. Hold a key and play another: no new pick, only the slide." },
+    { "VIBRATO", u8"The bar rolls by itself when a note stands still for a moment. How far it rolls. The mod wheel and pressure add more." },
+    { "SUSTAIN", u8"How long the strings ring under the bar." },
+    { "GUITAR", u8"How loud the rhythm guitar is." },
+    { "BASS", u8"How loud the bass is." },
+    { "SWING", u8"How late the off beats come." },
+    { "LOOSE", u8"How relaxed the two play: a little late, a little uneven." },
+    { "DIRT", u8"The steel guitar's amp. Down: clean and open. Up: two tired valves and a speaker with dust in it." },
+    { "TREMOLO", u8"The amp's slow sway in loudness." },
+    { "SPRING", u8"The spring in the bottom of the amp, for the steel guitar." },
+    { "ROOM", u8"The small room all three of them sit in." },
+    { "TONE", u8"The knob on the guitar: down for dark, up for bright." },
+    { "VOLUME", u8"How loud the whole thing is. It is not part of a sound." },
+    { "LAZY PALM", u8"Four in the bar, every chord cut short." },
+    { "LOW TIDE", u8"A slow swing, chords on two and four." },
+    { "COCONUT WALK", u8"A two step: bass, chord, bass, chord." },
+    { "WET SAND", u8"A waltz." },
+    { "PAPER LANTERN", u8"A rumba." },
+    { "LAST FERRY", u8"A ballad: one chord rings, then a pause." },
+    { "WHEEL", u8"What the mod wheel does. VIBRATO: it rolls the bar. BAR: it is the bar. Hold a note and push the wheel: up to an octave higher, and back." },
+    { "MAGNET", u8"For the wheel on BAR. On: when the bar comes to rest it settles on a note that fits the chord. Off: it stays exactly where you leave it." },
+    { "STRINGS", u8"How many strings the bar lies on: one, or one or two more below it that follow the chord on the left." },
+    { "HOLD", u8"The rhythm goes on when you let go of the chord. The next chord changes it, HOLD off ends it." },
+    { "SOLO", u8"The steel guitar alone, over the whole keyboard. No rhythm." },
+    { "MPE", u8"For MPE keyboards: every finger bends its own string (48 semitones)." },
+    { "SPREAD", u8"With MPE: the strings lie next to each other from left to right." },
+    { "SAVE", u8"Keep this sound under a name of your own." },
+    { "INIT", u8"Back to the first sound." },
+    { "THE BAR", u8"It lies where the note is." },
+    { "THE DISPLAY", u8"Click for all sounds, your own ones, and the key where the melody begins." },
+};

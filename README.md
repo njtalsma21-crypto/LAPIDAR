@@ -1,5 +1,13 @@
 # LAPIDAR
 
-An old, slightly dirty Hawaiian steel guitar as an instrument plugin: one hand holds the chord and the band follows, the other plays the tune under a bar of steel.
+An old, slightly dirty Hawaiian steel guitar as an instrument plugin. One hand holds a chord and a guitar and a bass play the rhythm, the other plays the tune under a bar of steel.
 
-In the making. Nothing to download yet.
+![LAPIDAR](docs/gui.jpg)
+
+- Hold a key and play the next: the bar slides there, without a new pick. Let a note stand and the bar begins to roll.
+- WHEEL on BAR: the mod wheel is the bar itself. MAGNET lets it settle on a note that fits.
+- Six rhythms that follow your chord, in time with the song or on their own.
+- One, two or three strings under the bar, MPE, scales by MTS-ESP.
+- Real guitar strings, a tired valve amp with a spring, a small room.
+
+Not released yet. License: GPL-3.0-or-later.
