@@ -14,6 +14,7 @@ juce::String lpp::shownAs(int p, float v)
     if (p == WHEEL) return i ? "BAR" : "VIBRATO";
     if (p == STRINGS) return juce::String(juce::jlimit(1, 3, i + 1));
     if (p == SPLIT) return keyName(juce::jlimit(0, 127, i));
+    if (p == OCTAVE) return (i > 0 ? "+" : "") + juce::String(i);
     if (p == SCALE) return lap::SCALES[juce::jlimit(0, lap::NSCALE - 1, i)].name;
     if (p == KEY) return i <= 0 ? juce::String("AUTO") : chordName(((i - 1) % 12) << 8);
     if (isChoice(p)) return i ? "ON" : "OFF";
@@ -26,9 +27,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout LapProcessor::layout()
     for (int p = 0; p < NPARAM; p++) {
         auto &d = DEF[p]; const juce::ParameterID id { d.id, 1 }; const auto name = juce::String(d.name).toLowerCase();
         if (isChoice(p)) { juce::StringArray a; for (int i = 0; i <= (int)d.hi; i++) a.add(shownAs(p, (float)i)); l.add(std::make_unique<juce::AudioParameterChoice>(id, name, a, (int)d.def)); continue; }
-        l.add(std::make_unique<juce::AudioParameterFloat>(id, name, juce::NormalisableRange<float>(d.lo, d.hi, p == SPLIT ? 1.f : 0.f), d.def, juce::AudioParameterFloatAttributes()
+        l.add(std::make_unique<juce::AudioParameterFloat>(id, name, juce::NormalisableRange<float>(d.lo, d.hi, p == SPLIT || p == OCTAVE ? 1.f : 0.f), d.def, juce::AudioParameterFloatAttributes()
             .withStringFromValueFunction([p](float v, int) { return shownAs(p, v); })
-            .withValueFromStringFunction([p](const juce::String &t) { if (p == SPLIT) { for (int n = 0; n < 128; n++) if (keyName(n).equalsIgnoreCase(t.trim())) return (float)n; return t.getFloatValue(); } return p == VOL ? t.getFloatValue() : t.getFloatValue() / 100; })));
+            .withValueFromStringFunction([p](const juce::String &t) { if (p == SPLIT) { for (int n = 0; n < 128; n++) if (keyName(n).equalsIgnoreCase(t.trim())) return (float)n; return t.getFloatValue(); } return p == VOL || p == OCTAVE ? t.getFloatValue() : t.getFloatValue() / 100; })));
     }
     return l;
 }
@@ -50,7 +51,7 @@ void LapProcessor::prepareToPlay(double sr, int)
 void LapProcessor::controls()
 {
     auto &k = trio->k; k.slide = value(SLIDE); k.glide = value(GLIDE); k.vib = value(VIB); k.sustain = value(SUSTAIN); k.guitar = value(GUITAR); k.bass = value(BASS); k.swing = value(SWING); k.loose = value(LOOSE); k.dirt = value(DIRT); k.tremolo = value(TREMOLO); k.spring = value(SPRING); k.room = value(ROOM); k.tone = value(TONE);
-    k.rhythm = choice(RHYTHM); k.bar = choice(WHEEL) > 0; k.magnet = choice(MAGNET) > 0; k.strings = choice(STRINGS) + 1; k.hold = choice(HOLD) > 0; k.solo = choice(SOLO) > 0; k.mpe = choice(MPE) > 0; k.spread = choice(SPREAD) > 0; k.split = choice(SPLIT); trio->har.tune = choice(SCALE); trio->har.tonic = choice(KEY) - 1; trio->bpm = bpm;
+    k.rhythm = choice(RHYTHM); k.bar = choice(WHEEL) > 0; k.magnet = choice(MAGNET) > 0; k.strings = choice(STRINGS) + 1; k.hold = choice(HOLD) > 0; k.solo = choice(SOLO) > 0; k.mpe = choice(MPE) > 0; k.spread = choice(SPREAD) > 0; k.split = choice(SPLIT); trio->har.tune = choice(SCALE); trio->har.tonic = choice(KEY) - 1; trio->har.octave = choice(OCTAVE); trio->bpm = bpm;
 }
 /* 64 more samples of the three */
 void LapProcessor::more()

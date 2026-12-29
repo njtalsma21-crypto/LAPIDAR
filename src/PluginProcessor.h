@@ -9,9 +9,9 @@
 #include "SwtdTuning.h"
 
 namespace lpp {
-enum Param { SLIDE, GLIDE, VIB, SUSTAIN, GUITAR, BASS, SWING, LOOSE, DIRT, TREMOLO, SPRING, ROOM, TONE, VOL, RHYTHM, WHEEL, MAGNET, STRINGS, HOLD, SOLO, MPE, SPREAD, SCALE, KEY, SPLIT, NPARAM };
+enum Param { SLIDE, GLIDE, VIB, SUSTAIN, GUITAR, BASS, SWING, LOOSE, DIRT, TREMOLO, SPRING, ROOM, TONE, VOL, RHYTHM, WHEEL, MAGNET, STRINGS, HOLD, SOLO, MPE, SPREAD, SCALE, KEY, SPLIT, OCTAVE, NPARAM };
 juce::String shownAs(int param, float value); juce::String keyName(int note); juce::String chordName(int packed);
-inline bool ofTheSound(int p) { return p != VOL && p != MPE && p != HOLD && p != SCALE && p != KEY && p != SPLIT; }
+inline bool ofTheSound(int p) { return p != VOL && p != MPE && p != HOLD && p != SCALE && p != KEY && p != SPLIT && p != OCTAVE; }
 inline bool isChoice(int p) { return p >= RHYTHM && p < SPLIT; }
 struct Def { const char *id, *name; float lo, hi, def; };
 inline const Def DEF[NPARAM] = {
@@ -19,7 +19,7 @@ inline const Def DEF[NPARAM] = {
     { "guitar", "GUITAR", 0, 1, .62f }, { "bass", "BASS", 0, 1, .70f }, { "swing", "SWING", 0, 1, .55f }, { "loose", "LOOSE", 0, 1, .42f },
     { "dirt", "DIRT", 0, 1, .74f }, { "tremolo", "TREMOLO", 0, 1, .18f }, { "spring", "SPRING", 0, 1, .33f }, { "room", "ROOM", 0, 1, .27f },
     { "tone", "TONE", 0, 1, .80f }, { "vol", "VOLUME", -30, 12, 0 }, { "rhythm", "RHYTHM", 0, 5, 0 }, { "wheel", "WHEEL", 0, 1, 0 }, { "magnet", "MAGNET", 0, 1, 1 }, { "strings", "STRINGS", 0, 2, 1 },
-    { "hold", "HOLD", 0, 1, 0 }, { "solo", "SOLO", 0, 1, 0 }, { "mpe", "MPE", 0, 1, 0 }, { "spread", "SPREAD", 0, 1, 0 }, { "scale", "SCALE", 0, 8, 0 }, { "key", "KEY", 0, 12, 0 }, { "split", "SPLIT", 36, 84, 60 } };
+    { "hold", "HOLD", 0, 1, 0 }, { "solo", "SOLO", 0, 1, 0 }, { "mpe", "MPE", 0, 1, 0 }, { "spread", "SPREAD", 0, 1, 0 }, { "scale", "SCALE", 0, 7, 0 }, { "key", "KEY", 0, 12, 0 }, { "split", "SPLIT", 36, 84, 60 }, { "octave", "OCTAVE", -2, 1, 0 } };
 struct Set { int p; float v; };
 struct Preset { const char *name; std::vector<Set> set; };
 inline const std::vector<Preset> &presets()

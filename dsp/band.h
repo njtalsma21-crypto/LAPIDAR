@@ -85,7 +85,7 @@ struct Two {
         else if (nd > 0 && sinceNew < .16 * SR && gather == 0) gather = 1; else if (nd == 0 && !k->hold && gather == 0) stop(); else if (nd == 0 && gather > 0) quick = true;
     }
     bool quick = false; double resting = 0;
-    void take() { if (nd == 0) { return; } const Chord was = c; c = Chord::of(down, 128); har->play(c.set, c.root, resting / SR); resting = 0; grip(); sinceNew = 0; name = c.root << 8 | (c.kind < 0 ? 255 : c.kind); changed = was.set != c.set; turned |= changed;
+    void take() { if (nd == 0) { return; } const Chord was = c; c = Chord::of(down, 128); { int one = -1, n = 0; for (int i = 0; i < 128; i++) if (down[i]) { if (one < 0 || i % 12 != one) n++; one = i % 12; } if (n == 1) { const int low = c.low; bool d[12] = {}; const unsigned m = har->finger(one); for (int i = 0; i < 12; i++) d[i] = m >> i & 1; c.set = m; c.root = one; c.low = low; c.kind = !d[(one + 7) % 12] ? 7 : d[(one + 4) % 12] ? 0 : 1; } } har->play(c.set, c.root, resting / SR); resting = 0; grip(); sinceNew = 0; name = c.root << 8 | (c.kind < 0 ? 255 : c.kind); changed = was.set != c.set; turned |= changed;
         if (!playing) { playing = true; beating = true; fresh = true; if (!rolling) { pos = 0; last = -1e-6; } else { last = ppq - .13; } } else if (changed && sinceHit < .10 * SR) { for (auto &x : s) if (x.on && x.hold < 1 << 27) x.let = .003f; strum(false, false, .85f, .19, 0); if (sinceLow < .10 * SR) { bass(c.root, .95f, 1.5, 0); turned = false; } } }
     void stop() { playing = false; beating = false; for (auto &x : s) if (x.on) x.let = std::max(x.let, .0016f); for (auto &x : l) if (x.on) x.let = std::max(x.let, .0006f); beat = 0; }
     void quiet() { std::fill(down, down + 128, false); nd = 0; gather = 0; stop(); }
