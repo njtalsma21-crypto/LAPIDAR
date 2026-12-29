@@ -20,7 +20,7 @@ Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitar
 
 ## Klang und Rhythmen (gemessen an drei Vorlagen: 80, 84 und 96 BPM)
 - Gemeinsam: Zwischenschlag auf der Triole (0,65 bis 0,7 Schlaege nach dem Schlag), 8 bis 11 dB leiser, nicht jedes Mal. Bass zwischen C2 und B2, auf 1 Grundton, auf 3 die Quinte darunter; neuer Akkord mitten im Takt: zuerst sein Grundton. Griffe D3 bis E4, vier Saiten. Kurze Akkorde: nach rund 140 ms -10 dB.
-- Karte 1 = Vorlage 1 (vier kurze Schlaege), Karte 2 = Vorlage 3 (Bass mit Anlauf, "ba-boom"), Karte 3 = Vorlage 2 (gerollte Akkorde). Karten 4 bis 6 angelehnt: Inselwalzer, Rumba um 1960, 12/8-Ballade.
+- Karte 1 ist abgenommen ("sehr geil") und der Massstab fuer alle: jeder Schlag kurz abgestoppt, 2 und 4 betont, schleppende Triole, langer Bass. Karte 2 nimmt im Bass Anlauf (Vorlage 3), Karte 3 etwas schneller mit Bassschritt, 4 Dreiertakt, 5 Rumba-Bass, 6 langsam mit einem gerollten Akkord alle zwei Takte. Keine gezupften Einzeltoene, keine geraden Achtel.
 - Jeder Rhythmus hat ein Heimattempo (`home`); ab dem 1,41-Fachen laeuft er halb so schnell, bleibt aber im Raster des Songs.
 - Steel: ueber 4 kHz fast nichts, leicht ueberfahren, Vibrato 5,4 Hz erst nach 0,8 s. Vorlagen und Rohaufnahmen gehoeren nie ins Repo.
 
