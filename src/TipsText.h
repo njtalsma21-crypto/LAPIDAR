@@ -4,7 +4,7 @@
 
 static const swtd::TipText kTips[] = {
     { "SLIDE", u8"How far below a note the bar starts before it slips up into it. Down: every note begins on the spot." },
-    { "GLIDE", u8"How long the bar takes from one held note to the next. Hold a key and play another: no new pick, only the slide." },
+    { "GLIDE", u8"How long the bar takes from one held note to the next. Hold a key and play another: the bar slides there and the string is struck again on the way, softly if it still rings, clearly if it has faded or you hit the key hard." },
     { "VIBRATO", u8"The bar rolls by itself when a note stands still for a moment. How far it rolls. The mod wheel and pressure add more." },
     { "SUSTAIN", u8"How long the strings ring under the bar." },
     { "GUITAR", u8"How loud the rhythm guitar is." },
@@ -18,7 +18,7 @@ static const swtd::TipText kTips[] = {
     { "TONE", u8"The knob on the guitar: down for dark, up for bright." },
     { "VOLUME", u8"How loud the whole thing is. It is not part of a sound." },
     { "LAZY PALM", u8"The old records: every beat cut short, a dragging stroke in between, the bass goes down to the fifth." },
-    { "LOW TIDE", u8"The bass takes a run-up to every one and three, the chords answer on two and four." },
+    { "LOW TIDE", u8"The bass is alone on one and three: a run-up in the first bar, a walk in the second. The guitar only answers, and the last chord rolls." },
     { "COCONUT WALK", u8"A little quicker, the chords lean on two and four. Every second bar the bass takes a step to the next one." },
     { "WET SAND", u8"The same hand in three: an island waltz." },
     { "PAPER LANTERN", u8"The same hand over a rumba bass: long, long, short." },

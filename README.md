@@ -4,7 +4,7 @@ An old, slightly dirty Hawaiian steel guitar as an instrument plugin. One hand h
 
 ![LAPIDAR](docs/gui.jpg)
 
-- Hold a key and play the next: the bar slides there, without a new pick. Let a note stand and the bar begins to roll.
+- Hold a key and play the next: the bar slides there and the string is struck again on the way, so a long melody never fades. Let a note stand and the bar begins to roll.
 - WHEEL on BAR: the mod wheel is the bar itself. MAGNET lets it settle on a note that fits.
 - Six rhythms that follow your chord, in time with the song or on their own.
 - Eight scales for the melody. A key keeps its note when the chord changes; the blue notes are on the black keys.

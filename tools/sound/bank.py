@@ -17,8 +17,14 @@ rows=[]
 seen={}
 for b in B:
     if b[2]>>1==1 and not b[2]&1: seen.setdefault(b[0],[]).append(b)
+# (some strokes hit a place where the second harmonic is strong, their neighbours one where it is missing: 20 dB apart. In a melody every note is struck, so all of them are led to the curve that the notes around them share)
+HN=8; W=[]
+def harm(y,f0): S=np.abs(np.fft.rfft(y[int(.15*SR):int(.8*SR)]*np.hanning(int(.8*SR)-int(.15*SR)),65536))**2; F=np.fft.rfftfreq(65536,1/SR); h=np.array([10*np.log10(S[(F>f0*k*.982)&(F<f0*k*1.018)].sum()+1e-14) for k in range(1,HN+1)]); return h-h[0]
+def even(y,f0,g): n=len(y)+9600; F=np.maximum(np.fft.rfftfreq(n,1/SR),1); G=np.interp(np.log(F),np.log(f0*np.arange(1,HN+1)),g); return np.fft.irfft(np.fft.rfft(y,n)*10**(G/20),n)[:len(y)]
 for note in sorted(seen):
-    b=max(seen[note],key=lambda q:min(q[5],5.2*SR)*rms(cut(q)[int(2*SR):int(3*SR)])/rms(cut(q)[int(.2*SR):int(.5*SR)])); y=cut(b); f0=hz(note+b[8]/100); hi=min(len(y)/SR-.12,4.6); y=level(y,.35,30); z,a,l,c=loop(y,f0,min(1.4,hi*.4),hi,min(1.5,hi*.42)); rows.append((0,note,b[8],z,a,l,.25/rms(z[int(.1*SR):int(.5*SR)]))); print('steel',note,'str',b[1],round(len(z)/SR,2),'s loop',round(l/SR,2),'match',round(c,3))
+    b=max(seen[note],key=lambda q:min(q[5],5.2*SR)*rms(cut(q)[int(2*SR):int(3*SR)])/rms(cut(q)[int(.2*SR):int(.5*SR)])); y=cut(b); f0=hz(note+b[8]/100); W.append((note,b,y,f0,min(len(y)/SR-.12,4.6),harm(y,f0)))
+for note,b,y,f0,hi,h in W:
+    near=np.array([q[5] for q in W if abs(q[0]-note)<=6]); g=np.clip(np.percentile(near,62,0)-h,-16,20)*.9; g[0]=0; y=even(y,f0,g); y=level(y,.35,30); z,a,l,c=loop(y,f0,min(1.4,hi*.4),hi,min(1.5,hi*.42)); rows.append((0,note,b[8],z,a,l,.25/rms(z[int(.1*SR):int(.5*SR)]))); print('steel',note,'loop',round(l/SR,2),'match',round(c,3),'H2-5',h[1:5].round().astype(int).tolist(),'->',harm(y,f0)[1:5].round().astype(int).tolist())
 # ---- the rhythm guitar and the bass get a wooden body: some hundred resonances of a box, dense and short, as they are in an old guitar with a curved top; after it the
 # tone is brought to the curve such a guitar has on a record of the time (third octaves from 63 Hz, dB)
 from scipy.signal import fftconvolve,minimum_phase,firwin2

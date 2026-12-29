@@ -8,8 +8,9 @@ Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitar
 3. Vor dem Release: unabhaengiger Pruefer (Skill), Zeichenzeit unter Windows messen, Namen im Markenregister pruefen (Websuche: nichts gefunden).
 
 ## Code
-- `dsp/base.h` Tonbank, Filter. `dsp/steel.h` das Rohr: Taste zu gehaltener Taste = Rutscher ohne Anschlag, unter 50 ms = Akkord, WHEEL auf BAR = Mod-Rad ist das Rohr (+12), MAGNET zieht auf Akkord oder Tonart, STRINGS = Saiten darunter. `dsp/band.h` Akkorde, sechs Rhythmen, Zusammenspiel mit dem Song. `dsp/lapidar.h` Amp, Tremolo, Feder, Raum, Pegel.
+- `dsp/base.h` Tonbank, Filter. `dsp/steel.h` das Rohr: Taste zu gehaltener Taste = Rutscher, die Saite wird dabei neu gezupft (`again()`: frisch = weich, verklungen = deutlich; unter 0,12 s nur Rutscher), unter 50 ms = Akkord, WHEEL auf BAR = Mod-Rad ist das Rohr (+12), MAGNET zieht auf Akkord oder Tonart, STRINGS = Saiten darunter. `dsp/band.h` Akkorde, sechs Rhythmen, Zusammenspiel mit dem Song. `dsp/lapidar.h` Amp, Tremolo, Feder, Raum, Pegel.
 - SCALE und KEY (Menue des Displays): `Harmony::fit` in steel.h. Regel aus CHORD RUN / INSERT COIN (FOLLOW SMART): jede Taste behaelt ihren Ton der Song-Tonart, ein Akkordwechsel verschiebt nur beissende Toene um hoechstens einen Halbton. Weisse Tasten nie doppelt, schwarze = Blue Notes und Durchgangstoene. KEY AUTO hoert die Tonart am ersten Akkord (neu nach zwei fremden Akkorden hintereinander). Eine gerechnete Ukulele gab es kurz, abgelehnt (klang nach Computer).
+- Steel-Toene: `even()` in bank.py gleicht die Obertoene benachbarter Aufnahmen an (vorher bis 30 dB verschieden).
 - Klang der Begleitung (`tools/sound/bank.py`): je 42 harte und weiche Toene vom Halstonabnehmer, Holzkorpus und Klangkurve schon eingerechnet; `some()` nimmt nie zweimal denselben. `Record` in lapidar.h: eine alte Platte ueber allem (Verdichtung, Saettigung, Grenze bei 4,7 kHz, Gleichlauf, etwas Staub). Alles soll EIN Klang sein, nichts nach Alleinunterhalter.
 - Besser geht es nur mit echten Akkordschlaegen vom Gitarristen (kurz abgestoppt, mit Plektrum).
 - `src/PluginProcessor.*` Huelle wie bei MOLLOCH (48 kHz innen, Ringpuffer). `src/PluginEditor.*` GUI: `panel.jpg`, darauf Lichter, Schalter, 3 x 48 Reglerbilder, Rohr. Masse wie in `tools/design/scene.py`.
@@ -20,7 +21,7 @@ Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitar
 
 ## Klang und Rhythmen (gemessen an drei Vorlagen: 80, 84 und 96 BPM)
 - Gemeinsam: Zwischenschlag auf der Triole (0,65 bis 0,7 Schlaege nach dem Schlag), 8 bis 11 dB leiser, nicht jedes Mal. Bass zwischen C2 und B2, auf 1 Grundton, auf 3 die Quinte darunter; neuer Akkord mitten im Takt: zuerst sein Grundton. Griffe D3 bis E4, vier Saiten. Kurze Akkorde: nach rund 140 ms -10 dB.
-- Karte 1 ist abgenommen ("sehr geil") und der Massstab fuer alle: jeder Schlag kurz abgestoppt, 2 und 4 betont, schleppende Triole, langer Bass. Karte 2 nimmt im Bass Anlauf (Vorlage 3), Karte 3 etwas schneller mit Bassschritt, 4 Dreiertakt, 5 Rumba-Bass, 6 langsam mit einem gerollten Akkord alle zwei Takte. Keine gezupften Einzeltoene, keine geraden Achtel.
+- Karte 1 ist abgenommen ("sehr geil") und der Massstab fuer alle: jeder Schlag kurz abgestoppt, 2 und 4 betont, schleppende Triole, langer Bass. Karte 2 bewusst anders als 1: Gitarre antwortet nur auf 2 und 4, Bass mit Anlauf, dann Gang, Karte 3 etwas schneller mit Bassschritt, 4 Dreiertakt, 5 Rumba-Bass, 6 langsam mit einem gerollten Akkord alle zwei Takte. Keine gezupften Einzeltoene, keine geraden Achtel.
 - Jeder Rhythmus hat ein Heimattempo (`home`); ab dem 1,41-Fachen laeuft er halb so schnell, bleibt aber im Raster des Songs.
 - Steel: ueber 4 kHz fast nichts, leicht ueberfahren, Vibrato 5,4 Hz erst nach 0,8 s. Vorlagen und Rohaufnahmen gehoeren nie ins Repo.
 
