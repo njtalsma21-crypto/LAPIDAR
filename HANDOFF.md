@@ -5,10 +5,11 @@ Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitar
 ## Naechste Schritte
 1. Urteil zur Testversion einarbeiten. Erst nach dem Okay: Labels `test` und `hold` weg, dann Release (1.0 durch [major] in CHANGES.md), Homepage-Karte, Manual, Discord-Text.
 2. Echte Aufnahmen mit dem Metallrohr (Ordner LAPSTEEL REC auf dem Desktop), zuerst nur die G-Saite, Hals und Steg: Bund 3 5 7 9 12 15 ausklingen lassen; Slides 5-6 6-5 5-7 7-5 5-9 9-5 5-12 12-5, je langsam und schnell; Rohr-Vibrato Bund 7 und 12; eine Datei Geraeusche. Auf Scheppern pruefen, dann alle Saiten. Sie ersetzen Art 0 in `tools/sound/bank.py`.
-3. Offen: eine Akustikgitarre fuer kurze Akkordschlaege? Vor dem Release: unabhaengiger Pruefer (Skill), Zeichenzeit unter Windows messen, Namen im Markenregister pruefen (Websuche: nichts gefunden).
+3. Vor dem Release: unabhaengiger Pruefer (Skill), Zeichenzeit unter Windows messen, Namen im Markenregister pruefen (Websuche: nichts gefunden).
 
 ## Code
 - `dsp/base.h` Tonbank, Filter. `dsp/steel.h` das Rohr: Taste zu gehaltener Taste = Rutscher ohne Anschlag, unter 50 ms = Akkord, WHEEL auf BAR = Mod-Rad ist das Rohr (+12), MAGNET zieht auf Akkord oder Tonart, STRINGS = Saiten darunter. `dsp/band.h` Akkorde, sechs Rhythmen, Zusammenspiel mit dem Song. `dsp/lapidar.h` Amp, Tremolo, Feder, Raum, Pegel.
+- `dsp/uke.h` die Ukulele: gerechnet (vier Nylonsaiten, G C E A), sucht sich echte Griffe, spielt von selbst auf den Karten 3 bis 6 (Parameter UKULELE: AUTO, ALWAYS, OFF). SCALE und KEY in `Harmony::fit` (steel.h): nur die Melodie, KEY auf AUTO geht mit dem Akkord. Alle drei im Menue des Displays.
 - `src/PluginProcessor.*` Huelle wie bei MOLLOCH (48 kHz innen, Ringpuffer). `src/PluginEditor.*` GUI: `panel.jpg`, darauf Lichter, Schalter, 3 x 48 Reglerbilder, Rohr. Masse wie in `tools/design/scene.py`.
 - `tools/sound/bank.py ../molloch/res/tones` macht `res/tones`. `tools/sound/play.cpp` spielt eine Textdatei ab (Zeilen `t on n v`, `t off n`, `t set NAME WERT`, `t end`).
 

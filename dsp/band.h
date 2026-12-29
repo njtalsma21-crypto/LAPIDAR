@@ -3,6 +3,7 @@
 /* The two behind the steel guitar: a rhythm guitar with a hollow body and a bass. They play the chord that is held on the left of the keyboard, in time with the song or, when it stands still, on their own. */
 #pragma once
 #include "steel.h"
+#include "uke.h"
 namespace lap {
 /* one thing a hand does: at which beat, what (bass: b root, f fifth, t third, x sixth, a the last one again; guitar: c the chord stopped short, u a light stroke upwards, r a chord that rings, 1 2 3 4 one string alone, from the lowest),
  * how hard, how long (beats; c and u: seconds), and how often it comes (1: always) */
@@ -41,7 +42,7 @@ struct Chord {
 struct Two {
     struct Str { Reader rd; int midi = -1; float was = 0; double r = 1; float g = 0, out = 1, let = 0, a = 1; int wait = 0, hold = 0; bool on = false, ring = false; float tail = 0; } s[28]; struct Low { Reader rd; int midi = -1; float was = 0; double r = 1; float g = 0, a = 0, fall = 1, out = 1, let = 0; int hold = 0, wait = 0; bool on = false; } l[3]; int ln = 0, sn = 0;
     const Tank *tank = nullptr; const Knobs *k = nullptr; Harmony *har = nullptr; const float *semis = nullptr; Rng dice { 77 }; bool down[128] = {}; int nd = 0; Chord c; bool playing = false, rolling = false, fresh = false; double pos = 0, bpm = 81, ppq = 0, last = 0; int gather = 0, sinceNew = 1 << 28, sinceHit = 1 << 28; int voice[4] = { 48, 53, 57, 60 }, nv = 0; bool walked = false; std::atomic<int> name { -1 }, lamp { 0 }; std::atomic<float> beat { 0 }; bool changed = false; std::atomic<bool> beating { false };
-    void prepare(const Tank *t, const Knobs *q, Harmony *h) { tank = t; k = q; har = h; for (auto &x : s) x.on = false; for (auto &x : l) x.on = false; std::fill(down, down + 128, false); nd = 0; playing = false; beating = false; gather = 0; c = {}; nv = 0; name = -1; lamp = 0; }
+    void prepare(const Tank *t, const Knobs *q, Harmony *h) { tank = t; k = q; har = h; for (auto &x : s) x.on = false; for (auto &x : l) x.on = false; std::fill(down, down + 128, false); nd = 0; playing = false; beating = false; gather = 0; c = {}; nv = 0; name = -1; lamp = 0; uke.prepare(); }
     /* a grip in the middle of the neck, near to the one before */
     void grip()
     {
@@ -81,20 +82,22 @@ struct Two {
         if (n < 0 || n > 127 || down[n] == d) return; down[n] = d; nd += d ? 1 : -1; if (d) { if (nd == 1 || !playing) gather = (int)(.022 * SR); else gather = std::max(gather, (int)(.022 * SR)); har->hear(n, .8f); }
         else if (nd > 0 && sinceNew < .16 * SR && gather == 0) gather = 1; else if (nd == 0 && !k->hold && gather == 0) stop(); else if (nd == 0 && gather > 0) quick = true;
     }
-    bool quick = false;
-    void take() { if (nd == 0) { return; } const Chord was = c; c = Chord::of(down, 128); har->chord = c.set; grip(); sinceNew = 0; name = c.root << 8 | (c.kind < 0 ? 255 : c.kind); changed = was.set != c.set; turned |= changed;
-        if (!playing) { playing = true; beating = true; fresh = true; if (!rolling) { pos = 0; last = -1e-6; } else { last = ppq - .13; } } else if (changed && sinceHit < .10 * SR) { for (auto &x : s) if (x.on && x.hold < 1 << 27) x.let = .003f; if (rhythmFor(k->rhythm) == 5) pluck(0, .7f, 1.2, 0); else strum(false, false, .85f, .16, 0); if (sinceLow < .10 * SR) { bass(c.root, .95f, 1.5, 0); turned = false; } } }
-    void stop() { playing = false; beating = false; for (auto &x : s) if (x.on) x.let = std::max(x.let, .0016f); for (auto &x : l) if (x.on) x.let = std::max(x.let, .0006f); beat = 0; }
+    bool quick = false; Uke uke; bool ukes() const { return k->uke == 1 || (k->uke == 0 && STRUMS[rhythmFor(k->rhythm)].own); }
+    void hit(const Stroke &e) { const float lo = k->loose; if (e.often < 1 && (lo < .02f ? e.often < .5f : dice.u() > e.often)) return; const double one = 60 / tempo; uke.strum(e.what, e.force * (1 + lo * .20f * dice.b()), e.what == 'r' ? e.len * one : std::min((double)e.len, .6 * one), (int)((.006 + lo * .014 * dice.u()) * SR)); }
+    double at(double t, float feel) const { return t + (std::abs(t - std::floor(t) - .5) < .01 ? k->swing * .25 * feel : 0); }
+    void take() { if (nd == 0) { return; } const Chord was = c; c = Chord::of(down, 128); har->chord = c.set; har->root = c.root; grip(); uke.grip(c.set, c.root); sinceNew = 0; name = c.root << 8 | (c.kind < 0 ? 255 : c.kind); changed = was.set != c.set; turned |= changed;
+        if (!playing) { playing = true; beating = true; fresh = true; if (!rolling) { pos = 0; last = -1e-6; } else { last = ppq - .13; } } else if (changed && sinceHit < .10 * SR) { for (auto &x : s) if (x.on && x.hold < 1 << 27) x.let = .003f; if (rhythmFor(k->rhythm) == 5) pluck(0, .7f, 1.2, 0); else strum(false, false, .85f, .16, 0); if (ukes()) uke.strum('d', .7f, .2, 0); if (sinceLow < .10 * SR) { bass(c.root, .95f, 1.5, 0); turned = false; } } }
+    void stop() { playing = false; beating = false; for (auto &x : s) if (x.on) x.let = std::max(x.let, .0016f); for (auto &x : l) if (x.on) x.let = std::max(x.let, .0006f); beat = 0; uke.damp(); }
     void quiet() { std::fill(down, down + 128, false); nd = 0; gather = 0; stop(); }
-    bool busy() const { if (playing || gather > 0) return true; for (auto &x : s) if (x.on) return true; for (auto &x : l) if (x.on) return true; return false; }
+    bool busy() const { if (playing || gather > 0 || uke.busy()) return true; for (auto &x : s) if (x.on) return true; for (auto &x : l) if (x.on) return true; return false; }
     template <class T> void follow(T &x) { if (!x.on || x.midi < 0) return; const float to = semis ? semis[x.midi] : 0, d = (to - x.was) * .05f; if (std::abs(d) > 1e-6f) { x.was += d; x.r *= semi(d); } }      /* (the scale has changed) */
     void hands(bool roll, double q)
     {
-        for (auto &x : s) follow(x); for (auto &x : l) follow(x);
+        for (auto &x : s) follow(x); for (auto &x : l) follow(x); uke.semis = semis; uke.follow();
         sinceNew = std::min(sinceNew + STEP, 1 << 28); sinceHit = std::min(sinceHit + STEP, 1 << 28); sinceLow = std::min(sinceLow + STEP, 1 << 28); const auto &r = RHYTHMS[rhythmFor(k->rhythm)]; const double d = pace(r, bpm); tempo = bpm / d; q /= d; if (d != was) { last = roll ? q - 1e-6 : last; was = d; } if (rolling != roll) { if (!roll && nd == 0 && playing) stop(); if (roll) last = q - 1e-6; else { pos = std::ceil(last - 1e-6); last = pos - 1e-6; } rolling = roll; } ppq = q;
         if (gather > 0 && (gather -= STEP) <= 0) { gather = 0; if (nd > 0) take(); if (quick) { quick = false; if (nd == 0 && !k->hold) stop(); } } if (!playing) return; if (nd == 0 && !k->hold) { stop(); return; }
         double now; if (rolling) { now = q; if (now < last - .01 || now > last + 1) last = now - 1e-6; } else { pos += STEP / SR * tempo / 60; now = pos; }
-        if (now > last) { const double b = r.beats; for (int i = 0; i < r.n; i++) { const double w = when(r.e[i], r.feel); const double n0 = std::floor((last - w) / b), n1 = std::floor((now - w) / b); if (n1 > n0) hit(r.e[i]); } last = now; } beat = (float)(now - std::floor(now));
+        if (now > last) { const double b = r.beats; for (int i = 0; i < r.n; i++) { const double w = when(r.e[i], r.feel); const double n0 = std::floor((last - w) / b), n1 = std::floor((now - w) / b); if (n1 > n0) hit(r.e[i]); } if (ukes()) { const auto &t = STRUMS[rhythmFor(k->rhythm)]; for (int i = 0; i < t.n; i++) { const double w = at(t.e[i].at, r.feel), b2 = b; if (std::floor((now - w) / b2) > std::floor((last - w) / b2)) hit(t.e[i]); } } last = now; } beat = (float)(now - std::floor(now));
     }
     void render(float *g, float *cl, float *lo)      /* STEP samples: the guitar, its pick, the bass */
     {

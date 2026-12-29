@@ -7,7 +7,7 @@ static const swtd::TipText kTips[] = {
     { "GLIDE", u8"How long the bar takes from one held note to the next. Hold a key and play another: no new pick, only the slide." },
     { "VIBRATO", u8"The bar rolls by itself when a note stands still for a moment. How far it rolls. The mod wheel and pressure add more." },
     { "SUSTAIN", u8"How long the strings ring under the bar." },
-    { "GUITAR", u8"How loud the rhythm guitar is." },
+    { "GUITAR", u8"How loud the rhythm guitar is, and the ukulele with it." },
     { "BASS", u8"How loud the bass is." },
     { "SWING", u8"How late the off beats come. A bit above the middle is the drag of the old records." },
     { "LOOSE", u8"How relaxed the two play: a little late, a little uneven." },
@@ -33,5 +33,5 @@ static const swtd::TipText kTips[] = {
     { "SAVE", u8"Keep this sound under a name of your own." },
     { "INIT", u8"Back to the first sound." },
     { "THE BAR", u8"It lies where the note is." },
-    { "THE DISPLAY", u8"Click for all sounds, your own ones, and the key where the melody begins." },
+    { "THE DISPLAY", u8"Click for all sounds, your own ones, the scale of the melody, the ukulele, and the key where the melody begins." },
 };

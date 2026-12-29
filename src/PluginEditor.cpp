@@ -195,16 +195,18 @@ void Panel::done(bool keep)
 }
 void Panel::menu()
 {
-    enum { ASK = 1, OVER, DEL, OPEN, FACTORY = 100, KEYS = 300, OWN = 1000 }; const auto u = proc.userName(); const auto own = userpresets::names(); juce::PopupMenu m;
+    enum { ASK = 1, OVER, DEL, OPEN, FACTORY = 100, KEYS = 300, TUNES = 500, ROOTS = 520, UKES = 540, OWN = 1000 }; const auto u = proc.userName(); const auto own = userpresets::names(); juce::PopupMenu m;
     for (int i = 0; i < proc.getNumPrograms(); i++) m.addItem(FACTORY + i, proc.getProgramName(i), true, u.isEmpty() && i == proc.program);
     if (!own.isEmpty()) { m.addSectionHeader("YOUR SOUNDS"); for (int i = 0; i < own.size(); i++) m.addItem(OWN + i, own[i], true, own[i] == u); }
     m.addSeparator(); if (u.isNotEmpty()) m.addItem(OVER, "Save \"" + u + "\""); m.addItem(ASK, "Save as..."); if (u.isNotEmpty() && own.contains(u)) { juce::PopupMenu d; d.addItem(DEL, "Yes, delete it"); m.addSubMenu("Delete \"" + u + "\"", d); } m.addItem(OPEN, "Open the folder");
+    { m.addSeparator(); juce::PopupMenu d, q, w; for (int i = 0; i < lap::NSCALE; i++) { d.addItem(TUNES + i, shownAs(SCALE, (float)i), true, proc.choice(SCALE) == i); if (i == 0) d.addSeparator(); } for (int i = 0; i <= 12; i++) { q.addItem(ROOTS + i, i == 0 ? "AUTO: with your chord" : shownAs(KEY, (float)i), true, proc.choice(KEY) == i); if (i == 0) q.addSeparator(); } const char *u3[] = { "AUTO: on the cards 3 to 6", "ALWAYS", "OFF" }; for (int i = 0; i < 3; i++) w.addItem(UKES + i, u3[i], true, proc.choice(UKE) == i);
+      m.addSubMenu("Scale: " + shownAs(SCALE, proc.value(SCALE)), d); m.addSubMenu("Key of the scale: " + shownAs(KEY, proc.value(KEY)), q); m.addSubMenu("Ukulele: " + shownAs(UKE, proc.value(UKE)), w); }
     { juce::PopupMenu d; for (int n = 36; n <= 84; n++) d.addItem(KEYS + n, keyName(n) + (n == 60 ? "   (middle C)" : ""), true, proc.choice(SPLIT) == n); m.addSeparator(); m.addSubMenu("The melody begins at " + keyName(proc.choice(SPLIT)), d); }
     juce::Component::SafePointer<Panel> me(this);
     m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this).withTargetScreenArea(localAreaToGlobal(DISPLAY)), [me, own, u](int r) {
         if (me == nullptr || r == 0) return;
         auto &p = me->proc;
-        if (r >= OWN) userpresets::load(p, own[r - OWN]); else if (r >= KEYS) { me->set(SPLIT, (float)(r - KEYS)); me->say("MELODY FROM " + keyName(r - KEYS)); } else if (r >= FACTORY) p.setCurrentProgram(r - FACTORY); else if (r == ASK) me->askName();
+        if (r >= OWN) userpresets::load(p, own[r - OWN]); else if (r >= UKES) { me->set(UKE, (float)(r - UKES)); me->say("UKULELE   " + shownAs(UKE, p.value(UKE))); } else if (r >= TUNES) { if (r >= ROOTS) me->set(KEY, (float)(r - ROOTS)); else me->set(SCALE, (float)(r - TUNES)); me->say("SCALE   " + (p.choice(SCALE) == 0 ? juce::String("OFF") : shownAs(KEY, p.value(KEY)) + " " + shownAs(SCALE, p.value(SCALE)))); } else if (r >= KEYS) { me->set(SPLIT, (float)(r - KEYS)); me->say("MELODY FROM " + keyName(r - KEYS)); } else if (r >= FACTORY) p.setCurrentProgram(r - FACTORY); else if (r == ASK) me->askName();
         else if (r == OVER) me->say(userpresets::save(p, u, u).isNotEmpty() ? "SAVED" : "NOT SAVED"); else if (r == DEL) { userpresets::file(u).moveToTrash(); p.setCurrentProgram(p.program); }
         else if (r == OPEN) { userpresets::folder().createDirectory(); userpresets::folder().startAsProcess(); }
     });

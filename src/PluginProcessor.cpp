@@ -14,6 +14,9 @@ juce::String lpp::shownAs(int p, float v)
     if (p == WHEEL) return i ? "BAR" : "VIBRATO";
     if (p == STRINGS) return juce::String(juce::jlimit(1, 3, i + 1));
     if (p == SPLIT) return keyName(juce::jlimit(0, 127, i));
+    if (p == SCALE) return lap::SCALES[juce::jlimit(0, lap::NSCALE - 1, i)].name;
+    if (p == KEY) return i <= 0 ? juce::String("AUTO") : chordName(((i - 1) % 12) << 8);
+    if (p == UKE) return i == 0 ? "AUTO" : i == 1 ? "ALWAYS" : "OFF";
     if (isChoice(p)) return i ? "ON" : "OFF";
     if (p == VOL) return (v > .05f ? "+" : "") + juce::String(v, 1) + " dB";
     return juce::String(juce::roundToInt(100 * v)) + " %";
@@ -48,7 +51,7 @@ void LapProcessor::prepareToPlay(double sr, int)
 void LapProcessor::controls()
 {
     auto &k = trio->k; k.slide = value(SLIDE); k.glide = value(GLIDE); k.vib = value(VIB); k.sustain = value(SUSTAIN); k.guitar = value(GUITAR); k.bass = value(BASS); k.swing = value(SWING); k.loose = value(LOOSE); k.dirt = value(DIRT); k.tremolo = value(TREMOLO); k.spring = value(SPRING); k.room = value(ROOM); k.tone = value(TONE);
-    k.rhythm = choice(RHYTHM); k.bar = choice(WHEEL) > 0; k.magnet = choice(MAGNET) > 0; k.strings = choice(STRINGS) + 1; k.hold = choice(HOLD) > 0; k.solo = choice(SOLO) > 0; k.mpe = choice(MPE) > 0; k.spread = choice(SPREAD) > 0; k.split = choice(SPLIT); trio->bpm = bpm;
+    k.rhythm = choice(RHYTHM); k.bar = choice(WHEEL) > 0; k.magnet = choice(MAGNET) > 0; k.strings = choice(STRINGS) + 1; k.hold = choice(HOLD) > 0; k.solo = choice(SOLO) > 0; k.mpe = choice(MPE) > 0; k.spread = choice(SPREAD) > 0; k.split = choice(SPLIT); k.uke = choice(UKE); trio->har.tune = choice(SCALE); trio->har.tonic = choice(KEY) - 1; trio->bpm = bpm;
 }
 /* 64 more samples of the three */
 void LapProcessor::more()

@@ -7,6 +7,7 @@ An old, slightly dirty Hawaiian steel guitar as an instrument plugin. One hand h
 - Hold a key and play the next: the bar slides there, without a new pick. Let a note stand and the bar begins to roll.
 - WHEEL on BAR: the mod wheel is the bar itself. MAGNET lets it settle on a note that fits.
 - Six rhythms that follow your chord, in time with the song or on their own.
+- Eight scales for the melody that go with your chord, and a ukulele that plays along.
 - One, two or three strings under the bar, MPE, scales by MTS-ESP.
 - Real guitar strings, a tired valve amp with a spring, a small room.
 

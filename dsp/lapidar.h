@@ -35,6 +35,7 @@ struct Room {
     void run(float x, float &l, float &r) { x = hp.p(x); w = (w + 1) & (M - 1); float o[NL], s = 0; for (int k = 0; k < NL; k++) { o[k] = lp[k].p(t[k][(w - len(k)) & (M - 1)]) * g[k]; s += o[k]; } s *= 2.f / NL; for (int k = 0; k < NL; k++) t[k][w] = x * (k & 1 ? .5f : -.5f) + o[k] - s; l += o[0] - o[2] + o[4] * .8f; r += o[1] - o[3] + o[5] * .8f; }
     float left() const { float m = 0; for (auto &q : t) for (int i = 0; i < M; i += 13) m = std::max(m, std::abs(q[i])); return m; }
 };
+constexpr float UKE = .52f;      /* the ukulele beside the guitar; GUITAR moves both */
 struct Trio {
     Tank *tank = nullptr; Knobs k; Harmony har; Steel steel; Two two; Amp amp, side; Springs springs; Room room; Biq gb[5], cb[3]; float gv = 0, bv = 0, tr = 0, sp = 0, rm = 0; double ph = 0; const float *semis = nullptr; double bpm = 81, ppq = 0; bool rolling = false; std::atomic<float> glow { 0 }; float level = 0; bool wide = false;
     void prepare(Tank *t) { tank = t; steel.prepare(t, &k, &har); two.prepare(t, &k, &har); har.forget(); amp.prepare(); side.prepare(); springs.prepare(); room.prepare(); gb[0].set(Biq::HIGH, 95, .8); gb[1].set(Biq::BELL, 118, 1.6, 3); gb[2].set(Biq::BELL, 205, 1.3, 6); gb[3].set(Biq::BELL, 480, .6, -7); gb[4].set(Biq::LOW, 1500, .55); cb[0].set(Biq::HIGH, 420, .7); cb[1].set(Biq::BELL, 2300, .7, 3); cb[2].set(Biq::LOW, 4300, .7); for (auto &b : gb) b.clear(); for (auto &b : cb) b.clear(); gv = bv = tr = sp = rm = 0; ph = 0; level = 0; }
@@ -50,10 +51,10 @@ struct Trio {
         steel.semis = two.semis = semis; two.bpm = bpm; amp.knobs(k.dirt, k.tone); wide = k.spread && k.mpe; if (wide) side.knobs(k.dirt, k.tone); if (k.solo && (two.playing || two.nd > 0)) two.quiet(); if (k.solo) har.chord = 0;
         const float gt = k.guitar * k.guitar * 1.15f, bt = k.bass * k.bass * 2.55f, tt = k.tremolo, st = k.spring * k.spring * 1.8f, rt = k.room * k.room * 4.4f;
         for (int at = 0; at < Q; at += STEP) {
-            float a[STEP] = {}, b[STEP] = {}, g[STEP] = {}, c[STEP] = {}, lo[STEP] = {}; two.hands(rolling, ppq + at / SR * bpm / 60); if (two.changed) { two.changed = false; steel.chordChanged(); } steel.hands(); steel.render(a, b); two.render(g, c, lo); float e = 0;
+            float a[STEP] = {}, b[STEP] = {}, g[STEP] = {}, c[STEP] = {}, lo[STEP] = {}, uk[STEP] = {}; two.hands(rolling, ppq + at / SR * bpm / 60); if (two.changed) { two.changed = false; steel.chordChanged(); } steel.hands(); steel.render(a, b); two.render(g, c, lo); if (two.uke.busy()) two.uke.render(uk); float e = 0;
             for (int i = 0; i < STEP; i++) {
                 gv += (gt - gv) * .001f; bv += (bt - bv) * .001f; tr += (tt - tr) * .001f; sp += (st - sp) * .001f; rm += (rt - rm) * .001f; ph += 4.9 / SR; if (ph >= 1) ph -= 1; const float s = .5f - .5f * (float)std::cos(2 * PI * ph), m = 1 - tr * .85f * s;
-                float x = amp.p(a[i]) * m, y = wide ? side.p(b[i]) * m : x; e += x * x; float u = g[i], v = c[i]; for (auto &q : gb) u = q.p(u); for (auto &q : cb) v = q.p(v); u = (u + v) * gv; const float w = lo[i] * bv, mid = .5f * (x + y); float l = x + u * 1.05f + w, r = y + u * .95f + w; float wl = 0, wr = 0; if (sp > 1e-4f) { springs.run(mid, wl, wr); l += wl * sp; r += wr * sp; } if (rm > 1e-4f) { wl = wr = 0; room.run(.8f * mid + u, wl, wr); l += wl * rm; r += wr * rm; } L[at + i] = l; R[at + i] = r; }
+                float x = amp.p(a[i]) * m, y = wide ? side.p(b[i]) * m : x; e += x * x; float u = g[i], v = c[i]; for (auto &q : gb) u = q.p(u); for (auto &q : cb) v = q.p(v); u = (u + v) * gv; const float w = lo[i] * bv, z = uk[i] * gv * UKE, mid = .5f * (x + y); float l = x + u * 1.05f + w + z * .72f, r = y + u * .95f + w + z * 1.18f; float wl = 0, wr = 0; if (sp > 1e-4f) { springs.run(mid, wl, wr); l += wl * sp; r += wr * sp; } if (rm > 1e-4f) { wl = wr = 0; room.run(.8f * mid + u + z, wl, wr); l += wl * rm; r += wr * rm; } L[at + i] = l; R[at + i] = r; }
             const float n = std::sqrt(e / STEP); level += (n - level) * (n > level ? .05f : .006f);
         }
         glow = std::min(1.f, level * 3.2f);
