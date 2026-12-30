@@ -89,8 +89,17 @@ struct Harmony {
     /* the grip that leads on: what the scale has beside the chord, on its fifth. Over C it is D F G B; so a melody in steps goes home, away, home, away, and every note of it carries a full, sweet grip */
     unsigned away() const { unsigned m = (tune > 0 ? allowed() : own()) & ~six(); for (int i : { 7, 6, 8 }) if (has(i)) return m | 1u << ((root + i) % 12); return m; }
     static int close(unsigned m, int n, int k, int gap) { int c = 0, last = n; for (int q = n - gap; q >= n - 14; q--) if ((m >> ((q + 120) % 12) & 1) && last - q >= gap) { last = q; if (++c == k) return q; } return -1; }
+    static constexpr int REST = 5;      /* as a number of strings: the grip under a note that is held, up to four of them */
+    unsigned guess(int n) const
+    {
+        const unsigned a = own(); const int t = std::max(0, home.load()), q = ((n % 12) + 12) % 12; const int k0 = tonic >= 0 && tune <= 0 ? tonic : t; unsigned best = 0; float w = -1;
+        for (int c = 0; c < 12; c++) for (int third : { 4, 3 }) { const unsigned m = 1u << c | 1u << ((c + third) % 12) | 1u << ((c + 7) % 12); if ((a & m) != m || !(m >> q & 1)) continue; float s = 0; for (int i = 0; i < 12; i++) if (m >> i & 1) s += hist[i]; const int f = (c - k0 + 12) % 12; s += f == 0 ? .5f : f == 9 ? .3f : f == 7 || f == 5 ? .2f : 0.f; if (s > w) { w = s; best = m; } }
+        return best;
+    }
     int under(int n, int k, int strings) const
     {
+        if (strings == REST) { const unsigned m = chord != 0 ? chord : guess(n); return m == 0 || k > 3 ? -1 : close(m, n, k, 3); }
+        if (sixties && chord == 0 && strings == 2) { const unsigned a = own(); if (a >> ((n + 120) % 12) & 1) for (int d : { 3, 4 }) if (a >> ((n - d + 120) % 12) & 1) return n - d; return -1; }
         if (sixties && chord != 0) {
             auto on = [](unsigned m, int q) { return (m >> ((q + 120) % 12) & 1) != 0; }; const unsigned m = six(), a = (tune > 0 ? allowed() : own()) | m;
             if (strings == 2) { if (on(a, n)) { for (int d : { 3, 4, 5 }) if (on(m, n - d)) return n - d; for (int d : { 3, 4 }) if (on(a, n - d)) return n - d; return -1; } }      /* (two strings: thirds) */
@@ -150,10 +159,10 @@ struct Steel {
     int voiceOf(int key, int ch) const { for (int i = 0; i < NV; i++) if (v[i].on && v[i].held && v[i].lead == -1 && v[i].key == key && v[i].ch == ch) return i; return -1; }
     /* AUTO: how many strings, as the player decides it. A phrase opens with a chord, and so does a note that falls together with a new chord of the left hand; a real blow is a chord too. Plucked, quick and passing notes are
      * one string alone, bound ones that take their time are two. All of it at the stroke: nothing is ever added later, and only notes that belong to the chord carry one */
-    int count = 2, idle = 1 << 28, sinceChord = 1 << 28; bool opened = true, pending = false;
+    int count = 2, idle = 1 << 28, sinceChord = 1 << 28; float pace = .42f; bool opened = true, pending = false;
     int decide(int m, float vel, bool bound, int gap)
     {
-        opened = idle > .75 * SR; if (!k->autos) return k->strings; const float g = (float)(gap / SR); const unsigned a = har->tune > 0 ? har->allowed() : har->own() | har->chord; const bool in = (har->six() >> (m % 12) & 1) != 0, slow = g >= (count > 1 ? .26f : .32f);
+        opened = idle > .75 * SR; if (!k->autos) return k->strings; const float g = (float)(gap / SR); if (opened) pace = .42f; else if (g > .05f) pace = std::max(std::min(g, .8f), pace * .72f);      /* (about the longest of the last few notes) */ const unsigned a = har->tune > 0 ? har->allowed() : har->own() | har->chord; const bool in = (har->six() >> (m % 12) & 1) != 0, slow = g >= (count > 1 ? .26f : .30f);
         if (!(a >> (m % 12) & 1)) return 1; if (pending) return 1;      /* (both hands together: the chord is known in a moment, chordChanged brings the strings) */
         if (har->chord == 0) return slow && bound ? 2 : 1;      /* (nobody holds a chord: no more than a second string from the scale) */
         if (in && (opened || (slow && (vel > .90f || sinceChord < .12 * SR)))) return 3; return bound && slow ? 2 : 1;
@@ -182,6 +191,13 @@ struct Steel {
     }
     /* the foot on the volume pedal: a breath more under a bound note, never enough to hold it level (that was an organ, not a string) */
     void lift(int me) { if (!k->sixties) return; for (int i = 0; i < NV; i++) if (auto &x = v[i]; x.on && x.held && (i == me || x.lead == me) && x.age > 0 && x.loud > 1e-5f) { const float now = 20 * std::log10(std::max(1e-4f, x.loud / std::max(1e-6f, x.top))), room = 3 - 20 * std::log10(std::max(.01f, x.env)); x.swell = lim(.35f * (-3.f - now), 0.f, lim(room, 0.f, 2.5f)); } }
+    void bloom(int me)
+    {
+        const Voice l = v[me]; const unsigned a = har->chord | (har->tune > 0 ? har->allowed() : har->own()); if (l.at < l.len || !(a >> (l.midi % 12) & 1) || l.loud < .04f * l.top || (k->mpe && l.ch > 1)) return;
+        count = Harmony::REST; for (auto &x : v) if (x.on && x.held && x.lead == me) { x.held = false; x.let = .0003f; x.lead = -2; }      /* (the one that was there gives way to the grip) */
+        int n = 0; while (n < 3 && har->under(l.midi, n + 1, count) >= 24) n++; const float as = l.vel * lim(l.loud / std::max(1e-6f, l.top) * 1.25f, .35f, .9f);
+        for (int u = 1; u <= n; u++) { const int h = har->under(l.midi, u, count); pick(l.key, .55f, l.ch, me, u, pitchOf(h), (int)(SR * .038 * (n - u) * (1 + .12 * dice.b())), 0, h); for (auto &x : v) if (x.on && x.lead == me && x.under == u && x.age == 0) { x.vel = as * (1 - .06f * (float)u); x.rise = 1.f / (float)(SR * .018); } }
+    }
     void unharmonise() { for (auto &x : v) if (x.on && x.lead >= 0) { if (x.age == 0) x.on = false; else { x.held = false; x.let = .0012f; } } }
     void on(int n, float vel, int ch)
     {
@@ -226,6 +242,8 @@ struct Steel {
     void hands()      /* every STEP samples */
     {
         sinceChord = std::min(sinceChord + STEP, 1 << 28); idle = nh > 0 ? 0 : std::min(idle + STEP, 1 << 28);
+        /* one stays on a note, clearly longer than on the ones before it: a chord grows under it, tones of the left hand's chord only, from the lowest string up, no louder than the note itself. Any new key ends it */
+        if (k->autos && nh > 0 && count < 3 && since > (int)(SR * lim(1.85 * pace, .30, 1.1)) && single()) { const int me = voiceOf(held[nh - 1].key, held[nh - 1].ch); if (me >= 0) bloom(me); }
         const double dt = STEP / SR; since = std::min(since + STEP, 1 << 28); still = std::min(still + STEP, 1 << 28); bend += (bendTo - bend) * .12f; for (int i = 0; i < 17; i++) chNow[i] += (chBend[i] - chNow[i]) * .2f;
         /* the wheel as the bar */
         double lead = 60; for (auto &x : v) if (x.on && x.held && x.lead == -1) lead = x.to; const double was = raw; if (k->bar) raw += ((wheel - ref) * 12 - raw) * (1 - std::exp(-dt / .022)); else raw += (0 - raw) * .02; const double sp = std::abs(raw - was) / dt; speed += (sp - speed) * (1 - std::exp(-dt / .045)); if (k->bar && std::abs(wheel - ref) > .012) wheeled = true;

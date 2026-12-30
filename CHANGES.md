@@ -5,7 +5,7 @@
 - [minor] The 60s sound: a clean, full steel guitar, played with a heavy bar. In a bound line every note carries its own grip: home, away, home
 - The strings die away like real ones, the overtones first. Bound keys move the bar, a quick run is one long slide
 - Seven scales of the time for it: SUNSET, JUKEBOX, TEARDROP, TIKI BAR, MOONLIGHT, MIDNIGHT and SURF. This side begins with HIGH on
-- [minor] STRINGS on AUTO: LAPIDAR decides like a player. A chord opens a phrase and greets every new chord of your left hand, bound notes are pairs, everything plucked or quick is one string
+- [minor] STRINGS on AUTO: LAPIDAR decides like a player. Quick and plucked notes are one string, bound ones are thirds, and when you stay on a note a chord grows under it, made of what your left hand holds
 - Five grooves measured on a small Hawaiian band, from a hula shuffle to a walking bass, and a ballad
 - Three new sounds for it: DRIVE-IN, TWO STRAWS and TAIL LIGHTS. Songs made with LAPIDAR so far stay on DIRTY and sound as before
 
