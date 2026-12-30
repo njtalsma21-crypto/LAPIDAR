@@ -1,0 +1,4 @@
+import numpy as np; from att import load; from scipy.signal import butter,sosfiltfilt,hilbert
+sr=48000; a1,a2=load('a1.wav'),load('a2.wav')
+for m,nm,a,b,n in ((a2,'v2',2.0,2.95,84),(a2,'v2',3.5,4.8,79),(a2,'v2',9.1,10.05,84),(a2,'v2',18.2,19.4,76),(a2,'v2',31.1,31.9,84),(a2,'v2',38.2,39.1,84),(a2,'v2',45.2,45.85,67),(a1,'v1',6.9,8.5,76),(a1,'v1',.8,1.6,67)):
+    f=440*2**((n-69)/12); y=sosfiltfilt(butter(3,[f*.95,f*1.05],'band',fs=sr,output='sos'),m)[int(a*sr):int(b*sr)]; p=np.unwrap(np.angle(hilbert(y))); c=1200*np.log2(np.maximum(np.convolve(np.diff(p)*sr/6.2832,np.ones(1200)/1200,'valid')[1500:-1500:240],1)/f); c-=np.polyval(np.polyfit(np.arange(len(c)),c,1),np.arange(len(c))); F=abs(np.fft.rfft(c*np.hanning(len(c)),4096)); fr=np.fft.rfftfreq(4096,.005); k=(fr>3)&(fr<9); print(nm,a,n,round(float(fr[k][F[k].argmax()]),1),'Hz +-',round(float(c.std()*1.41)),'cent')
