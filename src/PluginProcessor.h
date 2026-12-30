@@ -15,24 +15,25 @@ inline bool ofTheSound(int p) { return p != VOL && p != MPE && p != HOLD && p !=
 inline bool isChoice(int p) { return (p >= RHYTHM && p < SPLIT) || p == HIGH || p == STYLE; }
 struct Def { const char *id, *name; float lo, hi, def; };
 inline const Def DEF[NPARAM] = {
-    { "slide", "SLIDE", 0, 1, .46f }, { "glide", "GLIDE", 0, 1, .68f }, { "vib", "VIBRATO", 0, 1, .55f }, { "sustain", "SUSTAIN", 0, 1, .66f },
+    { "slide", "SLIDE", 0, 1, 0 }, { "glide", "GLIDE", 0, 1, .68f }, { "vib", "VIBRATO", 0, 1, .55f }, { "sustain", "SUSTAIN", 0, 1, .66f },
     { "guitar", "GUITAR", 0, 1, .62f }, { "bass", "BASS", 0, 1, .70f }, { "swing", "SWING", 0, 1, .55f }, { "loose", "LOOSE", 0, 1, .50f },
     { "dirt", "DIRT", 0, 1, .74f }, { "tremolo", "TREMOLO", 0, 1, .18f }, { "spring", "SPRING", 0, 1, .33f }, { "room", "ROOM", 0, 1, .27f },
-    { "tone", "TONE", 0, 1, .80f }, { "vol", "VOLUME", -30, 12, 0 }, { "rhythm", "RHYTHM", 0, 5, 0 }, { "wheel", "WHEEL", 0, 1, 0 }, { "magnet", "MAGNET", 0, 1, 1 }, { "strings", "STRINGS", 0, 2, 1 },
+    { "tone", "TONE", 0, 1, .80f }, { "vol", "VOLUME", -30, 12, 0 }, { "rhythm", "RHYTHM", 0, 5, 0 }, { "wheel", "WHEEL", 0, 1, 0 }, { "magnet", "MAGNET", 0, 1, 1 }, { "strings", "STRINGS", 0, 3, 3 },
     { "hold", "HOLD", 0, 1, 0 }, { "solo", "SOLO", 0, 1, 0 }, { "mpe", "MPE", 0, 1, 0 }, { "spread", "SPREAD", 0, 1, 0 }, { "scale", "SCALE", 0, 7, 0 }, { "key", "KEY", 0, 12, 0 }, { "split", "SPLIT", 36, 84, 60 }, { "octave", "OCTAVE", -2, 1, -1 }, { "high", "HIGH", 0, 1, 0 }, { "style", "STYLE", 0, 1, 0 } };
 struct Set { int p; float v; };
 struct Preset { const char *name; std::vector<Set> set; };
 inline const std::vector<Preset> &presets()
 {
     static const std::vector<Preset> p {
+        /* STRINGS: 0, 1, 2 are one, two, three strings under one finger, as in the first songs (0 has no place on the switch any more); 3 is KEYS */
         { "INIT", {} },
-        { "BLUE SMOKE", { { SLIDE, .62f }, { GLIDE, .70f }, { VIB, .74f }, { SUSTAIN, .78f }, { GUITAR, .56f }, { BASS, .72f }, { SWING, .62f }, { LOOSE, .55f }, { DIRT, .66f }, { TREMOLO, .34f }, { SPRING, .50f }, { ROOM, .34f }, { TONE, .70f }, { RHYTHM, 1 }, { STRINGS, 0 } } },
-        { "LAST PALM", { { SLIDE, .80f }, { GLIDE, .80f }, { VIB, .62f }, { SUSTAIN, 1.f }, { GUITAR, .46f }, { BASS, .60f }, { SWING, .55f }, { LOOSE, .50f }, { DIRT, .34f }, { TREMOLO, .52f }, { SPRING, .74f }, { ROOM, .56f }, { TONE, .62f }, { RHYTHM, 5 }, { STRINGS, 2 } } },
-        { "RUSTY BOAT", { { SLIDE, .36f }, { GLIDE, .50f }, { VIB, .40f }, { SUSTAIN, .84f }, { GUITAR, .66f }, { BASS, .78f }, { SWING, .50f }, { LOOSE, .34f }, { DIRT, 1.f }, { TREMOLO, .0f }, { SPRING, .30f }, { ROOM, .40f }, { TONE, .92f }, { RHYTHM, 0 }, { STRINGS, 1 } } },
+        { "BLUE SMOKE", { { SLIDE, .0f }, { GLIDE, .70f }, { VIB, .74f }, { SUSTAIN, .78f }, { GUITAR, .56f }, { BASS, .72f }, { SWING, .62f }, { LOOSE, .55f }, { DIRT, .66f }, { TREMOLO, .34f }, { SPRING, .50f }, { ROOM, .34f }, { TONE, .70f }, { RHYTHM, 1 }, { STRINGS, 3 } } },
+        { "LAST PALM", { { SLIDE, .0f }, { GLIDE, .80f }, { VIB, .62f }, { SUSTAIN, 1.f }, { GUITAR, .46f }, { BASS, .60f }, { SWING, .55f }, { LOOSE, .50f }, { DIRT, .34f }, { TREMOLO, .52f }, { SPRING, .74f }, { ROOM, .56f }, { TONE, .62f }, { RHYTHM, 5 }, { STRINGS, 3 } } },
+        { "RUSTY BOAT", { { SLIDE, .0f }, { GLIDE, .50f }, { VIB, .40f }, { SUSTAIN, .84f }, { GUITAR, .66f }, { BASS, .78f }, { SWING, .50f }, { LOOSE, .34f }, { DIRT, 1.f }, { TREMOLO, .0f }, { SPRING, .30f }, { ROOM, .40f }, { TONE, .92f }, { RHYTHM, 0 }, { STRINGS, 3 } } },
         /* the sixties: STYLE brings its own steel, amp and chamber (DIRT is DRIVE there, SPRING the CHAMBER) */
-        { "DRIVE-IN", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .68f }, { VIB, .62f }, { SUSTAIN, .40f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .66f }, { LOOSE, .30f }, { DIRT, .0f }, { TREMOLO, .08f }, { SPRING, .50f }, { ROOM, .22f }, { TONE, .86f }, { RHYTHM, 0 }, { STRINGS, 2 } } },
-        { "TWO STRAWS", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .58f }, { VIB, .74f }, { SUSTAIN, .52f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .62f }, { LOOSE, .36f }, { DIRT, .0f }, { TREMOLO, .16f }, { SPRING, .58f }, { ROOM, .26f }, { TONE, .80f }, { RHYTHM, 5 }, { STRINGS, 2 } } },
-        { "TAIL LIGHTS", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .72f }, { VIB, .55f }, { SUSTAIN, .80f }, { GUITAR, .46f }, { BASS, .56f }, { SWING, .60f }, { LOOSE, .30f }, { DIRT, .22f }, { TREMOLO, .34f }, { SPRING, .74f }, { ROOM, .34f }, { TONE, .72f }, { RHYTHM, 2 }, { STRINGS, 2 } } } };
+        { "DRIVE-IN", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .68f }, { VIB, .62f }, { SUSTAIN, .40f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .66f }, { LOOSE, .30f }, { DIRT, .0f }, { TREMOLO, .08f }, { SPRING, .50f }, { ROOM, .22f }, { TONE, .86f }, { RHYTHM, 0 }, { STRINGS, 3 } } },
+        { "TWO STRAWS", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .58f }, { VIB, .74f }, { SUSTAIN, .52f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .62f }, { LOOSE, .36f }, { DIRT, .0f }, { TREMOLO, .16f }, { SPRING, .58f }, { ROOM, .26f }, { TONE, .80f }, { RHYTHM, 5 }, { STRINGS, 3 } } },
+        { "TAIL LIGHTS", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .72f }, { VIB, .55f }, { SUSTAIN, .80f }, { GUITAR, .46f }, { BASS, .56f }, { SWING, .60f }, { LOOSE, .30f }, { DIRT, .22f }, { TREMOLO, .34f }, { SPRING, .74f }, { ROOM, .34f }, { TONE, .72f }, { RHYTHM, 2 }, { STRINGS, 3 } } } };
     return p;
 }
 }

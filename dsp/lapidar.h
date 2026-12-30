@@ -77,7 +77,7 @@ struct Trio {
     }
     void play(float *L, float *R)
     {
-        steel.semis = two.semis = semis; two.bpm = bpm; two.meter = meter; amp.knobs(k.dirt, k.tone); const bool six = k.sixties; wide = k.spread && k.mpe; if (wide) side.knobs(k.dirt, k.tone); if (k.solo && (two.playing || two.nd > 0)) two.quiet(); if (k.solo || (k.autos && !two.playing && two.gather == 0)) har.chord = 0;      /* (no chord is held any more: none is played) */
+        steel.semis = two.semis = semis; two.bpm = bpm; two.meter = meter; amp.knobs(k.dirt, k.tone); const bool six = k.sixties; wide = k.spread && k.mpe; if (wide) side.knobs(k.dirt, k.tone); if (k.solo && (two.playing || two.nd > 0)) two.quiet(); if (k.solo || (six && k.autos && !two.playing && two.gather == 0)) har.chord = 0;      /* (no chord is held any more: none is played) */
         const float gt = k.guitar * k.guitar * 1.15f, bt = k.bass * k.bass * 2.55f, tt = k.tremolo, st = k.spring * k.spring * 1.8f, rt = k.room * k.room * 4.4f; if (awake) { awake = false; gv = gt; bv = bt; tr = tt; sp = st; rm = rt; for (auto *q : { &amp, &side }) { q->dr = q->drive; q->mk = q->make; } }      /* (it slept: the knobs were turned meanwhile, the first note must not wait for them) */
         for (int at = 0; at < Q; at += STEP) {
             float a[STEP] = {}, b[STEP] = {}, g[STEP] = {}, lo[STEP] = {}; two.hands(rolling, ppq + at / SR * bpm / 60); if (two.changed) { two.changed = false; steel.chordChanged(); } steel.hands(); steel.render(a, b); two.render(g, lo); float e = 0;

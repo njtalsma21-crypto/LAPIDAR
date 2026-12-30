@@ -35,6 +35,11 @@ if ONLY==['corner']:
     for n in ('n0','n1'):
         z=np.zeros((H,W,3),'f4'); x,y,w,h=1086*K,796*K,394*K,140*K; a=exr(n)[...,:3]; z[:]=a.mean((0,1)); z[y:y+h,x:x+w]=a[:h,:w]; q=film(z).astype('f4'); e=np.minimum(np.minimum(np.arange(w),w-1-np.arange(w))[None],np.minimum(np.arange(h),h-1-np.arange(h))[:,None])/(16*K); m=np.clip(e,0,1)[...,None]; o=old.copy(); o[y:y+h,x:x+w]=old[y:y+h,x:x+w]*(1-m)+q[y:y+h,x:x+w]*m; out.append((o+.5).astype('u1'))
     jpg(out[0],'panel',90); cut(out[1],'lit2',1092,812,330,120); sys.exit()
+if ONLY==['strings']:      # only the plate of STRINGS (q0, t1, t2), laid over the finished panel
+    def part(n,x,y,w,h):
+        z=np.zeros((H,W,3),'f4'); a=exr(n)[...,:3]; z[:]=a.mean((0,1)); z[y*K:(y+h)*K,x*K:(x+w)*K]=a[:h*K,:w*K]; return film(z)
+    x,y,w,h=336*K,796*K,150*K,140*K; o=np.asarray(Image.open(RES+'panel.jpg').convert('RGB')).astype('f4'); q=part('q0',336,796,150,140).astype('f4'); e=np.minimum(np.minimum(np.arange(w),w-1-np.arange(w))[None],np.minimum(np.arange(h),h-1-np.arange(h))[:,None])/(8*K); m=np.clip(e,0,1)[...,None]; print('beside the old panel:',np.abs(o[y:y+h,x:x+w]-q[y:y+h,x:x+w]).mean((0,1)).round(1)); o[y:y+h,x:x+w]=o[y:y+h,x:x+w]*(1-m)+q[y:y+h,x:x+w]*m; jpg((o+.5).astype('u1'),'panel',90)
+    cut(part('t1',30,796,450,140),'t1',30,796,450,140); cut(part('t2',336,796,150,140),'t2',336,796,150,140); sys.exit()
 if not ONLY: b=base(); [lay(b,n) for n in ('k0','k1','n0','s0') if glob.glob(SRC+'/**/%s.exr'%(('s_' if SIX else '')+n),recursive=True)]; p=leather(film(b)) if SIX else clean(film(b)); jpg(p,'panel',89)
 if not ONLY: l=b.copy(); [lay(l,n) for n in ('j0','j1','l0','n1')+(() if SIX else ('t1',))]; q=leather(film(l)) if SIX else film(l); cut(q,'lit0',450,392,1050,180); cut(q,'lit1',480,870,568,74); cut(q,'lit2',1092,812,330,120); SIX or cut(q,'t1',30,796,450,140)
 if not ONLY and not SIX: l=b.copy(); lay(l,'t2'); q=leather(film(l)) if SIX else film(l); cut(q,'t2',336,796,150,140)

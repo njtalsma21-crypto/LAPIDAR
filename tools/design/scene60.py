@@ -223,7 +223,7 @@ def toggle(px,py,ang,sideways=0.):
 LY=(806,924)
 plate(40,LY[0],200,LY[1],[(80,20,'WHEEL',16.,1.2),(112,56,'VIBRATO',14.,.4),(112,96,'BAR',14.,.4)]); toggle(88,881,-33 if WHAT=='t1' else 33)
 plate(216,LY[0],334,LY[1],[(59,20,'MAGNET',16.,1.2),(88,56,'ON',14.,.4),(88,96,'OFF',14.,.4)]); toggle(256,881,-33 if WHAT=='t1' else 33)
-plate(350,LY[0],468,LY[1],[(59,20,'STRINGS',16.,1.2),(86,50,'KEYS',14.,.4),(86,76,'2',15.,0),(86,102,'1',15.,0)]); toggle(390,879,{'t1':33,'t2':-33}.get(WHAT,0))
+plate(350,LY[0],468,LY[1],[(59,20,'STRINGS',16.,1.2),(86,50,'KEYS',14.,.4),(86,76,'3',15.,0),(86,102,'2',15.,0)]); toggle(390,879,{'t1':33,'t2':-33}.get(WHAT,0))
 def window(x0,y0,x1,y1):
     k=5 if fine else 2.5; w,h=x1-x0,y1-y0; ink=words(w,h,k,[(w/2,h/2+9.5,'DRIVE-IN' if FULL else '',28,3.2,'Josefin-Semi')]); im=Image.fromarray((ink*255).astype('u1')); d=ImageDraw.Draw(im)
     for sx,xx_ in (((-1,34),(1,w-34)) if FULL else ()): d.polygon([((xx_+sx*8)*k,h/2*k),((xx_-sx*5)*k,(h/2-9)*k),((xx_-sx*5)*k,(h/2+9)*k)],fill=255)

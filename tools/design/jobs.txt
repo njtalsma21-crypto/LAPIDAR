@@ -46,3 +46,4 @@ s_knob0 200 72 knob0
 s_knob1 200 72 knob1
 s_knob2 200 72 knob2
 s_n1 200 72 lit 1086 796 394 140
+q0 200 80 base 336 796 150 140

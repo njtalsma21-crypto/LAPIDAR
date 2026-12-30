@@ -93,7 +93,7 @@ struct Harmony {
         for (int d : { 1, -1, 2, -2 }) if (chord != 0 ? has(chord, n + d) : has(a, n + d)) { const int u = under(n + d, k, strings); return u > 0 ? u - d : -1; } return -1;
     }
 };
-struct Knobs { float slide = .46f, glide = .3f, vib = .55f, sustain = .66f, guitar = .62f, bass = .7f, swing = .55f, loose = .42f, dirt = .74f, tremolo = .18f, spring = .33f, room = .27f, tone = .8f; bool bar = false, magnet = true, solo = false, hold = false, mpe = false, spread = false; bool sixties = false, autos = false;      /* sixties: the sound; autos: KEYS, the 60s way of playing. Without it the right hand plays exactly as on DIRTY */ int strings = 2, rhythm = 0, split = 60; };      /* sixties: the clean steel of the drive-ins, played with a heavy bar */
+struct Knobs { float slide = .46f, glide = .3f, vib = .55f, sustain = .66f, guitar = .62f, bass = .7f, swing = .55f, loose = .42f, dirt = .74f, tremolo = .18f, spring = .33f, room = .27f, tone = .8f; bool bar = false, magnet = true, solo = false, hold = false, mpe = false, spread = false; bool sixties = false, autos = false;      /* sixties: the sound; autos: KEYS, the hand decides. Without it the plugin does, as in the first songs */ int strings = 2, rhythm = 0, split = 60; };      /* sixties: the clean steel of the drive-ins, played with a heavy bar */
 struct Shown { std::atomic<float> loud { 0 }, fret { -1 }; };
 constexpr int OPEN[6] = { 48, 52, 55, 57, 60, 64 };      /* C6, as they tuned them; for the picture */
 /* the way of a heavy bar over time: gentle start, one pace, gentle end (seventeen slides measured) */
@@ -135,7 +135,7 @@ struct Steel {
         for (int i = 0; i < NV; i++) { auto &x = v[i]; if (!x.on || !x.held || (i != me && x.lead != me)) continue; x.at = 0; x.len = len; x.in = 0; x.rise = std::min(x.rise, 1.f / (float)(SR * (.006 + .030 * (1 - gone)))); x.env = .86f + .14f * gone; if (i == me && note - OPEN[was.str] >= 1 && note - OPEN[was.str] <= 24) x.str = was.str; }
     }
     int voiceOf(int key, int ch) const { for (int i = 0; i < NV; i++) if (v[i].on && v[i].held && v[i].lead == -1 && v[i].key == key && v[i].ch == ch) return i; return -1; }
-    /* KEYS (60s): what is played is what sounds, one key one string, and the hand decides everything, nothing is left to chance:
+    /* KEYS: what is played is what sounds, one key one string, and the hand decides everything, nothing is left to chance:
      *   let go before the next one: it is plucked, in tune at once, it never slides;
      *   held over: the bar moves, every string from where it was to where it goes, all together, and each is struck afresh under way, so softly that it melts in. So a line stays as loud as the keys are struck; a hard key is heard as a pick, a soft one as a pure slide.
      * Fingers are never quite together: what comes down within a moment is one stroke, in whatever order. A bar that lies under two notes or more waits until as many fingers are down, 45 ms at most (they still ring, nobody hears it), then it knows where everything goes: strings never cross.

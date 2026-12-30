@@ -85,19 +85,19 @@ bool Toggle::hitTest(int x, int y) { return getLocalBounds().reduced(6).contains
 void Toggle::tick() { const int v = panel.proc.choice(param); if (v != seen || panel.proc.midiLearn.isLearning(panel.proc.param(param)->getParameterIndex())) { seen = v; repaint(); } }
 void Toggle::paint(juce::Graphics &g)
 {
-    const int v = panel.proc.choice(param), i = param == WHEEL ? v == 1 ? 0 : -1 : param == MAGNET ? v == 0 ? 1 : -1 : v == 2 ? 2 : v == 0 ? 3 : -1; 
+    const int v = panel.proc.choice(param), i = param == WHEEL ? v == 1 ? 0 : -1 : param == MAGNET ? v == 0 ? 1 : -1 : v == 1 ? 3 : v == 2 ? -1 : 2;      /* STRINGS: KEYS on top (and one string, from old songs), 3 in the middle, 2 below */ 
     if (panel.style > 0) {      /* the chrome ones of all plugins, on a plate without any */
         const int at = param == WHEEL ? 0 : param == MAGNET ? 1 : 2; const float x[] = { 88, 256, 390 }; int size = 0; const char *d = BinaryData::getNamedResource("togglechrome_png", size); toggles->load(d, size);
-        toggles->draw(g, juce::Point<float>(x[at], 882) - getPosition().toFloat(), 1.75f, swtd::ToggleSheet::way(at < 2 ? param == WHEEL ? v : 1 - v : 2 - v, at < 2 ? 2 : 3, true), at);
+        toggles->draw(g, juce::Point<float>(x[at], 882) - getPosition().toFloat(), 1.75f, swtd::ToggleSheet::way(at < 2 ? param == WHEEL ? v : 1 - v : v == 1 ? 2 : v == 2 ? 1 : 0, at < 2 ? 2 : 3, true), at);
     } else if (i >= 0) panel.shine(g, *this, Panel::SWT + i, 1);
     if (panel.proc.midiLearn.isLearning(panel.proc.param(param)->getParameterIndex())) { g.setColour(panel.aqua()); g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(3), 6, 2.5f); }
 }
 void Toggle::mouseDown(const juce::MouseEvent &e)
 {
     if (e.mods.isPopupMenu()) { swtd::MidiLearn::showMenuFor(*this, panel.proc.param(param)); return; } const int v = panel.proc.choice(param);
-    panel.set(param, param == STRINGS ? e.x > getWidth() / 2 ? (float)(e.y < 58 ? 2 : e.y < 84 ? 1 : 0) : (float)((v + 1) % 3) : (float)(1 - v)); panel.say(juce::String(DEF[param].name) + "   " + shownAs(param, panel.proc.value(param), panel.style > 0));      /* (a click on a figure: that one) */
+    panel.set(param, param == STRINGS ? e.x > getWidth() / 2 ? (float)(e.y < 58 ? 3 : e.y < 84 ? 2 : 1) : (float)(v <= 1 ? 3 : v - 1) : (float)(1 - v)); panel.say(juce::String(DEF[param].name) + "   " + shownAs(param, panel.proc.value(param), panel.style > 0));      /* (a click on a figure: that one) */
 }
-void Toggle::mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &w) { const int s = swtd::wheelSteps(this, w); if (s == 0) return; panel.set(param, (float)juce::jlimit(0, (int)DEF[param].hi, panel.proc.choice(param) + (param == WHEEL ? -s : s))); panel.say(juce::String(DEF[param].name) + "   " + shownAs(param, panel.proc.value(param), panel.style > 0)); }
+void Toggle::mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &w) { const int s = swtd::wheelSteps(this, w); if (s == 0) return; panel.set(param, (float)juce::jlimit(param == STRINGS ? 1 : 0, (int)DEF[param].hi, panel.proc.choice(param) + (param == WHEEL ? -s : s))); panel.say(juce::String(DEF[param].name) + "   " + shownAs(param, panel.proc.value(param), panel.style > 0)); }
 
 /* ---- the strings and the bar */
 Neck::Neck(Panel &p) : panel(p) {}
