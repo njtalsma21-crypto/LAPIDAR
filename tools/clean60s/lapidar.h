@@ -60,7 +60,7 @@ struct Chamber { static constexpr int N = 8, M = 8192, D = 4; float t[N][M] = {}
         l += o[0] - o[2] + o[4] - o[6]; r += o[1] - o[3] + o[5] - o[7]; } };
 struct Trio {
     Tank *tank = nullptr; Knobs k; Harmony har; Steel steel; Two two; Amp amp, side; Springs springs; Room room; Tape record; Chamber hall; Biq deep, dark[2], old[2]; float gv = 0, bv = 0, tr = 0, sp = 0, rm = 0; double ph = 0; const float *semis = nullptr; double bpm = 81, ppq = 0, meter = 4; bool rolling = false; std::atomic<float> glow { 0 }; float level = 0; bool wide = false;
-    void prepare(Tank *t) { tank = t; steel.prepare(t, &k, &har); two.prepare(t, &k, &har); har.forget(); amp.prepare(); side.prepare(); springs.prepare(); room.prepare(); record.prepare(); deep.set(Biq::BELL, 70, .8, 4); deep.clear(); hall.prepare(); for (int i = 0; i < 2; i++) { dark[i].set(Biq::LOW, 2350, i ? .95 : .55); old[i].set(Biq::LOW, 3000, i ? 1.0 : .55); dark[i].clear(); old[i].clear(); } gv = bv = tr = sp = rm = 0; ph = 0; level = 0; }
+    void prepare(Tank *t) { tank = t; steel.prepare(t, &k, &har); two.prepare(t, &k, &har); har.forget(); amp.prepare(); side.prepare(); springs.prepare(); room.prepare(); record.prepare(); deep.set(Biq::BELL, 70, .8, 4); deep.clear(); hall.prepare(); for (int i = 0; i < 2; i++) { dark[i].set(Biq::LOW, 3100, i ? .95 : .55); old[i].set(Biq::LOW, 3000, i ? 1.0 : .55); dark[i].clear(); old[i].clear(); } gv = bv = tr = sp = rm = 0; ph = 0; level = 0; }
     /* which hand a key belongs to */
     bool left(int n) const { return !k.solo && n < k.split; }
     void on(int n, float v, int ch) { if (left(n)) { two.key(n, true); } else steel.on(n, v, ch); }
@@ -76,7 +76,7 @@ struct Trio {
             float a[STEP] = {}, b[STEP] = {}, g[STEP] = {}, lo[STEP] = {}; two.hands(rolling, ppq + at / SR * bpm / 60); if (two.changed) { two.changed = false; steel.chordChanged(); } steel.hands(); steel.render(a, b); two.render(g, lo); float e = 0;
             for (int i = 0; i < STEP; i++) {
                 gv += (gt - gv) * .001f; bv += (bt - bv) * .001f; tr += (tt - tr) * .001f; sp += (st - sp) * .001f; rm += (rt - rm) * .001f; ph += 4.0 / SR; if (ph >= 1) ph -= 1; const float s = .5f - .5f * (float)std::cos(2 * PI * ph), m = 1 - tr * .85f * s;
-                float x = amp.p(a[i]) * m, y = wide ? side.p(b[i]) * m : x; e += x * x; x = dark[1].p(dark[0].p(x)); if (!wide) y = x; const float u = old[1].p(old[0].p(g[i])) * gv, w = deep.p(lo[i]) * bv, mid = .5f * (x + y); float l = x + u * 1.05f + w, r = y + u * .95f + w; float wl = 0, wr = 0; if (sp > 1e-4f) { hall.run(1.25f * mid + .3f * u, wl, wr); l += wl * sp; r += wr * sp; } if (rm > 1e-4f) { wl = wr = 0; room.run(.8f * mid + 1.3f * u + .25f * w, wl, wr); l += wl * rm; r += wr * rm; } record.run(l, r); L[at + i] = l; R[at + i] = r; }
+                float x = amp.p(a[i]) * m, y = wide ? side.p(b[i]) * m : x; e += x * x; x = dark[1].p(dark[0].p(x)); if (!wide) y = x; const float u = old[1].p(old[0].p(g[i])) * gv, w = deep.p(lo[i]) * bv, mid = .5f * (x + y); float l = x + u * 1.05f + w, r = y + u * .95f + w; float wl = 0, wr = 0; if (sp > 1e-4f) { hall.run(1.45f * mid + .3f * u, wl, wr); l += wl * sp; r += wr * sp; } if (rm > 1e-4f) { wl = wr = 0; room.run(.8f * mid + 1.3f * u + .25f * w, wl, wr); l += wl * rm; r += wr * rm; } record.run(l, r); L[at + i] = l; R[at + i] = r; }
             const float n = std::sqrt(e / STEP); level += (n - level) * (n > level ? .05f : .006f);
         }
         glow = std::min(1.f, level * 3.2f);
