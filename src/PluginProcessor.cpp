@@ -9,7 +9,7 @@ juce::String lpp::keyName(int n) { static const char *k[] = { "C", "C#", "D", "D
 juce::String lpp::chordName(int c) { if (c < 0) return {}; static const char *k[] = { "C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B" }; const int q = c & 255; return juce::String(k[(c >> 8) % 12]) + (q == 255 ? "*" : lap::Chord::kindName(q)); }
 juce::String lpp::rhythmName(int i, bool sixties) { return (sixties ? lap::RHYTHMS60 : lap::RHYTHMS)[lap::rhythmFor(i)].name; }
 juce::String lpp::nameOf(int p, bool sixties) { return sixties && p == DIRT ? "DRIVE" : sixties && p == SPRING ? "CHAMBER" : DEF[p].name; }
-juce::String lpp::shownAs(int p, float v, bool sixties) { const int i = juce::roundToInt(v); if (p == RHYTHM) return rhythmName(i, sixties); if (p == SCALE && sixties) return lap::SCALES60[juce::jlimit(0, lap::NSCALE - 1, i)].name; if (p == STRINGS && sixties && i >= 2) return "4"; return shownAs(p, v); }
+juce::String lpp::shownAs(int p, float v, bool sixties) { const int i = juce::roundToInt(v); if (p == RHYTHM) return rhythmName(i, sixties); if (p == SCALE && sixties) return lap::SCALES60[juce::jlimit(0, lap::NSCALE - 1, i)].name; if (p == STRINGS && sixties) return i >= 2 ? "AUTO" : i == 1 ? "4" : "1"; return shownAs(p, v); }
 juce::String lpp::shownAs(int p, float v)
 {
     const int i = juce::roundToInt(v);
@@ -55,7 +55,7 @@ void LapProcessor::prepareToPlay(double sr, int)
 void LapProcessor::controls()
 {
     auto &k = trio->k; k.slide = value(SLIDE); k.glide = value(GLIDE); k.vib = value(VIB); k.sustain = value(SUSTAIN); k.guitar = value(GUITAR); k.bass = value(BASS); k.swing = value(SWING); k.loose = value(LOOSE); k.dirt = value(DIRT); k.tremolo = value(TREMOLO); k.spring = value(SPRING); k.room = value(ROOM); k.tone = value(TONE);
-    k.rhythm = choice(RHYTHM); k.bar = choice(WHEEL) > 0; k.magnet = choice(MAGNET) > 0; k.sixties = choice(STYLE) > 0; k.strings = choice(STRINGS) + (k.sixties && choice(STRINGS) > 1 ? 2 : 1); k.hold = choice(HOLD) > 0; k.solo = choice(SOLO) > 0; k.mpe = choice(MPE) > 0; k.spread = choice(SPREAD) > 0; k.split = choice(SPLIT); trio->har.tune = choice(SCALE); trio->har.tonic = choice(KEY) - 1; trio->har.octave = choice(OCTAVE) + (choice(HIGH) > 0 ? 1 : 0); trio->bpm = bpm;
+    k.rhythm = choice(RHYTHM); k.bar = choice(WHEEL) > 0; k.magnet = choice(MAGNET) > 0; k.sixties = choice(STYLE) > 0; k.autos = k.sixties && choice(STRINGS) == 2; k.strings = k.sixties ? choice(STRINGS) > 0 ? 4 : 1 : choice(STRINGS) + 1; k.hold = choice(HOLD) > 0; k.solo = choice(SOLO) > 0; k.mpe = choice(MPE) > 0; k.spread = choice(SPREAD) > 0; k.split = choice(SPLIT); trio->har.tune = choice(SCALE); trio->har.tonic = choice(KEY) - 1; trio->har.octave = choice(OCTAVE) + (choice(HIGH) > 0 ? 1 : 0); trio->bpm = bpm;
 }
 /* 64 more samples of the three */
 void LapProcessor::more()
