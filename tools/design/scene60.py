@@ -221,7 +221,7 @@ def toggle(px,py,ang,sideways=0.):
     x,y,_=U(px,py,EZ); turn([(.205,.022),(.205,.034),(.185,.040),(.150,.040)],CHROMEW,x,y,EZ,48); turn([(.165,.03),(.165,.105),(.150,.120),(.105,.122)],NICKEL,x,y,EZ,6,None,(0,0,rnd.uniform(0,1)),None,'nut',20); turn([(.105,.05),(.105,.170),(.092,.185),(.070,.188),(.060,.15)],CHROMEW,x,y,EZ,40); turn([(.066,.0),(.002,.001)],VOID,x,y,EZ+.165,24)
     t=math.radians(ang); d=Vector((math.sin(sideways)*math.sin(t),math.cos(sideways)*math.sin(t),math.cos(t))); e=d.to_track_quat('Z','Y').to_euler(); turn([(.034,.05),(.036,.16),(.044,.30),(.058,.44),(.070,.52),(.074,.575),(.066,.625),(.044,.658),(.002,.668)],NICKEL,x,y,EZ+.03,40,None,e)
 LY=(806,924)
-plate(40,LY[0],200,LY[1],[(80,20,'WHEEL',16.,1.2),(112,56,'VIBRATO',14.,.4),(112,96,'BAR',14.,.4)]); toggle(88,881,-33 if WHAT=='t1' else 33)
+plate(40,LY[0],200,LY[1],[(80,20,'WHEEL',16.,1.2),(112,56,'CHORD',14.,.4),(112,96,'BAR',14.,.4)]); toggle(88,881,-33 if WHAT=='t1' else 33)
 plate(216,LY[0],334,LY[1],[(59,20,'MAGNET',16.,1.2),(88,56,'ON',14.,.4),(88,96,'OFF',14.,.4)]); toggle(256,881,-33 if WHAT=='t1' else 33)
 plate(350,LY[0],468,LY[1],[(59,20,'STRINGS',16.,1.2),(86,50,'AUTO',14.,.4),(86,76,'4',15.,0),(86,102,'1',15.,0)]); toggle(390,879,{'t1':33,'t2':-33}.get(WHAT,0))
 def window(x0,y0,x1,y1):

@@ -9,7 +9,7 @@ juce::String lpp::keyName(int n) { static const char *k[] = { "C", "C#", "D", "D
 juce::String lpp::chordName(int c) { if (c < 0) return {}; static const char *k[] = { "C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B" }; const int q = c & 255; return juce::String(k[(c >> 8) % 12]) + (q == 255 ? "*" : lap::Chord::kindName(q)); }
 juce::String lpp::rhythmName(int i, bool sixties) { return (sixties ? lap::RHYTHMS60 : lap::RHYTHMS)[lap::rhythmFor(i)].name; }
 juce::String lpp::nameOf(int p, bool sixties) { return sixties && p == DIRT ? "DRIVE" : sixties && p == SPRING ? "CHAMBER" : DEF[p].name; }
-juce::String lpp::shownAs(int p, float v, bool sixties) { const int i = juce::roundToInt(v); if (p == RHYTHM) return rhythmName(i, sixties); if (p == SCALE && sixties) return lap::SCALES60[juce::jlimit(0, lap::NSCALE - 1, i)].name; if (p == STRINGS && sixties) return i >= 2 ? "AUTO" : i == 1 ? "4" : "1"; return shownAs(p, v); }
+juce::String lpp::shownAs(int p, float v, bool sixties) { const int i = juce::roundToInt(v); if (p == RHYTHM) return rhythmName(i, sixties); if (p == SCALE && sixties) return lap::SCALES60[juce::jlimit(0, lap::NSCALE - 1, i)].name; if (p == WHEEL && sixties) return i ? "BAR" : "CHORD"; if (p == STRINGS && sixties) return i >= 2 ? "AUTO" : i == 1 ? "4" : "1"; return shownAs(p, v); }
 juce::String lpp::shownAs(int p, float v)
 {
     const int i = juce::roundToInt(v);
