@@ -29,7 +29,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "SLIDE", "A phrase begins a fret too low, now and then two, rests there and is pushed up." },
     { 'R', "GLIDE", "How long the way takes from a held note to the next." },
     { 'R', "WHEEL on BAR", "The mod wheel is the bar. Hold a note and push: up to an octave higher, without a new pick. With MAGNET on it settles on a note that fits." },
-    { 'R', "STRINGS on KEYS", "The 60s side. One key is one string, two or three keys together are a chord, and the bar slides it in: from below on the way up, from above on the way down." },
+    { 'R', "STRINGS on KEYS", "The 60s side. Every key is a string. Let go before the next one and it is plucked; hold over and the bar slides there, with two or three strings just the same. SLIDE pushes the first note after a rest in." },
     { 'R', "STRINGS", "One string; two, the sixths of the islands; three, the chord. The bar slides them together." },
     { 'R', "Pitch wheel, pressure", "Two semitones up and down. Pressure rolls the bar, like the mod wheel on VIBRATO." },
     { 'R', "MPE", "Every finger bends its own string. SPREAD lays them from left to right." },

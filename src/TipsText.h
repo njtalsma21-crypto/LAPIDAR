@@ -34,7 +34,7 @@ static const swtd::TipText kTips[] = {
     { "TAILWIND", u8"An easy hula: open strings, few strokes, a lot of air." },
     { "WHEEL", u8"What the mod wheel does. VIBRATO: it rolls the bar. BAR: it is the bar. Hold a note and push the wheel: up to an octave higher, and back." },
     { "MAGNET", u8"For the wheel on BAR. On: when the bar comes to rest it settles on a note that fits the chord. Off: it stays exactly where you leave it." },
-    { "STRINGS", u8"How many strings the bar lies on: one; two, the sweet sixths of the islands; or three, the whole chord. The bar pushes them all together. On the 60s side: KEYS, every key is a string, and two or three keys together slide in as a chord; or two, or one. Strike it a fret too low and push it up." },
+    { "STRINGS", u8"How many strings the bar lies on: one; two, the sweet sixths of the islands; or three, the whole chord. The bar pushes them all together. On the 60s side: KEYS, every key is a string: let go and the next one is plucked, hold over and the bar slides there, two or three strings at once if you like; or two, or one. Strike it a fret too low and push it up." },
     { "HOLD", u8"The rhythm goes on when you let go of the chord. The next chord changes it, HOLD off ends it." },
     { "SOLO", u8"The steel guitar alone, over the whole keyboard. No rhythm." },
     { "HIGH", u8"The melody one octave higher, chords and bass stay. A note you hold stays where it is; play the next one bound and the bar slides up there. Right click: MIDI Learn, for a pad or a pedal that sends a CC." },

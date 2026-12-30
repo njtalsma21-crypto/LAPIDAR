@@ -64,7 +64,7 @@ struct Trio {
     void prepare(Tank *t) { tank = t; steel.prepare(t, &k, &har); two.prepare(t, &k, &har); har.forget(); amp.prepare(); side.prepare(); springs.prepare(); room.prepare(); record.prepare(); deep.set(Biq::BELL, 70, .8, 4); deep.clear(); tape.prepare(); hall.prepare(); for (int i = 0; i < 2; i++) { dark[i].set(Biq::LOW, 3100, i ? .95 : .55); old[i].set(Biq::LOW, 7000, i ? 1.0 : .55); dark[i].clear(); old[i].clear(); cone[i].clear(); } wrist[0].set(Biq::BELL, 620, .7, 6); wrist[1].set(Biq::BELL, 7500, .6, 12); for (auto &b : wrist) b.clear();      /* (the guitar of the sixties: nearer to the microphone, one hears the hand brush over the strings) */ cone[0].set(Biq::BELL, 290, .7, 2.5); cone[1].set(Biq::BELL, 820, .6, 2.5); now = -1; gv = bv = tr = sp = rm = 0; ph = 0; level = 0; }
     /* which hand a key belongs to */
     bool left(int n) const { return !k.solo && n < k.split; }
-    void on(int n, float v, int ch) { if (left(n)) { two.key(n, true); } else { steel.pending = two.gather > 0; steel.on(n, v, ch); } }
+    void on(int n, float v, int ch) { if (left(n)) { two.key(n, true); } else steel.on(n, v, ch); }
     void off(int n, int ch) { two.key(n, false); steel.off_(n, ch); }
     void quiet() { steel.quiet(); two.quiet(); }
     bool busy() const { return steel.busy() || two.busy(); }
