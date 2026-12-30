@@ -1,6 +1,6 @@
 B=60/66; L=[]
 def s(t,n,v): L.append((t,f'set {n} {v}'))
-for n,v in dict(bpm=66,rhythm=5,strings=1,slide=.55,glide=.52,vib=.5,sustain=.8,guitar=.47,bass=.50,swing=.66,loose=.4,dirt=.30,tremolo=.16,spring=.62,room=.22,tone=.86,swell=.4).items(): s(0,n,v)
+for n,v in dict(bpm=66,rhythm=5,strings=1,slide=.30,glide=.52,vib=.5,sustain=.8,guitar=.47,bass=.50,swing=.66,loose=.4,dirt=.0,tremolo=.10,spring=.50,room=.22,tone=.86,swell=.05).items(): s(0,n,v)
 T0=.1
 def n(b,k,d,v=.62): L.append((T0+b*B,f'on {k} {v}')); L.append((T0+(b+d)*B,f'off {k}'))
 def st(b,x): s(T0+b*B-.02,'strings',x)
