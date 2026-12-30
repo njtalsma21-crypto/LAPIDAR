@@ -64,7 +64,7 @@ struct Trio {
     void prepare(Tank *t) { tank = t; steel.prepare(t, &k, &har); two.prepare(t, &k, &har); har.forget(); amp.prepare(); side.prepare(); springs.prepare(); room.prepare(); record.prepare(); deep.set(Biq::BELL, 70, .8, 4); deep.clear(); tape.prepare(); hall.prepare(); for (int i = 0; i < 2; i++) { dark[i].set(Biq::LOW, 3100, i ? .95 : .55); old[i].set(Biq::LOW, 7000, i ? 1.0 : .55); dark[i].clear(); old[i].clear(); cone[i].clear(); } wrist[0].set(Biq::BELL, 620, .7, 6); wrist[1].set(Biq::BELL, 7500, .6, 12); for (auto &b : wrist) b.clear();      /* (the guitar of the sixties: nearer to the microphone, one hears the hand brush over the strings) */ cone[0].set(Biq::BELL, 290, .7, 2.5); cone[1].set(Biq::BELL, 820, .6, 2.5); now = -1; gv = bv = tr = sp = rm = 0; ph = 0; level = 0; }
     /* which hand a key belongs to */
     bool left(int n) const { return !k.solo && n < k.split; }
-    void on(int n, float v, int ch) { if (left(n)) { two.key(n, true); } else steel.on(n, v, ch); }
+    void on(int n, float v, int ch) { if (left(n)) { two.key(n, true); } else { steel.pending = two.gather > 0; steel.on(n, v, ch); } }
     void off(int n, int ch) { two.key(n, false); steel.off_(n, ch); }
     void quiet() { steel.quiet(); two.quiet(); }
     bool busy() const { return steel.busy() || two.busy(); }
@@ -77,10 +77,10 @@ struct Trio {
     }
     void play(float *L, float *R)
     {
-        steel.semis = two.semis = semis; two.bpm = bpm; two.meter = meter; amp.knobs(k.dirt, k.tone); const bool six = k.sixties; wide = k.spread && k.mpe; if (wide) side.knobs(k.dirt, k.tone); if (k.solo && (two.playing || two.nd > 0)) two.quiet(); if (k.solo) har.chord = 0;
+        steel.semis = two.semis = semis; two.bpm = bpm; two.meter = meter; amp.knobs(k.dirt, k.tone); const bool six = k.sixties; wide = k.spread && k.mpe; if (wide) side.knobs(k.dirt, k.tone); if (k.solo && (two.playing || two.nd > 0)) two.quiet(); if (k.solo || (k.autos && !two.playing && two.gather == 0)) har.chord = 0;      /* (no chord is held any more: none is played) */
         const float gt = k.guitar * k.guitar * 1.15f, bt = k.bass * k.bass * 2.55f, tt = k.tremolo, st = k.spring * k.spring * 1.8f, rt = k.room * k.room * 4.4f;
         for (int at = 0; at < Q; at += STEP) {
-            float a[STEP] = {}, b[STEP] = {}, g[STEP] = {}, lo[STEP] = {}; const float beat0 = two.beat; two.hands(rolling, ppq + at / SR * bpm / 60); steel.band = two.playing; steel.onBeat |= two.playing && two.beat < beat0; if (two.changed) { two.changed = false; steel.chordChanged(); } steel.hands(); steel.render(a, b); two.render(g, lo); float e = 0;
+            float a[STEP] = {}, b[STEP] = {}, g[STEP] = {}, lo[STEP] = {}; two.hands(rolling, ppq + at / SR * bpm / 60); if (two.changed) { two.changed = false; steel.chordChanged(); } steel.hands(); steel.render(a, b); two.render(g, lo); float e = 0;
             for (int i = 0; i < STEP; i++) {
                 gv += (gt - gv) * .001f; bv += (bt - bv) * .001f; tr += (tt - tr) * .001f; sp += (st - sp) * .001f; rm += (rt - rm) * .001f; ph += (six ? 4.0 : 4.9) / SR; if (ph >= 1) ph -= 1; const float s = .5f - .5f * (float)std::cos(2 * PI * ph), m = 1 - tr * .85f * s;
                 float x = amp.p(a[i]) * m, y = wide ? side.p(b[i]) * m : x; if (six) { x = cone[1].p(cone[0].p(dark[1].p(dark[0].p(x)))); if (!wide) y = x; } e += x * x; const float u = (six ? wrist[1].p(wrist[0].p(old[1].p(old[0].p(g[i])))) : g[i]) * gv, w = deep.p(lo[i]) * bv, mid = .5f * (x + y); float l = x + u * 1.05f + w, r = y + u * .95f + w; float wl = 0, wr = 0; if (sp > 1e-4f) { if (six) hall.run(1.45f * mid + .3f * u, wl, wr); else springs.run(mid, wl, wr); l += wl * sp; r += wr * sp; } if (rm > 1e-4f) { wl = wr = 0; room.run(.8f * mid + 1.3f * u + .25f * w, wl, wr); l += wl * rm; r += wr * rm; } if (six) tape.run(l, r); else record.run(l, r); L[at + i] = l; R[at + i] = r; }
