@@ -86,8 +86,7 @@ rocket(122,104,.29,.98); rocket(122,170,.29,.98)
 def emblem():      # the name in chrome script, as it sat on every flank
     from skimage import measure
     k=6 if fine else 4; f=font('Yellowtail',158*k); im=Image.new('L',(760*k,300*k),0); d=ImageDraw.Draw(im); d.text((380*k,150*k),'Lapidar',font=f,fill=255,anchor='mm'); yy_=172
-    a=np.asarray(im,'f4')/255; x=np.where(a.max(0)>.5)[0]; y=np.where(a.max(1)>.5)[0]; q=np.array([(x[0]-26*k,(y[-1]-6*k)),(x[0]+180*k,y[-1]+8*k),(x[-1]-70*k,y[-1]+2*k),(x[-1]+20*k,y[-1]-12*k)],float); q=spl(q,80); b=np.asarray(im).copy(); lay=np.zeros_like(b); [cv2.circle(lay,(int(u*16),int(v*16)),int(k*16*(1.0+2.6*math.sin(pi*i/79))),255,-1,cv2.LINE_AA,4) for i,(u,v) in enumerate(q)]; b=np.maximum(b,lay)
-    a=cv2.GaussianBlur(b.astype('f4')/255,(0,0),.7*k); cs=[c for c in measure.find_contours(a,.5) if len(c)>30]; O=[]; W=a.shape[1]; H=a.shape[0]; mid=((x[0]+x[-1])/2,(y[0]+y[-1])/2)
+    a=np.asarray(im,'f4')/255; x=np.where(a.max(0)>.5)[0]; y=np.where(a.max(1)>.5)[0]; q=np.array([(x[0]-26*k,(y[-1]-6*k)),(x[0]+180*k,y[-1]+8*k),(x[-1]-70*k,y[-1]+2*k),(x[-1]+20*k,y[-1]-12*k)],float); q=spl(q,80); b=np.asarray(im).copy(); a=cv2.GaussianBlur(b.astype('f4')/255,(0,0),.7*k); cs=[c for c in measure.find_contours(a,.5) if len(c)>30]; O=[]; W=a.shape[1]; H=a.shape[0]; mid=((x[0]+x[-1])/2,(y[0]+y[-1])/2)
     for c in cs: c=measure.approximate_polygon(c,.22*k)[:-1]; P=np.stack([(c[:,1]-mid[0])/k/100,-(c[:,0]-mid[1])/k/100],1); O.append(P)
     o=flat(O,.15,.045,BRIGHT,'emblem',seg=6); p=U(880,186,WZ+.13); o.location=(p[0],p[1],WZ+.135); o.rotation_euler=(0,0,math.radians(3.2))
 emblem()

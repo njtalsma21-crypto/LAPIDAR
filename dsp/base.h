@@ -33,7 +33,7 @@ struct Biq { double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
 /* 4 x oversampling for the valve */
 struct Over { Biq up[2], dn[2]; void prepare() { for (int i = 0; i < 2; i++) { up[i].set(Biq::LOW, 17000, i ? 1.3 : .54, 0, SR * 4); dn[i].set(Biq::LOW, 17000, i ? 1.3 : .54, 0, SR * 4); up[i].clear(); dn[i].clear(); } }
     template <class F> float run(float x, F f) { float o = 0; for (int k = 0; k < 4; k++) { float u = k == 0 ? x * 4 : 0; for (auto &b : up) u = b.p(u); u = f(u); for (auto &b : dn) u = b.p(u); if (k == 3) o = u; } return o; } };
-enum Kind { STEEL, CHOP, BASS, SOFT, HAND };      /* the melody's strings; the guitar's, struck hard; the bass; the guitar's, struck softly; the hand that comes down on them */
+enum Kind { STEEL, CHOP, BASS, SOFT, HAND, ROD };      /* the melody's strings; the guitar's, struck hard; the bass; the guitar's, struck softly; the hand that comes down on them; the strings under a heavy bar of steel, for the sixties */
 struct Tone { int kind = 0, at = 0, len = 0, loop = 0, round = 0; double note = 0; float gain = 1; };      /* loop, round: where its loop begins and how long it is; 0: none */
 struct Tank {
     std::vector<Tone> t; std::vector<int16_t> pcm; std::atomic<bool> ready { false }; int total = 0;

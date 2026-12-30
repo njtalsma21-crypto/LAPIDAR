@@ -1,6 +1,9 @@
 # Changes
 
 ## Unreleased
+- [minor] Two faces in one plugin: DIRTY is the beach bar as you know it, 60s is a drive-in at dusk with a tail fin and a milkshake. One key switches the look and the sound, each side keeps its own knobs
+- [minor] The 60s sound: a clean, full steel guitar, played with a heavy bar. Slides run evenly and all strings go together, two strings are thirds, four are the full sixth chord, raked by the thumb
+- Three new sounds for it: DRIVE-IN, TWO STRAWS and TAIL LIGHTS. Songs made with LAPIDAR so far stay on DIRTY and sound as before
 
 ## 1.1
 - The rhythm guitar: two of its soft strokes (G# and A) were only a knock, so now and then a string was missing in a chord. They ring now

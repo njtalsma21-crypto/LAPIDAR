@@ -32,7 +32,7 @@ private:
 class Key : public juce::Component        /* a card with its key, or a small key: lit from within */
 {
 public:
-    enum Kind { CARD, SWITCH, SAVE, INIT };
+    enum Kind { CARD, SWITCH, SAVE, INIT, DRESS };
     Key(Panel &, Kind, int which);
     void paint(juce::Graphics &) override; void mouseDown(const juce::MouseEvent &) override; void mouseUp(const juce::MouseEvent &) override; bool hitTest(int, int) override;
     void tick(float dt); int param() const { return kind == CARD ? lpp::RHYTHM : kind == SWITCH ? which : -1; }
@@ -51,7 +51,7 @@ class Neck : public juce::Component       /* the strings and the bar of steel */
 {
 public:
     explicit Neck(Panel &); void paint(juce::Graphics &) override; bool hitTest(int, int) override; void step(float dt);
-    static float fretX(float f) { return 121 + 1424 * std::pow(2.f, -f / 12); } static juce::Point<float> on(float x, float y);      /* along the neck, which lies a little askew */
+    float fretX(float f) const; static juce::Point<float> on(float x, float y);      /* along the neck, which lies a little askew */
     static constexpr int X = 110, Y = 200, W_ = 1390, H_ = 232; juce::Image bar; float fret = 7;
 private:
     juce::Rectangle<int> barBox(float f) const; Panel &panel; float drawn = 7, swing[6] {}, was[6] {}, phase = 0, due = 0;
@@ -73,14 +73,15 @@ public:
     juce::Font font(float h, float kern = .06f) const { return juce::Font(juce::FontOptions(face)).withHeight(h).withExtraKerningFactor(kern); }
     LapProcessor &proc; juce::Typeface::Ptr face;
     juce::OwnedArray<Control> controls; juce::OwnedArray<Key> keys; juce::OwnedArray<Toggle> toggles; Neck neck; Coffee kofi; Help help { "lapidar" };
-    enum { CARDS = 0, SMALL = 6, SWT = 12, SIGN = 16, HI = 17, PIECES = 18 };      /* SWT: WHEEL on BAR, MAGNET off, STRINGS on 3, on 1; HI: the key and the lamp above it */
+    enum { CARDS = 0, SMALL = 6, SWT = 12, SIGN = 16, HI = 17, STY = 18, PIECES = 20 };      /* SWT: WHEEL on BAR, MAGNET off, STRINGS on 3, on 1; HI: the key and the lamp above it */
     static constexpr int FRAMES = 48;
     struct Look { juce::Image dark, piece[PIECES], grip[3][FRAMES], bar; double px = 0; };
-    static juce::Rectangle<int> place(int piece);
+    static juce::Rectangle<int> place(int piece, bool sixties); juce::Rectangle<int> place(int piece) const { return place(piece, style > 0); }
+    int style = 0; juce::Colour aqua() const { return juce::Colour(style ? 0xffff5470 : 0xff28dcc8); } juce::Colour ink() const { return juce::Colour(style ? 0xffffdfe0 : 0xffa8fff2); } void restyle();      /* 0: the beach bar, 1: the drive-in */
     void shine(juce::Graphics &, const juce::Component &, int piece, float opacity) const;
-    const Look &look() const { return zoomed && closer.px > 0 ? closer : plain; } const juce::Image &grip(int kind, int frame) const { return look().grip[kind][frame]; }
+    const Look &look() const { return zoomed && closer.px > 0 ? closer : plain[style]; } const juce::Image &grip(int kind, int frame) const { return look().grip[kind][frame]; }
 private:
-    void make(Look &, double s); Look plain, closer; bool zoomed = false; float neon = 0, neonShown = 0; juce::String chord;
+    void make(Look &, double s); Look plain[2], closer; double size = 0, near_ = 0; bool zoomed = false; float neon = 0, neonShown = 0; juce::String chord;
     void timerCallback() override; void menu(); void done(bool keep);
     juce::TextEditor entry; int shown = -1; juce::String seen, note; double noteEnd = 0, last = 0;
 };

@@ -1,13 +1,3 @@
-s_b00 s_b20
-s_b01 s_b21
-s_b02 s_b22
-s_b03 s_b23
-s_b10 s_l0
-s_b11 s_t1
-s_b12 s_t2
-s_b13 s_bar
-s_j0 s_j1 s_n1
-s_knob0
-s_knob1
-s_knob2
-n0 n1
+s_b01
+s_b02
+s_b03

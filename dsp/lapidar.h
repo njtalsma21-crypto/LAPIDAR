@@ -48,25 +48,42 @@ struct Record {
         w = (w + 1) & (M - 1); l = x[0]; r = x[1];
     }
 };
+/* the console and the tape of the time: soft shoulders, no dust */
+struct Tape { Biq lp[2], hp[2]; float e = 0; void prepare() { for (int c = 0; c < 2; c++) { lp[c].set(Biq::LOW, 7600, .62); hp[c].set(Biq::HIGH, 38, .7); lp[c].clear(); hp[c].clear(); } e = 0; }
+    void run(float &l, float &r) { const float a = std::max(std::abs(l), std::abs(r)); e += (a - e) * (a > e ? .002f : .00008f); const float g = 1 / std::pow(std::max(1.f, e / .30f), .35f); auto f = [&](float x, int c) { x = lp[c].p(hp[c].p(x * g)); return .95f * std::tanh(x / .95f); }; l = f(l, 0); r = f(r, 1); } };
+/* a dark chamber behind it: eight lines that feed each other, no spring, nothing that rings like metal */
+struct Chamber { static constexpr int N = 8, M = 8192, D = 4; float t[N][M] = {}, ap[D][1024] = {}, g[N] = {}; int w = 0; LP1 lp[N]; Biq hp, in; double ph = 0;
+    static int len(int i) { static const int n[N] = { 2311, 2687, 3041, 3463, 3907, 4327, 4793, 5281 }; return n[i]; } static int al(int i) { static const int n[D] = { 142, 277, 379, 601 }; return n[i]; }
+    void prepare() { for (auto &x : t) std::fill(x, x + M, 0.f); for (auto &x : ap) std::fill(x, x + 1024, 0.f); hp.set(Biq::HIGH, 200, .7); in.set(Biq::LOW, 2600, .7); hp.clear(); in.clear(); for (int i = 0; i < N; i++) { lp[i].f(2300); lp[i].z = 0; g[i] = (float)std::pow(10., -3. * len(i) / (2.1 * SR)); } w = 0; }
+    void run(float x, float &l, float &r) { x = in.p(hp.p(x)); w = (w + 1) & (M - 1); for (int i = 0; i < D; i++) { float &z = ap[i][(w - al(i)) & 1023]; const float v = x + .6f * z, o = z - .6f * v; ap[i][w & 1023] = v; x = o; }
+        ph += .37 / SR; if (ph >= 1) ph -= 1; float o[N], s = 0; for (int i = 0; i < N; i++) { const double at = w - len(i) - 5 - 4 * std::sin(2 * PI * (ph + i / 8.)) + M; const int k = (int)at; const float f = (float)(at - k); o[i] = lp[i].p(t[i][k & (M - 1)] * (1 - f) + t[i][(k + 1) & (M - 1)] * f) * g[i]; s += o[i]; } s *= 2.f / N; for (int i = 0; i < N; i++) t[i][w] = (i & 1 ? .35f : -.35f) * x + o[i] - s;
+        l += o[0] - o[2] + o[4] - o[6]; r += o[1] - o[3] + o[5] - o[7]; }
+    float left() const { float m = 0; for (auto &q : t) for (int i = 0; i < M; i += 13) m = std::max(m, std::abs(q[i])); return m; } };
 struct Trio {
-    Tank *tank = nullptr; Knobs k; Harmony har; Steel steel; Two two; Amp amp, side; Springs springs; Room room; Record record; Biq deep; float gv = 0, bv = 0, tr = 0, sp = 0, rm = 0; double ph = 0; const float *semis = nullptr; double bpm = 81, ppq = 0, meter = 4; bool rolling = false; std::atomic<float> glow { 0 }; float level = 0; bool wide = false;
-    void prepare(Tank *t) { tank = t; steel.prepare(t, &k, &har); two.prepare(t, &k, &har); har.forget(); amp.prepare(); side.prepare(); springs.prepare(); room.prepare(); record.prepare(); deep.set(Biq::BELL, 70, .8, 4); deep.clear(); gv = bv = tr = sp = rm = 0; ph = 0; level = 0; }
+    Tank *tank = nullptr; Knobs k; Harmony har; Steel steel; Two two; Amp amp, side; Springs springs; Room room; Record record; Tape tape; Chamber hall; Biq deep, dark[2], old[2], cone[2]; int now = -1; float gv = 0, bv = 0, tr = 0, sp = 0, rm = 0; double ph = 0; const float *semis = nullptr; double bpm = 81, ppq = 0, meter = 4; bool rolling = false; std::atomic<float> glow { 0 }; float level = 0; bool wide = false;
+    void prepare(Tank *t) { tank = t; steel.prepare(t, &k, &har); two.prepare(t, &k, &har); har.forget(); amp.prepare(); side.prepare(); springs.prepare(); room.prepare(); record.prepare(); deep.set(Biq::BELL, 70, .8, 4); deep.clear(); tape.prepare(); hall.prepare(); for (int i = 0; i < 2; i++) { dark[i].set(Biq::LOW, 3100, i ? .95 : .55); old[i].set(Biq::LOW, 3000, i ? 1.0 : .55); dark[i].clear(); old[i].clear(); cone[i].clear(); } cone[0].set(Biq::BELL, 290, .7, 2.5); cone[1].set(Biq::BELL, 820, .6, 2.5); now = -1; gv = bv = tr = sp = rm = 0; ph = 0; level = 0; }
     /* which hand a key belongs to */
     bool left(int n) const { return !k.solo && n < k.split; }
     void on(int n, float v, int ch) { if (left(n)) { two.key(n, true); } else steel.on(n, v, ch); }
     void off(int n, int ch) { two.key(n, false); steel.off_(n, ch); }
     void quiet() { steel.quiet(); two.quiet(); }
     bool busy() const { return steel.busy() || two.busy(); }
-    float rest() const { return std::max(springs.left(), room.left()); }
+    float rest() const { return std::max({ springs.left(), room.left(), hall.left() }); }
     void render(float *L, float *R)
     {
-        steel.semis = two.semis = semis; two.bpm = bpm; two.meter = meter; amp.knobs(k.dirt, k.tone); wide = k.spread && k.mpe; if (wide) side.knobs(k.dirt, k.tone); if (k.solo && (two.playing || two.nd > 0)) two.quiet(); if (k.solo) har.chord = 0;
+        /* from one style to the other: one short fade, then everything begins anew */
+        const bool want = k.sixties; if (now < 0) now = want; const bool leave = (now > 0) != want; k.sixties = now > 0; har.sixties = now > 0; play(L, R);
+        if (leave) { for (int i = 0; i < Q; i++) { const float f = 1 - (float)(i + 1) / Q; L[i] *= f; R[i] *= f; } steel.quiet(); for (auto &x : steel.v) x.on = false; for (auto &x : two.s) x.on = false; for (auto &x : two.l) x.on = false; springs.prepare(); room.prepare(); hall.prepare(); record.prepare(); tape.prepare(); now = want; } k.sixties = want;
+    }
+    void play(float *L, float *R)
+    {
+        steel.semis = two.semis = semis; two.bpm = bpm; two.meter = meter; amp.knobs(k.dirt, k.tone); const bool six = k.sixties; wide = k.spread && k.mpe; if (wide) side.knobs(k.dirt, k.tone); if (k.solo && (two.playing || two.nd > 0)) two.quiet(); if (k.solo) har.chord = 0;
         const float gt = k.guitar * k.guitar * 1.15f, bt = k.bass * k.bass * 2.55f, tt = k.tremolo, st = k.spring * k.spring * 1.8f, rt = k.room * k.room * 4.4f;
         for (int at = 0; at < Q; at += STEP) {
             float a[STEP] = {}, b[STEP] = {}, g[STEP] = {}, lo[STEP] = {}; two.hands(rolling, ppq + at / SR * bpm / 60); if (two.changed) { two.changed = false; steel.chordChanged(); } steel.hands(); steel.render(a, b); two.render(g, lo); float e = 0;
             for (int i = 0; i < STEP; i++) {
-                gv += (gt - gv) * .001f; bv += (bt - bv) * .001f; tr += (tt - tr) * .001f; sp += (st - sp) * .001f; rm += (rt - rm) * .001f; ph += 4.9 / SR; if (ph >= 1) ph -= 1; const float s = .5f - .5f * (float)std::cos(2 * PI * ph), m = 1 - tr * .85f * s;
-                float x = amp.p(a[i]) * m, y = wide ? side.p(b[i]) * m : x; e += x * x; const float u = g[i] * gv, w = deep.p(lo[i]) * bv, mid = .5f * (x + y); float l = x + u * 1.05f + w, r = y + u * .95f + w; float wl = 0, wr = 0; if (sp > 1e-4f) { springs.run(mid, wl, wr); l += wl * sp; r += wr * sp; } if (rm > 1e-4f) { wl = wr = 0; room.run(.8f * mid + 1.3f * u + .25f * w, wl, wr); l += wl * rm; r += wr * rm; } record.run(l, r); L[at + i] = l; R[at + i] = r; }
+                gv += (gt - gv) * .001f; bv += (bt - bv) * .001f; tr += (tt - tr) * .001f; sp += (st - sp) * .001f; rm += (rt - rm) * .001f; ph += (six ? 4.0 : 4.9) / SR; if (ph >= 1) ph -= 1; const float s = .5f - .5f * (float)std::cos(2 * PI * ph), m = 1 - tr * .85f * s;
+                float x = amp.p(a[i]) * m, y = wide ? side.p(b[i]) * m : x; if (six) { x = cone[1].p(cone[0].p(dark[1].p(dark[0].p(x)))); if (!wide) y = x; } e += x * x; const float u = (six ? old[1].p(old[0].p(g[i])) : g[i]) * gv, w = deep.p(lo[i]) * bv, mid = .5f * (x + y); float l = x + u * 1.05f + w, r = y + u * .95f + w; float wl = 0, wr = 0; if (sp > 1e-4f) { if (six) hall.run(1.45f * mid + .3f * u, wl, wr); else springs.run(mid, wl, wr); l += wl * sp; r += wr * sp; } if (rm > 1e-4f) { wl = wr = 0; room.run(.8f * mid + 1.3f * u + .25f * w, wl, wr); l += wl * rm; r += wr * rm; } if (six) tape.run(l, r); else record.run(l, r); L[at + i] = l; R[at + i] = r; }
             const float n = std::sqrt(e / STEP); level += (n - level) * (n > level ? .05f : .006f);
         }
         glow = std::min(1.f, level * 3.2f);
