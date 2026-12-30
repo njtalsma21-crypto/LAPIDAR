@@ -68,7 +68,7 @@ void LapProcessor::more()
 void LapProcessor::handle(const juce::MidiMessage &m)
 {
     if (!made) return; auto &b = *trio; const int ch = juce::jlimit(1, 16, m.getChannel()); const bool own = value(MPE) > .5f && ch > 1;
-    if (m.isNoteOn()) { const int n = m.getNoteNumber(); if (tuning.skips(n)) return; asleep = 0; if (own) b.steel.chNow[ch] = b.steel.chBend[ch]; b.on(n, m.getFloatVelocity(), own ? ch : 1); }
+    if (m.isNoteOn()) { const int n = m.getNoteNumber(); if (tuning.skips(n)) return; if (asleep >= 1 << 19) trio->awake = true; asleep = 0; if (own) b.steel.chNow[ch] = b.steel.chBend[ch]; b.on(n, m.getFloatVelocity(), own ? ch : 1); }
     else if (m.isNoteOff()) b.off(m.getNoteNumber(), own ? ch : 1);
     else if (m.isPitchWheel()) { const float x = (float)(m.getPitchWheelValue() - 8192) / 8192.f; if (own) b.steel.chBend[ch] = x; else b.steel.bendTo = x; }
     else if (m.isChannelPressure()) b.steel.press = (float)m.getChannelPressureValue() / 127.f; else if (m.isAftertouch()) b.steel.press = (float)m.getAfterTouchValue() / 127.f;

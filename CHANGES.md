@@ -7,6 +7,7 @@
 - Seven scales of the time for it: SUNSET, JUKEBOX, TEARDROP, TIKI BAR, MOONLIGHT, MIDNIGHT and SURF. This side begins with HIGH on
 - [minor] STRINGS on KEYS, for the 60s side: every key is a string. Play two or three keys together and the bar slides the chord in, from below on the way up, from above on the way down; hold it and play the next one, and the whole grip moves there
 - Five grooves measured on a small Hawaiian band, from a hula shuffle to a walking bass, and a ballad
+- Fixed: after a rest in which a knob was turned or a sound was changed, the first note was a little too soft
 - Three new sounds for it: DRIVE-IN, TWO STRAWS and TAIL LIGHTS. Songs made with LAPIDAR so far stay on DIRTY and sound as before
 
 ## 1.1
