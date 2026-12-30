@@ -3,6 +3,7 @@
 ## Unreleased
 - [minor] Two faces in one plugin: DIRTY is the beach bar as you know it, 60s is a drive-in at dusk with a tail fin and a milkshake. One key switches the look and the sound, each side keeps its own knobs
 - [minor] The 60s sound: a clean, full steel guitar, played with a heavy bar. One string, thirds or the full sixth chord, and in a bound line every note carries its own grip: home, away, home
+- It plays by touch: bound and soft, the bar slides; bound and hard, the strings are struck again. And they die away like real strings, the overtones first
 - Seven scales of the time for it: SUNSET, JUKEBOX, TEARDROP, TIKI BAR, MOONLIGHT, MIDNIGHT and SURF. This side begins with HIGH on
 - Six rhythms of the time: easy hula, doo wop, bossa nova, waltz, cha cha and a ballad
 - Three new sounds for it: DRIVE-IN, TWO STRAWS and TAIL LIGHTS. Songs made with LAPIDAR so far stay on DIRTY and sound as before
