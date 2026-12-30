@@ -30,9 +30,9 @@ inline const std::vector<Preset> &presets()
         { "LAST PALM", { { SLIDE, .80f }, { GLIDE, .80f }, { VIB, .62f }, { SUSTAIN, 1.f }, { GUITAR, .46f }, { BASS, .60f }, { SWING, .55f }, { LOOSE, .50f }, { DIRT, .34f }, { TREMOLO, .52f }, { SPRING, .74f }, { ROOM, .56f }, { TONE, .62f }, { RHYTHM, 5 }, { STRINGS, 2 } } },
         { "RUSTY BOAT", { { SLIDE, .36f }, { GLIDE, .50f }, { VIB, .40f }, { SUSTAIN, .84f }, { GUITAR, .66f }, { BASS, .78f }, { SWING, .50f }, { LOOSE, .34f }, { DIRT, 1.f }, { TREMOLO, .0f }, { SPRING, .30f }, { ROOM, .40f }, { TONE, .92f }, { RHYTHM, 0 }, { STRINGS, 1 } } },
         /* the sixties: STYLE brings its own steel, amp and chamber (DIRT is DRIVE there, SPRING the CHAMBER) */
-        { "DRIVE-IN", { { STYLE, 1 }, { SLIDE, .20f }, { GLIDE, .50f }, { VIB, .62f }, { SUSTAIN, .40f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .66f }, { LOOSE, .30f }, { DIRT, .0f }, { TREMOLO, .08f }, { SPRING, .50f }, { ROOM, .22f }, { TONE, .86f }, { RHYTHM, 0 }, { STRINGS, 2 } } },
+        { "DRIVE-IN", { { STYLE, 1 }, { SLIDE, .46f }, { GLIDE, .68f }, { VIB, .62f }, { SUSTAIN, .40f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .66f }, { LOOSE, .30f }, { DIRT, .0f }, { TREMOLO, .08f }, { SPRING, .50f }, { ROOM, .22f }, { TONE, .86f }, { RHYTHM, 0 }, { STRINGS, 2 } } },
         { "TWO STRAWS", { { STYLE, 1 }, { SLIDE, .45f }, { GLIDE, .58f }, { VIB, .74f }, { SUSTAIN, .52f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .62f }, { LOOSE, .36f }, { DIRT, .0f }, { TREMOLO, .16f }, { SPRING, .58f }, { ROOM, .26f }, { TONE, .80f }, { RHYTHM, 5 }, { STRINGS, 2 } } },
-        { "TAIL LIGHTS", { { STYLE, 1 }, { SLIDE, .55f }, { GLIDE, .72f }, { VIB, .55f }, { SUSTAIN, .80f }, { GUITAR, .46f }, { BASS, .56f }, { SWING, .60f }, { LOOSE, .30f }, { DIRT, .22f }, { TREMOLO, .34f }, { SPRING, .74f }, { ROOM, .34f }, { TONE, .72f }, { RHYTHM, 1 }, { STRINGS, 0 } } } };
+        { "TAIL LIGHTS", { { STYLE, 1 }, { SLIDE, .55f }, { GLIDE, .72f }, { VIB, .55f }, { SUSTAIN, .80f }, { GUITAR, .46f }, { BASS, .56f }, { SWING, .60f }, { LOOSE, .30f }, { DIRT, .22f }, { TREMOLO, .34f }, { SPRING, .74f }, { ROOM, .34f }, { TONE, .72f }, { RHYTHM, 2 }, { STRINGS, 2 } } } };
     return p;
 }
 }
