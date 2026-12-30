@@ -1,6 +1,14 @@
-# LAPIDAR - Stand 29.12.2026
+# LAPIDAR - Stand 30.12.2026
 
 Lap-Steel-Gitarre, Hawaii der 30er, alt und etwas dreckig, mit Begleitung (Gitarre und Bass), die dem gehaltenen Akkord folgt. Klangskizze, GUI, Spielweise, alle sechs Rhythmen und die HIGH-Taste sind abgenommen.
+
+## 60s-Seite (Testversion, wartet auf das Urteil: PR mit `test` + `hold`)
+- Zweite Seite im selben Plugin: Taste DIRTY / 60s schaltet Aussehen UND Klang (Parameter STYLE, ganz am Ende; alte Songs oeffnen auf DIRTY und klingen wie vorher). Jede Seite merkt sich ihre Regler (`dress()`), eigene Sounds DRIVE-IN, TWO STRAWS, TAIL LIGHTS, eigene Karten- und Reglernamen (DRIVE, CHAMBER), STRINGS 1 / 2 / 4.
+- Klangziel: sauber, voll, nicht blechern, Hoehen nicht duenn. Massstab fuer Akkorde sind die vollen Schlussakkorde der dritten Solovorlage (E G A C unter dem mittleren C; Obertoene bis 1,5 kHz fast alle da, darueber nichts). 2,6 bis 4 kHz bleibt 21 dB unter dem Ton.
+- Rutschen: wie ein Gewicht, das gleichmaessig ueber alle Saiten gezogen wird. Kein neuer Anschlag, alle Saiten gleich weit, Dauer 0,16 s + 0,055 s je Halbton, weiche Enden. Zwei Saiten = Terzen, vier = Sextakkord, vom Daumen tief nach hoch, einen Halbton tiefer angesetzt.
+- Code: `Knobs.sixties`, `Harmony::six()`, `weigh()` und Toene der Art `ROD` in steel.h; `Tape` und `Chamber` in lapidar.h; `restyle()`, `place(i,six)` im Editor. Toene: `tools/sound/rod.py` aus eigenen Aufnahmen mit dem Metallrohr. Geschichte aller Hoerrunden: Branch `sketch/clean-60s`, `tools/clean60s/NOTES.md`.
+- Bilder: `tools/design/scene60.py`, Zeilen `s_...` in jobs.txt, dann `SIXTIES=1 python3 tools/design/assets.py ORDNER [knobs]`. Das Leder drueckt an wenigen Stellen durch die gruenen Schilder, `leather()` malt es zu; bei einem neuen Render besser das Leder tiefer legen.
+- Nach dem Okay: Labels weg, Release, neue Bilder fuer Homepage, Manual, Discord. Zeichenzeit unter Windows mit der 60s-Seite noch nicht gemessen. Hilfreich waeren noch lange Toene auf der hohen E-Saite.
 
 ## Naechste Schritte
 1. Freigegeben am 29.12.2026 ("kann raus"): 1.0 kommt von allein nach dem gruenen Build (Mac, Linux, Windows). Homepage: Entwurfs-PR mit `after-release`, der Postbote schaltet ihn frei, der Discord-Post folgt aus den Notizen.

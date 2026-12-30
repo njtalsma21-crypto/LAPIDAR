@@ -23,6 +23,12 @@ def curve(z): A,B,C,D,E=2.51,.03,2.43,.59,.14; z=np.maximum(z,0); o=np.clip((z*(
 def film(z): br=np.clip(z-.85,0,6); z=z+sum(cv2.GaussianBlur(br,(0,0),s*K)*a for s,a in ((3,.16),(11,.13),(38,.10),(100,.06)))+(0 if SIX else SMOKE); return (np.clip(curve(z*VIG)+GRAIN,0,1)*255+.5).astype('u1')
 def jpg(a,n,q=90): Image.fromarray(a).save(RES+PRE+n+'.jpg',quality=q,subsampling=0 if q>88 else 2)
 def cut(a,n,x,y,w,h,q=90): jpg(a[y*K:(y+h)*K,x*K:(x+w)*K],n,q)
+PLATES=[(41,601,1458,621),(41,763,1458,784),(43,808,201,920),(219,808,331,920),(353,808,467,920)]
+def leather(z):      # the drive-in: where the rolls of the leather come up through a green plate, the plate is painted over it
+    m=np.zeros(z.shape[:2],'u1'); a=z.astype('f4'); red=((a[...,0]>1.25*a[...,1]+6)&(a[...,0]>1.25*a[...,2]+6)&(a[...,0]>45)).astype('u1')
+    for x0,y0,x1,y1 in PLATES: m[y0*K:y1*K,x0*K:x1*K]=red[y0*K:y1*K,x0*K:x1*K]
+    for x in (88,256,390): cv2.circle(m,(x*K,880*K),34*K,0,-1)      # (the nuts of the switches)
+    n,l,st,_=cv2.connectedComponentsWithStats(m); keep=np.zeros(n,bool); keep[1:]=st[1:,4]>14; m=cv2.dilate(keep[l].astype('u1')*255,np.ones((5,5),'u1')); print('leather over plates:',[(int(q[0]//K),int(q[1]//K),int(q[4])) for q in st[1:] if q[4]>14]); return cv2.inpaint(z,m,5,cv2.INPAINT_TELEA)
 ONLY=sys.argv[2:]      # knobs, bar: only these
 def clean(z): m=np.zeros(z.shape[:2],'u1'); cv2.circle(m,(18,1127),9,255,-1); return cv2.inpaint(z,m,5,cv2.INPAINT_TELEA)      # (the end of a rope, a black dot on the flower)
 if ONLY==['corner']:
@@ -30,13 +36,13 @@ if ONLY==['corner']:
     for n in ('n0','n1'):
         z=np.zeros((H,W,3),'f4'); x,y,w,h=1086*K,796*K,394*K,140*K; a=exr(n)[...,:3]; z[:]=a.mean((0,1)); z[y:y+h,x:x+w]=a[:h,:w]; q=film(z).astype('f4'); e=np.minimum(np.minimum(np.arange(w),w-1-np.arange(w))[None],np.minimum(np.arange(h),h-1-np.arange(h))[:,None])/(16*K); m=np.clip(e,0,1)[...,None]; o=old.copy(); o[y:y+h,x:x+w]=old[y:y+h,x:x+w]*(1-m)+q[y:y+h,x:x+w]*m; out.append((o+.5).astype('u1'))
     jpg(out[0],'panel',90); cut(out[1],'lit2',1092,812,330,120); sys.exit()
-if not ONLY: b=base(); [lay(b,n) for n in ('k0','k1','n0','s0') if glob.glob(SRC+'/**/%s.exr'%n,recursive=True)]; p=film(b) if SIX else clean(film(b)); jpg(p,'panel',89)
-if not ONLY: l=b.copy(); [lay(l,n) for n in ('j0','j1','l0','n1','t1')]; q=film(l); cut(q,'lit0',450,392,1050,180); cut(q,'lit1',480,870,568,74); cut(q,'lit2',1092,812,330,120); cut(q,'t1',30,796,450,140)
-if not ONLY: l=b.copy(); lay(l,'t2'); q=film(l); cut(q,'t2',336,796,150,140)
+if not ONLY: b=base(); [lay(b,n) for n in ('k0','k1','n0','s0') if glob.glob(SRC+'/**/%s.exr'%(('s_' if SIX else '')+n),recursive=True)]; p=leather(film(b)) if SIX else clean(film(b)); jpg(p,'panel',89)
+if not ONLY: l=b.copy(); [lay(l,n) for n in ('j0','j1','l0','n1','t1')]; q=leather(film(l)) if SIX else film(l); cut(q,'lit0',450,392,1050,180); cut(q,'lit1',480,870,568,74); cut(q,'lit2',1092,812,330,120); cut(q,'t1',30,796,450,140)
+if not ONLY: l=b.copy(); lay(l,'t2'); q=leather(film(l)) if SIX else film(l); cut(q,'t2',336,796,150,140)
 def sprite(a,c,v):      # premultiplied colour and cover; what is not the thing itself is its shadow
     c=np.clip(c[...,3:4],0,1); s=np.clip((a[...,3:4]-c)/np.maximum(1-c,1e-3),0,1)*(c<.995); col=curve(a[...,:3]/np.maximum(c,.02)*v)*c; return np.clip(col,0,1),np.clip(c+(1-c)*(1-(1-s)**.45),0,1)
 for k in range(3):
-    if not glob.glob(SRC+'/**/knob%d_47.exr'%k,recursive=True): continue
+    if not glob.glob(SRC+'/**/%sknob%d_47.exr'%('s_' if SIX else '',k),recursive=True): continue
     S=120*K; C=np.zeros((6*S,8*S,3),'f4'); A=np.zeros((6*S,8*S,1),'f4')
     for f in range(48):
         c,al=sprite(exr('knob%d_%02d'%(k,f))[:S,:S],exr('knob%d_%02d_c'%(k,f))[:S,:S],.97); e=np.minimum(np.arange(S),S-1-np.arange(S)); m=np.clip(np.minimum(e[:,None],e[None])/(5*K),0,1)[...,None]; al=al*m; c=np.minimum(c*m,al); y,x=f//8*S,f%8*S; C[y:y+S,x:x+S]=c; A[y:y+S,x:x+S]=al
