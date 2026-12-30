@@ -1,7 +1,9 @@
 # Changes
 
 ## Unreleased
-- [minor] The rhythm guitar: two of its soft strokes (G# and A) were only a knock, so now and then a string was missing in a chord. They ring now
+
+## 1.1
+- The rhythm guitar: two of its soft strokes (G# and A) were only a knock, so now and then a string was missing in a chord. They ring now
 
 ## 1.0
 - The first version: an old, slightly dirty Hawaiian lap steel guitar, and two people behind it who play the rhythm. Hold a chord with the left hand, play the tune with the right
