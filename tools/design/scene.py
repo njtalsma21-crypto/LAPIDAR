@@ -304,14 +304,14 @@ def button(px,py,kind,i):
 button(1050,841,'?',0); button(1050,903,'cup',1)
 def maker():      # a sticker, worn, a little askew
     tag=Image.open(HERE+'/swtdr34mz-tag.png').split()[3]; k=5 if fine else 3; w,h=330,72; im=Image.new('L',(w*k,h*k),0); tw=int(286*k); tg=tag.resize((tw,int(tag.height*tw/tag.width)),Image.LANCZOS); im.paste(tg,((w*k-tw)//2,(h*k-tg.height)//2)); ink=np.asarray(im,'f4')/255; H_,W_=ink.shape; f=lambda a,s:Q.field((H_,W_),a*k,a*k,3300+s,4); wear=np.clip((f(26,1)*.5+f(4,2)*.55-1.15)*3,0,1); sc=Q.lines((H_,W_),36,70*k,33,.6,1,.2); c=np.array((.0080,.0085,.0092),'f4')*(1+.15*f(60,3))[...,None]; c=Q.lerp(c,(.62,.57,.46),ink*(1-.85*wear)*(1-.6*sc)); c=Q.lerp(c,(.10,.095,.085),np.clip(.4*sc,0,1)); m=M('sticker'); col,_=m.picture(c,True); m.set(Base_Color=col,Roughness=.38,Coat_Weight=.35,Coat_Roughness=.2)
-    a=U(1330,866,EZ); W,Hh=w/200*.76,h/200*.76; xs=np.linspace(-W,W,40); ys=np.linspace(-Hh,Hh,14); V=np.array([[(x,y,.010+.085*max(0,(x/W+y/Hh-1.62))**1.5*2) for x in xs] for y in ys]); o=grid(V,m,'sticker',cu=np.repeat(((xs+W)/(2*W))[None],14,0),cv=np.repeat(((ys+Hh)/(2*Hh))[:,None],40,1)); o.location=(a[0],a[1],EZ); o.rotation_euler=(0,0,math.radians(1.3))
+    a=U(1330,906,EZ); W,Hh=w/200*.62,h/200*.62; xs=np.linspace(-W,W,40); ys=np.linspace(-Hh,Hh,14); V=np.array([[(x,y,.010+.085*max(0,(x/W+y/Hh-1.62))**1.5*2) for x in xs] for y in ys]); o=grid(V,m,'sticker',cu=np.repeat(((xs+W)/(2*W))[None],14,0),cv=np.repeat(((ys+Hh)/(2*Hh))[:,None],40,1)); o.location=(a[0],a[1],EZ); o.rotation_euler=(0,0,math.radians(1.3))
 maker()
 # one octave up: a key like its neighbours, a jewel lamp above it
 def jewel(px,py,on):
     x,y,_=U(px,py,EZ); turn([(.165,0),(.170,.015),(.165,.035),(.140,.060),(.118,.066),(.108,.050),(.106,.02)],CHROMEW,x,y,EZ,64); m=M('jewel'); m.set(Base_Color=(.010,.115,.100),Roughness=.10,Coat_Weight=1.,Coat_Roughness=.03)
     if on: q=m.n('LayerWeight'); m.set(Emission_Color=NEON,Emission_Strength=m.rng(q.outputs['Facing'],.02,.75,2.5,.30))      # (glowing from within: the middle bright, the edge deep)
     turn([(.108,.03),(.106,.060),(.092,.092),(.066,.114),(.034,.125),(.001,.128)],m,x,y,EZ,24,None,(0,0,.2),(lambda u,h:.006*(.5+.5*math.cos(2*pi*u*12))),'jewel',40)
-jewel(1137,841,LIT); lampkey(1137,'HIGH',LIT,6)
+key(1287,841,74,27,'DIRTY',FULL or LIT,30,EZ,14.); key(1373,841,74,27,'60s',LIT,31,EZ,16.); jewel(1137,841,LIT); lampkey(1137,'HIGH',LIT,6)
 # ================================================================ flowers
 def petals(x,y,z,R_,n,col,edge,heart,shape,cup,ruff,seed,rot=0.,tilt=(0,0),over=.16,rough=.45):
     r2=np.random.default_rng(seed); e=bpy.data.objects.new('flower',None); s.collection.objects.link(e); e.location=(x,y,z); e.rotation_euler=(tilt[0],tilt[1],rot); m=M('petal%d'%seed); vein=m.op('SINE',m.op('ADD',m.op('MULTIPLY',m.at('pv'),34.),m.op('MULTIPLY',m.noise(4,det=3),3.))); base=m.mix(m.rng(m.at('pu'),.42,.92),col,edge); base=m.mix(m.rng(m.at('pu'),.10,.46),heart,base); base=m.mix(m.op('MULTIPLY',m.rng(vein,.3,1.),.16),base,heart); m.set(Base_Color=base,Roughness=rough,Subsurface_Weight=.25,Subsurface_Radius=(.12,.06,.04),Sheen_Weight=.25,Normal=m.bump(vein,.10,.008))

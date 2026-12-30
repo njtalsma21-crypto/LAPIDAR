@@ -2,6 +2,6 @@ import OpenEXR,cv2,numpy as np,sys,maps as Q
 from PIL import Image
 ch=OpenEXR.File(sys.argv[1]).channels(); z=(ch['RGBA'].pixels[...,:3] if 'RGBA' in ch else ch['RGB'].pixels if 'RGB' in ch else np.stack([ch[c].pixels for c in 'RGB'],-1)).astype('f4'); H,W=z.shape[:2]; k=W/1500; ex=float(sys.argv[3]) if len(sys.argv)>3 else 1.; z=np.nan_to_num(z)*ex
 full=abs(H/W-.64)<.01; br=np.clip(z-.85,0,6); b=sum(cv2.GaussianBlur(br,(0,0),s*k)*a for s,a in ((3,.16),(11,.13),(38,.10),(100,.06))); z=z+b
-if full:      # smoke: slow sheets over the counter, thicker by the sign, none over the front
+if False:      # smoke: slow sheets over the counter, thicker by the sign, none over the front
     yy,xx=np.mgrid[0:H,0:W].astype('f4')/k; w1=Q.field((H,W),420*k,150*k,1,4); w2=Q.field((H,W),300*k,120*k,2,4); mx=((xx+95*w1)*k).astype('f4'); my=((yy+60*w2)*k).astype('f4'); n=Q.field((H,W),330*k,70*k,3,5,.52); n=cv2.remap(n,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); s=np.clip(.30+.36*n,0,1)**1.7*np.clip(1-(yy-120)/360,0,1)*(1-.75*np.exp(-((yy-94)/70)**2)*(xx>455)); col=np.array([.105,.105,.095])*(1-np.clip((xx-300)/900,0,1))[...,None]+np.array([.030,.105,.105])*np.clip((xx-300)/900,0,1)[...,None]; z=z+s[...,None]*col*.62; v=1-.30*np.clip(np.hypot((xx-750)/900,(yy-480)/640)-.45,0,1)**1.5; z*=v[...,None]
 A,B,C,D,E=2.51,.03,2.43,.59,.14; o=np.clip((z*(A*z+B))/(z*(C*z+D)+E),0,1); o=np.where(o<=.0031308,o*12.92,1.055*o**(1/2.4)-.055); g=np.random.default_rng(1).normal(0,.006,(H,W,1)); Image.fromarray((np.clip(o+g,0,1)*255+.5).astype('u1')).save(sys.argv[2])
