@@ -164,7 +164,7 @@ p=G(bx,GC[1]-8,ZS+.24); RB=.235; pr=[(.004,-.86),(.09,-.855),(.17,-.83),(.215,-.
 turn(pr,STEEL,p[0],p[1],ZS+.045+RB,96,None,(-pi/2,0,-GA),name='bar',sharp=50)
 turn([(.12,0),(.105,-.02),(.03,-.022)],STEEL,p[0],p[1]-.86,ZS+.045+RB,40,None,(pi/2,0,-GA),name='barend')
 # ================================================================ the jukebox: titles and keys
-CARDS=[('SUNDAY DRIVE','easy hula'),('SLOW LANE','doo wop'),('BOARDWALK','bossa nova'),('LAST WALTZ','waltz'),('POOLSIDE','cha cha'),('TWO STRAWS','ballad')]; ON=5; JX0,JW,JY=467.,134.,(416,492); KYJ=(504,546); JZ=WZ+.30
+CARDS=[('SUNDAY DRIVE','hula shuffle'),('BOARDWALK','two step'),('SLOW LANE','porch strum'),('POOLSIDE','walking bass'),('TAILWIND','easy hula'),('TWO STRAWS','ballad')]; ON=5; JX0,JW,JY=467.,134.,(416,492); KYJ=(504,546); JZ=WZ+.30
 def jukebox():
     x0,x1=460,1278; a,b=U(x0,406,JZ),U(x1,555,JZ); w,h=b[0]-a[0],a[1]-b[1]; c=((a[0]+b[0])/2,(a[1]+b[1])/2)
     o=flat([rrect(-w/2,-h/2,w/2,h/2,.20)],.30,.05,CHER,'jukebox',seg=6); o.location=(*c,JZ-.15); o=flat([rrect(-w/2-.02,-h/2-.02,w/2+.02,h/2+.02,.22),rrect(-w/2+.055,-h/2+.055,w/2-.055,h/2-.055,.15)[::-1]],.14,.045,CHROME,'jrim',seg=6); o.location=(*c,JZ-.03)
@@ -223,7 +223,7 @@ def toggle(px,py,ang,sideways=0.):
 LY=(806,924)
 plate(40,LY[0],200,LY[1],[(80,20,'WHEEL',16.,1.2),(112,56,'VIBRATO',14.,.4),(112,96,'BAR',14.,.4)]); toggle(88,881,-33 if WHAT=='t1' else 33)
 plate(216,LY[0],334,LY[1],[(59,20,'MAGNET',16.,1.2),(88,56,'ON',14.,.4),(88,96,'OFF',14.,.4)]); toggle(256,881,-33 if WHAT=='t1' else 33)
-plate(350,LY[0],468,LY[1],[(59,20,'STRINGS',16.,1.2),(88,50,'4',15.,0),(88,76,'2',15.,0),(88,102,'1',15.,0)]); toggle(390,879,{'t1':33,'t2':-33}.get(WHAT,0))
+plate(350,LY[0],468,LY[1],[(59,20,'STRINGS',16.,1.2),(86,50,'AUTO',14.,.4),(86,76,'4',15.,0),(86,102,'1',15.,0)]); toggle(390,879,{'t1':33,'t2':-33}.get(WHAT,0))
 def window(x0,y0,x1,y1):
     k=5 if fine else 2.5; w,h=x1-x0,y1-y0; ink=words(w,h,k,[(w/2,h/2+9.5,'DRIVE-IN' if FULL else '',28,3.2,'Josefin-Semi')]); im=Image.fromarray((ink*255).astype('u1')); d=ImageDraw.Draw(im)
     for sx,xx_ in (((-1,34),(1,w-34)) if FULL else ()): d.polygon([((xx_+sx*8)*k,h/2*k),((xx_-sx*5)*k,(h/2-9)*k),((xx_-sx*5)*k,(h/2+9)*k)],fill=255)
