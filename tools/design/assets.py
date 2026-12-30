@@ -27,7 +27,6 @@ PLATES=[(41,601,1458,621),(41,763,1458,784),(43,808,201,920),(219,808,331,920),(
 def leather(z):      # the drive-in: where the rolls of the leather come up through a green plate, the plate is painted over it
     m=np.zeros(z.shape[:2],'u1'); a=z.astype('f4'); red=((a[...,0]>1.25*a[...,1]+6)&(a[...,0]>1.25*a[...,2]+6)&(a[...,0]>45)).astype('u1')
     for x0,y0,x1,y1 in PLATES: m[y0*K:y1*K,x0*K:x1*K]=red[y0*K:y1*K,x0*K:x1*K]
-    for x in (88,256,390): cv2.circle(m,(x*K,880*K),34*K,0,-1)      # (the nuts of the switches)
     n,l,st,_=cv2.connectedComponentsWithStats(m); keep=np.zeros(n,bool); keep[1:]=st[1:,4]>14; m=cv2.dilate(keep[l].astype('u1')*255,np.ones((5,5),'u1')); print('leather over plates:',[(int(q[0]//K),int(q[1]//K),int(q[4])) for q in st[1:] if q[4]>14]); return cv2.inpaint(z,m,5,cv2.INPAINT_TELEA)
 ONLY=sys.argv[2:]      # knobs, bar: only these
 def clean(z): m=np.zeros(z.shape[:2],'u1'); cv2.circle(m,(18,1127),9,255,-1); return cv2.inpaint(z,m,5,cv2.INPAINT_TELEA)      # (the end of a rope, a black dot on the flower)
@@ -37,8 +36,8 @@ if ONLY==['corner']:
         z=np.zeros((H,W,3),'f4'); x,y,w,h=1086*K,796*K,394*K,140*K; a=exr(n)[...,:3]; z[:]=a.mean((0,1)); z[y:y+h,x:x+w]=a[:h,:w]; q=film(z).astype('f4'); e=np.minimum(np.minimum(np.arange(w),w-1-np.arange(w))[None],np.minimum(np.arange(h),h-1-np.arange(h))[:,None])/(16*K); m=np.clip(e,0,1)[...,None]; o=old.copy(); o[y:y+h,x:x+w]=old[y:y+h,x:x+w]*(1-m)+q[y:y+h,x:x+w]*m; out.append((o+.5).astype('u1'))
     jpg(out[0],'panel',90); cut(out[1],'lit2',1092,812,330,120); sys.exit()
 if not ONLY: b=base(); [lay(b,n) for n in ('k0','k1','n0','s0') if glob.glob(SRC+'/**/%s.exr'%(('s_' if SIX else '')+n),recursive=True)]; p=leather(film(b)) if SIX else clean(film(b)); jpg(p,'panel',89)
-if not ONLY: l=b.copy(); [lay(l,n) for n in ('j0','j1','l0','n1','t1')]; q=leather(film(l)) if SIX else film(l); cut(q,'lit0',450,392,1050,180); cut(q,'lit1',480,870,568,74); cut(q,'lit2',1092,812,330,120); cut(q,'t1',30,796,450,140)
-if not ONLY: l=b.copy(); lay(l,'t2'); q=leather(film(l)) if SIX else film(l); cut(q,'t2',336,796,150,140)
+if not ONLY: l=b.copy(); [lay(l,n) for n in ('j0','j1','l0','n1')+(() if SIX else ('t1',))]; q=leather(film(l)) if SIX else film(l); cut(q,'lit0',450,392,1050,180); cut(q,'lit1',480,870,568,74); cut(q,'lit2',1092,812,330,120); SIX or cut(q,'t1',30,796,450,140)
+if not ONLY and not SIX: l=b.copy(); lay(l,'t2'); q=leather(film(l)) if SIX else film(l); cut(q,'t2',336,796,150,140)
 def sprite(a,c,v):      # premultiplied colour and cover; what is not the thing itself is its shadow
     c=np.clip(c[...,3:4],0,1); s=np.clip((a[...,3:4]-c)/np.maximum(1-c,1e-3),0,1)*(c<.995); col=curve(a[...,:3]/np.maximum(c,.02)*v)*c; return np.clip(col,0,1),np.clip(c+(1-c)*(1-(1-s)**.45),0,1)
 for k in range(3):

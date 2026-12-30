@@ -30,6 +30,30 @@ inline const Rhythm RHYTHMS[6] = {
     { "LAST FERRY", "ballad", 8, 58, 1.f, 36, { { 0, 'b', 1.f, 1.97f }, { 2, 'f', .90f, 1.97f }, { 3.667f, 't', .62f, .32f, .75f }, { 4, 'b', .97f, 1.97f }, { 6, 'f', .90f, .97f }, { 7, 'x', .80f, .97f }, { 7.667f, 'a', .56f, .32f, .70f }, { 0, 'r', .74f, 1.30f }, { 4, 'r', .62f, 1.20f, .80f },
         { 1, 'c', .92f, .260f }, { 3, 'c', .96f, .260f }, { 5, 'c', .92f, .260f }, { 7, 'c', 1.f, .270f }, { 1.667f, 'u', .42f, .120f, .60f }, { 3.667f, 'u', .44f, .120f, .80f }, { 5.667f, 'u', .42f, .120f, .60f }, { 7.667f, 'u', .48f, .120f, .92f },
         { .333f, '2', .48f, .95f }, { .667f, '3', .54f, .95f }, { 1.333f, '3', .68f, .95f }, { 1.667f, '4', .46f, .80f }, { 2, '1', .60f, 1.05f }, { 2.333f, '2', .50f, .95f }, { 2.667f, '4', .56f, .95f }, { 3.333f, '3', .68f, .95f }, { 3.667f, '2', .46f, .80f }, { 4, '1', .56f, 1.05f }, { 4.333f, '2', .48f, .95f }, { 4.667f, '4', .56f, .95f }, { 5.333f, '3', .68f, .95f }, { 5.667f, '4', .46f, .80f }, { 6, '1', .60f, 1.05f }, { 6.333f, '3', .50f, .95f }, { 6.667f, '4', .56f, .95f }, { 7.333f, '2', .68f, .95f }, { 7.667f, '3', .44f, .80f } } } };
+/* the drive-in: the same two players, thirty years later, with the records of their own time in their fingers */
+inline const Rhythm RHYTHMS60[6] = {
+    /* the hula of the hotel bands, light on its feet: the bass in two, then it walks; the guitar only two and four, and a flick behind them */
+    { "SUNDAY DRIVE", "easy hula", 8, 112, 1.f, 16, { { 0, 'b', 1.f, 1.90f }, { 2, 'f', .92f, 1.90f }, { 4, 'b', .98f, .95f }, { 5, 't', .82f, .95f }, { 6, 'f', .90f, .95f }, { 7, 'x', .86f, .95f },
+        { 1, 'c', .92f, .240f }, { 3, 'c', .96f, .240f }, { 5, 'c', .92f, .240f }, { 7, 'c', .96f, .230f }, { 1.5f, 'u', .42f, .100f, .85f }, { 3.5f, 'u', .46f, .100f, .92f }, { 5.5f, 'u', .42f, .100f, .85f }, { 7.5f, 'u', .48f, .100f, .92f }, { 0, 'd', .44f, .70f }, { 4, 'd', .42f, .70f, .80f } } },
+    /* the slow dance of the vocal groups: soft chords in triplets, high and even like the right hand of a piano, two and four a little harder; the bass says one, and steps into three */
+    { "SLOW LANE", "doo wop", 8, 72, 0, 31, { { 0, 'b', 1.f, 1.60f }, { 1.667f, 'f', .66f, .30f }, { 2, 'f', .92f, 1.90f }, { 4, 'b', .98f, 1.60f }, { 5.667f, 'f', .66f, .30f }, { 6, 'f', .90f, .95f }, { 7, 'x', .82f, .95f },
+        { 0, 'c', .46f, .20f }, { .333f, 'c', .36f, .16f }, { .667f, 'c', .40f, .16f }, { 1, 'c', .86f, .26f }, { 1.333f, 'c', .36f, .16f }, { 1.667f, 'c', .42f, .16f }, { 2, 'c', .46f, .20f }, { 2.333f, 'c', .36f, .16f }, { 2.667f, 'c', .40f, .16f }, { 3, 'c', .90f, .26f }, { 3.333f, 'c', .36f, .16f }, { 3.667f, 'c', .44f, .16f },
+        { 4, 'c', .46f, .20f }, { 4.333f, 'c', .36f, .16f }, { 4.667f, 'c', .40f, .16f }, { 5, 'c', .86f, .26f }, { 5.333f, 'c', .36f, .16f }, { 5.667f, 'c', .42f, .16f }, { 6, 'c', .46f, .20f }, { 6.333f, 'c', .36f, .16f }, { 6.667f, 'c', .40f, .16f }, { 7, 'c', .90f, .26f }, { 7.333f, 'c', .38f, .16f }, { 7.667f, 'c', .48f, .16f } } },
+    /* the new thing from Rio, quite straight: the thumb goes long, short, long, short, the fingers pinch chords around it over two bars and never twice on the same place */
+    { "BOARDWALK", "bossa nova", 8, 126, 0, 16, { { 0, 'b', 1.f, 1.42f }, { 1.5f, 'a', .62f, .42f }, { 2, 'f', .94f, 1.42f }, { 3.5f, 'a', .60f, .42f }, { 4, 'b', 1.f, 1.42f }, { 5.5f, 'a', .62f, .42f }, { 6, 'f', .94f, 1.42f }, { 7.5f, 'a', .60f, .42f },
+        { 0, 'd', .66f, .60f }, { 1, 'd', .74f, .60f }, { 2.5f, 'd', .84f, .90f }, { 4, 'd', .62f, .40f }, { 4.5f, 'd', .82f, .90f }, { 6, 'd', .70f, .60f }, { 7, 'd', .78f, .70f }, { 3.5f, 'v', .34f, .30f, .40f } } },
+    /* the last waltz in lights: the bass has the one, and the fingers run up and down over ringing strings, two to a beat; the fourth bar rolls into the next round */
+    { "LAST WALTZ", "waltz", 12, 100, .35f, 26, { { 0, 'b', 1.f, 2.90f }, { 3, 'f', .90f, 2.90f }, { 6, 'b', .98f, 2.90f }, { 9, 'f', .90f, 1.90f }, { 11, 'x', .78f, .94f },
+        { .5f, '1', .50f, 2.4f }, { 1, '2', .70f, 2.0f }, { 1.5f, '3', .54f, 1.5f }, { 2, '4', .66f, 1.2f }, { 2.5f, '3', .46f, .9f }, { 3.5f, '1', .50f, 2.4f }, { 4, '3', .70f, 2.0f }, { 4.5f, '4', .54f, 1.5f }, { 5, '3', .64f, 1.2f }, { 5.5f, '2', .46f, .9f },
+        { 6.5f, '1', .50f, 2.4f }, { 7, '2', .70f, 2.0f }, { 7.5f, '3', .54f, 1.5f }, { 8, '4', .66f, 1.2f }, { 8.5f, '3', .46f, .9f }, { 9.5f, '1', .50f, 1.4f }, { 10, 'r', .72f, 1.8f }, { 11.5f, '4', .44f, .5f, .85f }, { 0, '4', .40f, .9f, .70f }, { 3, '2', .40f, .9f, .55f }, { 6, '4', .40f, .9f, .70f } } },
+    /* the cha cha beside the pool: a chord on every beat, short and dry, and before every new bar the three steps that gave it the name; the hand scratches in between, the bass leans on the and of two */
+    { "POOLSIDE", "cha cha", 8, 118, 0, 23, { { 0, 'b', 1.f, 1.30f }, { 1.5f, 'f', .88f, .90f }, { 3, 'a', .82f, .80f }, { 4, 'b', 1.f, 1.30f }, { 5.5f, 'f', .88f, .90f }, { 7, 't', .84f, .80f },
+        { 0, 'c', .62f, .130f }, { 1, 'c', .92f, .170f }, { 2, 'c', .62f, .130f }, { 3, 'c', .86f, .120f }, { 3.5f, 'c', .92f, .130f }, { 4, 'c', .70f, .150f }, { 5, 'c', .92f, .170f }, { 6, 'c', .62f, .130f }, { 7, 'c', .86f, .120f }, { 7.5f, 'c', .96f, .130f },
+        { .5f, 'k', .50f, .016f }, { 1.5f, 'k', .56f, .016f }, { 2.5f, 'k', .50f, .016f }, { 4.5f, 'k', .50f, .016f }, { 5.5f, 'k', .56f, .016f }, { 6.5f, 'k', .50f, .016f }, { 2, 'k', .36f, .016f, .40f } } },
+    /* two on one glass: nothing but fingers on ringing strings, in triplets up and down again, and a bass that hardly moves */
+    { "TWO STRAWS", "ballad", 8, 66, 0, 28, { { 0, 'b', .96f, 2.90f }, { 3, 'f', .74f, .95f }, { 4, 'b', .94f, 1.95f }, { 6, 'f', .84f, 1.60f }, { 7.667f, 'x', .52f, .30f, .70f },
+        { 0, '1', .60f, 1.9f }, { .333f, '2', .52f, 1.6f }, { .667f, '3', .56f, 1.3f }, { 1, '4', .72f, 1.2f }, { 1.333f, '3', .50f, 1.0f }, { 1.667f, '2', .46f, .8f }, { 2, '1', .58f, 1.9f }, { 2.333f, '2', .50f, 1.6f }, { 2.667f, '3', .56f, 1.3f }, { 3, '4', .74f, 1.2f }, { 3.333f, '3', .50f, 1.0f }, { 3.667f, '2', .46f, .8f },
+        { 4, '1', .60f, 1.9f }, { 4.333f, '2', .52f, 1.6f }, { 4.667f, '3', .56f, 1.3f }, { 5, '4', .72f, 1.2f }, { 5.333f, '3', .50f, 1.0f }, { 5.667f, '2', .46f, .8f }, { 6, 'r', .56f, 1.9f }, { 6.667f, '3', .50f, 1.2f }, { 7, '4', .72f, 1.0f }, { 7.333f, '3', .50f, .8f }, { 7.667f, '2', .46f, .6f } } } };
 inline int rhythmFor(int i) { return lim(i, 0, 5); }
 /* a chord: which of the twelve, its root, what it is called */
 struct Chord {
@@ -47,6 +71,7 @@ struct Chord {
     int fifth() const { for (int i : { 7, 6, 8 }) if (set >> ((root + i) % 12) & 1) return i; return 7; }
 };
 struct Two {
+    const Rhythm &song() const { return (k->sixties ? RHYTHMS60 : RHYTHMS)[rhythmFor(k->rhythm)]; }
     static constexpr float PALM = .9f;
     struct Str { Reader rd; int midi = -1; float was = 0; double r = 1; float g = 0, out = 1, let = 0, dull = 1; LP1 lp; int wait = 0, hold = 0; bool on = false, ring = false, lifted = false; } s[28]; const Tone *used[16] = {}; int un = 0; struct Low { Reader rd; int midi = -1; float was = 0; double r = 1; float g = 0, a = 0, fall = 1, out = 1, let = 0; int hold = 0, wait = 0; bool on = false; } l[3]; int ln = 0, sn = 0;
     const Tank *tank = nullptr; const Knobs *k = nullptr; Harmony *har = nullptr; const float *semis = nullptr; Rng dice { 77 }; bool down[128] = {}; int nd = 0; Chord c; bool playing = false, rolling = false, fresh = false; double pos = 0, bpm = 81, ppq = 0, last = 0; int gather = 0, sinceNew = 1 << 28, sinceHit = 1 << 28; int voice[4] = { 48, 53, 57, 60 }, nv = 0; bool walked = false; std::atomic<int> name { -1 }, lamp { 0 }; std::atomic<float> beat { 0 }; bool changed = false; std::atomic<bool> beating { false };
@@ -101,7 +126,7 @@ struct Two {
         else if (nd > 0) { if (gather == 0) again = (int)(.12 * SR); } else if (!k->hold && gather == 0) stop(); else if (gather > 0) quick = true;
     }
     /* A waltz in a song in four (or a rumba in one in three) finds no bar to lie in: then its one is where the hand strikes the first chord, on the nearest beat, and it goes on counting from there, through a loop as well */
-    double meter = 4, anchor = 0; int card = 0; bool alien() const { const double b = std::fmod((double)RHYTHMS[rhythmFor(k->rhythm)].beats, 3.) < .01 ? 3 : 4; return std::fmod(meter, b) > .01 && std::fmod(b, meter) > .01; }
+    double meter = 4, anchor = 0; int card = 0; bool alien() const { const double b = std::fmod((double)song().beats, 3.) < .01 ? 3 : 4; return std::fmod(meter, b) > .01 && std::fmod(b, meter) > .01; }
     void lay(double at) { anchor = alien() ? std::round(at * was) / was : 0; }
     bool quick = false; double resting = 0;
     /* these keys as a chord; one finger or two are completed from the key */
@@ -125,7 +150,7 @@ struct Two {
     void hands(bool roll, double q)
     {
         for (auto &x : s) follow(x); for (auto &x : l) follow(x);
-        if (!playing) resting += STEP; sinceNew = std::min(sinceNew + STEP, 1 << 28); sinceHit = std::min(sinceHit + STEP, 1 << 28); sinceLow = std::min(sinceLow + STEP, 1 << 28); const auto &r = RHYTHMS[rhythmFor(k->rhythm)]; const double d = pace(r, bpm); tempo = bpm / d; q /= d; if (d != was) { last = roll ? q - 1e-6 : last; was = d; } if (rolling != roll) { if (!roll && nd == 0 && playing) stop(); if (roll) last = q - 1e-6; else { pos = std::ceil(last - 1e-6); last = pos - 1e-6; } rolling = roll; } ppq = q;
+        if (!playing) resting += STEP; sinceNew = std::min(sinceNew + STEP, 1 << 28); sinceHit = std::min(sinceHit + STEP, 1 << 28); sinceLow = std::min(sinceLow + STEP, 1 << 28); const auto &r = song(); const double d = pace(r, bpm); tempo = bpm / d; q /= d; if (d != was) { last = roll ? q - 1e-6 : last; was = d; } if (rolling != roll) { if (!roll && nd == 0 && playing) stop(); if (roll) last = q - 1e-6; else { pos = std::ceil(last - 1e-6); last = pos - 1e-6; } rolling = roll; } ppq = q;
         clock += STEP; if (again > 0 && (again -= STEP) <= 0) { again = 0; if (nd > 0 && gather == 0) take(true); }
         if (gather > 0 && (gather -= STEP) <= 0) { gather = 0; if (nd > 0) take(); if (quick) { quick = false; if (nd == 0 && !k->hold) stop(); } } if (!playing) return; if (nd == 0 && !k->hold) { stop(); return; }
         double now; if (rolling) { now = q; if (card != k->rhythm) lay(std::ceil(q * d - .13) / d); if (now < last - .01 || now > last + 1) { if (alien()) anchor += std::round((now - last) * d) / d; last = now - 1e-6; } } else { pos += STEP / SR * tempo / 60; now = pos; if (card != k->rhythm) anchor = 0; } card = k->rhythm;

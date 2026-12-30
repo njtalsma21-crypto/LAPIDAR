@@ -68,7 +68,7 @@ juce_add_plugin(Lapidar
 
 file(GLOB LP_DATA CONFIGURE_DEPENDS res/gui/*.jpg res/gui/*.png res/gui/*.ttf)
 file(GLOB LP_NOTES CONFIGURE_DEPENDS res/tones/*.ogg res/tones/*.bin)      # the recorded tones (tools/sound/bank.py)
-list(APPEND LP_DATA ${LP_NOTES})
+list(APPEND LP_DATA ${LP_NOTES} ${CMAKE_CURRENT_SOURCE_DIR}/common/toggle/toggle-chrome.png)      # (and the switches of the 60s side)
 juce_add_binary_data(LPData SOURCES ${LP_DATA})
 set(LP_SOURCES src/PluginProcessor.cpp src/PluginEditor.cpp)
 set(LP_INCLUDES src common dsp)

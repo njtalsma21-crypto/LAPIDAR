@@ -2,6 +2,7 @@
  * Copyright (C) 2026 swtdr34mz (LAPIDAR) */
 #include "PluginEditor.h"
 #include "SwtdGesture.h"
+#include "BinaryData.h"
 #include "WindowSize.h"
 #include "UserPresets.h"
 #include "TipsText.h"
@@ -84,7 +85,11 @@ bool Toggle::hitTest(int x, int y) { return getLocalBounds().reduced(6).contains
 void Toggle::tick() { const int v = panel.proc.choice(param); if (v != seen || panel.proc.midiLearn.isLearning(panel.proc.param(param)->getParameterIndex())) { seen = v; repaint(); } }
 void Toggle::paint(juce::Graphics &g)
 {
-    const int v = panel.proc.choice(param), i = param == WHEEL ? v == 1 ? 0 : -1 : param == MAGNET ? v == 0 ? 1 : -1 : v == 2 ? 2 : v == 0 ? 3 : -1; if (i >= 0) panel.shine(g, *this, Panel::SWT + i, 1);
+    const int v = panel.proc.choice(param), i = param == WHEEL ? v == 1 ? 0 : -1 : param == MAGNET ? v == 0 ? 1 : -1 : v == 2 ? 2 : v == 0 ? 3 : -1; 
+    if (panel.style > 0) {      /* the chrome ones of all plugins, on a plate without any */
+        const int at = param == WHEEL ? 0 : param == MAGNET ? 1 : 2; const float x[] = { 88, 256, 390 }; int size = 0; const char *d = BinaryData::getNamedResource("togglechrome_png", size); toggles->load(d, size);
+        toggles->draw(g, juce::Point<float>(x[at], 882) - getPosition().toFloat(), 1.75f, swtd::ToggleSheet::way(at < 2 ? param == WHEEL ? v : 1 - v : 2 - v, at < 2 ? 2 : 3, true), at);
+    } else if (i >= 0) panel.shine(g, *this, Panel::SWT + i, 1);
     if (panel.proc.midiLearn.isLearning(panel.proc.param(param)->getParameterIndex())) { g.setColour(panel.aqua()); g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(3), 6, 2.5f); }
 }
 void Toggle::mouseDown(const juce::MouseEvent &e)
@@ -167,7 +172,7 @@ void Panel::make(Look &l, double s)
 {
     const int w = juce::jmax(1, juce::roundToInt(W * s)), h = juce::jmax(1, juce::roundToInt(H * s)); l.px = s; const juce::String pre = style ? "s60_" : ""; const bool six = style > 0; pics::Rgb a[3], sheet[3], cover[3]; const pics::Rgb raw = pics::unpack(pics::load(pre + "panel_jpg")); const char *kinds[] = { "knob0", "knob1", "knob2" }, *covers[] = { "cover0", "cover1", "cover2" };
     auto onto = [&pre](pics::Rgb &d, const char *n, int x, int y) { const auto q = pics::unpack(pics::load(pre + n)); for (int j = 0; j < q.h && y + j < d.h; j++) std::copy_n(&q.p[(size_t)(j * q.w * 3)], (size_t)(juce::jmin(q.w, d.w - x) * 3), &d.p[(size_t)(((y + j) * d.w + x) * 3)]); };
-    pics::each(7, [&](int i) { if (i < 3) { pics::Rgb t; const pics::Rgb *from = &raw; if (i > 0) { t = raw; if (i == 1) { onto(t, "lit0_jpg", 900, 784); onto(t, "lit1_jpg", 960, 1740); onto(t, "lit2_jpg", 2184, 1624); onto(t, "t1_jpg", 60, 1592); } else onto(t, "t2_jpg", 672, 1592); from = &t; } a[i].w = w; a[i].h = h; a[i].p.resize((size_t)(w * h * 3)); pics::scale(from->p.data(), from->w, from->h, from->w * 3, a[i].p.data(), w, h, 3); }
+    pics::each(7, [&](int i) { if (i < 3) { pics::Rgb t; const pics::Rgb *from = &raw; if (i > 0) { t = raw; if (i == 1) { onto(t, "lit0_jpg", 900, 784); onto(t, "lit1_jpg", 960, 1740); onto(t, "lit2_jpg", 2184, 1624); if (!six) onto(t, "t1_jpg", 60, 1592); } else if (!six) onto(t, "t2_jpg", 672, 1592); from = &t; } a[i].w = w; a[i].h = h; a[i].p.resize((size_t)(w * h * 3)); pics::scale(from->p.data(), from->w, from->h, from->w * 3, a[i].p.data(), w, h, 3); }
         else if (i < 6) { sheet[i - 3] = pics::unpack(pics::load(pre + kinds[i - 3] + "_jpg")); cover[i - 3] = pics::unpack(pics::load(pre + covers[i - 3] + "_png")); } else l.bar = pics::clear(pre + "bar_png", juce::jmax(1, juce::roundToInt(120 * s)), juce::jmax(1, juce::roundToInt(215 * s))); });
     l.dark = pics::finished(pics::image(a[0])); l.bar = pics::finished(l.bar); juce::Image out[PIECES]; std::vector<juce::Image> g((size_t)(3 * FRAMES)); const int k = juce::jmax(1, juce::roundToInt(120 * s));
     pics::each(PIECES + 3 * FRAMES, [&](int i) {

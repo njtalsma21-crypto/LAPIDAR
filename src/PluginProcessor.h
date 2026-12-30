@@ -75,6 +75,7 @@ public:
     double uiScale = 0.0;
     std::atomic<int> program { 0 };
     bool sixties() const { return value(lpp::STYLE) > .5f; }
+    void hands(int now, int to); struct Own { bool been = false; int high = 0, scale = 0; } own[2];      /* what each side keeps for itself */
     void dress(int style);      /* the other style, with the knobs as they were left there; the first time its own first sound */
     juce::AudioProcessorValueTreeState apvts;
 private:

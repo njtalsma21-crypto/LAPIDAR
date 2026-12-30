@@ -3,6 +3,7 @@
 /* A steel guitar on the counter of a beach bar, a neon sign above it, a box with six rhythms, an amp of bamboo and green pearl. The bar of steel lies where the note is and slides with it, the
  * strings behind it swing, the sign burns brighter with the sound. All of it is a rendered 3D model (tools/design): one picture at rest, pieces of a second one with the lights on, and what moves by itself. */
 #pragma once
+#include "SwtdToggle.h"
 #include "PluginProcessor.h"
 #include "Pictures.h"
 #include "SwtdKofi.h"
@@ -45,7 +46,7 @@ class Toggle : public juce::Component
 public:
     Toggle(Panel &, int param); void paint(juce::Graphics &) override; void mouseDown(const juce::MouseEvent &) override; void mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &) override; bool hitTest(int, int) override; void tick(); const int param;
 private:
-    Panel &panel; int seen = -1;
+    Panel &panel; int seen = -1; juce::SharedResourcePointer<swtd::ToggleSheet> toggles;
 };
 class Neck : public juce::Component       /* the strings and the bar of steel */
 {

@@ -7,9 +7,9 @@ namespace { constexpr int RING = 8192, TAP = 32, PHASE = 512; constexpr float LE
 
 juce::String lpp::keyName(int n) { static const char *k[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }; return k[n % 12] + juce::String(n / 12 - 2); }
 juce::String lpp::chordName(int c) { if (c < 0) return {}; static const char *k[] = { "C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B" }; const int q = c & 255; return juce::String(k[(c >> 8) % 12]) + (q == 255 ? "*" : lap::Chord::kindName(q)); }
-juce::String lpp::rhythmName(int i, bool sixties) { static const char *n[] = { "SUNDAY DRIVE", "SLOW LANE", "BOARDWALK", "LAST WALTZ", "MOTEL RUMBA", "TWO STRAWS" }; i = lap::rhythmFor(i); return sixties ? n[i] : lap::RHYTHMS[i].name; }
+juce::String lpp::rhythmName(int i, bool sixties) { return (sixties ? lap::RHYTHMS60 : lap::RHYTHMS)[lap::rhythmFor(i)].name; }
 juce::String lpp::nameOf(int p, bool sixties) { return sixties && p == DIRT ? "DRIVE" : sixties && p == SPRING ? "CHAMBER" : DEF[p].name; }
-juce::String lpp::shownAs(int p, float v, bool sixties) { const int i = juce::roundToInt(v); if (p == RHYTHM) return rhythmName(i, sixties); if (p == STRINGS && sixties && i >= 2) return "4"; return shownAs(p, v); }
+juce::String lpp::shownAs(int p, float v, bool sixties) { const int i = juce::roundToInt(v); if (p == RHYTHM) return rhythmName(i, sixties); if (p == SCALE && sixties) return lap::SCALES60[juce::jlimit(0, lap::NSCALE - 1, i)].name; if (p == STRINGS && sixties && i >= 2) return "4"; return shownAs(p, v); }
 juce::String lpp::shownAs(int p, float v)
 {
     const int i = juce::roundToInt(v);
@@ -93,13 +93,19 @@ void LapProcessor::setCurrentProgram(int i)
 {
     if (i < 0 || i >= getNumPrograms()) return;
     program = i; setUserName({}); float v[NPARAM]; for (int p = 0; p < NPARAM; p++) v[p] = DEF[p].def; for (auto &s : presets()[(size_t)i].set) v[s.p] = s.v;
+    if (const int to = (int)v[STYLE], now = choice(STYLE); to != now) { hands(now, to); }
     for (int p = 0; p < NPARAM; p++) if (ofTheSound(p)) params[p]->setValueNotifyingHost(params[p]->convertTo0to1(v[p]));
+}
+/* HIGH and the scale belong to the side, not to the sound: the drive-in begins high and in SUNSET, the beach bar as it always did */
+void LapProcessor::hands(int now, int to)
+{
+    auto &a = own[now]; a = { true, choice(HIGH), choice(SCALE) }; const auto b = own[to].been ? own[to] : Own { true, to, to }; for (auto [p, v] : { std::pair<int, int> { HIGH, b.high }, { SCALE, b.scale } }) params[p]->setValueNotifyingHost(params[p]->convertTo0to1((float)v));
 }
 void LapProcessor::dress(int style)
 {
     const int now = choice(STYLE); if (style == now || style < 0 || style > 1) return; auto &a = left[now]; a.been = true; a.program = program; a.user = userName(); for (int p = 0; p < NPARAM; p++) a.v[p] = value(p);
     auto &b = left[style]; if (!b.been) { setCurrentProgram(style ? 4 : 0); return; }
-    program = b.program; setUserName(b.user); for (int p = 0; p < NPARAM; p++) if (ofTheSound(p)) params[p]->setValueNotifyingHost(params[p]->convertTo0to1(p == STYLE ? (float)style : b.v[p]));
+    hands(now, style); program = b.program; setUserName(b.user); for (int p = 0; p < NPARAM; p++) if (ofTheSound(p)) params[p]->setValueNotifyingHost(params[p]->convertTo0to1(p == STYLE ? (float)style : b.v[p]));
 }
 void LapProcessor::getStateInformation(juce::MemoryBlock &dest)
 {
