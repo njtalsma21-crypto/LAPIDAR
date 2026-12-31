@@ -73,7 +73,7 @@ void Key::paint(juce::Graphics &g)
 }
 void Key::mouseDown(const juce::MouseEvent &e)
 {
-    if (kind == DRESS) { if (e.mods.isPopupMenu()) { swtd::MidiLearn::showMenuFor(*this, panel.proc.param(STYLE)); return; } panel.proc.dress(which); panel.say(which ? "60s" : "DIRTY"); return; }
+    if (kind == DRESS) { if (e.mods.isPopupMenu()) { swtd::MidiLearn::showMenuFor(*this, panel.proc.param(STYLE)); return; } swtd::gestureTouch(this, panel.proc.param(STYLE)); panel.proc.dress(which); panel.say(which ? "60s" : "DIRTY"); return; }
     if (e.mods.isPopupMenu()) { if (param() >= 0) swtd::MidiLearn::showMenuFor(*this, panel.proc.param(param())); return; }
     if (kind == CARD) { panel.set(RHYTHM, (float)which); if (panel.proc.value(SOLO) > .5f) panel.set(SOLO, 0); panel.say(rhythmName(which, panel.style > 0)); } else if (kind == SWITCH) { panel.set(which, panel.proc.value(which) > .5f ? 0.0f : 1.0f); panel.say(juce::String(DEF[which].name) + "   " + shownAs(which, panel.proc.value(which), panel.style > 0)); }
     else { down = true; if (kind == SAVE) panel.save(); else { panel.proc.setCurrentProgram(FIRST[panel.style > 0 ? 1 : 0]); panel.say("INIT"); } }
@@ -148,7 +148,7 @@ void Panel::restyle()
 {
     style = proc.sixties() ? 1 : 0; for (auto *k : keys) k->setBounds(place(k->kind == Key::CARD ? CARDS + k->which : k->kind == Key::DRESS ? STY + k->which : k->kind == Key::SAVE ? SMALL + 4 : k->kind == Key::INIT ? SMALL + 5 : k->which == HIGH ? HI : SMALL + (k->which == HOLD ? 0 : k->which == SOLO ? 1 : k->which == MPE ? 2 : 3)));
     for (auto *k : keys) if (k->kind == Key::CARD) k->setTitle(rhythmName(k->which, style > 0)); entry.setColour(juce::TextEditor::outlineColourId, aqua().withAlpha(0.5f)); entry.setColour(juce::TextEditor::focusedOutlineColourId, aqua()); entry.setColour(juce::TextEditor::textColourId, ink()); entry.setColour(juce::TextEditor::highlightColourId, aqua().withAlpha(0.35f)); entry.setColour(juce::TextEditor::backgroundColourId, Colour(style ? 0xff14070a : 0xff06110f));
-    closer.px = 0; if (size > 0) fit(size, near_); repaint(); for (auto *c : getChildren()) c->repaint();
+    closer.px = 0; if (size > 0) fit(size, near_); repaint(); for (auto *c : getChildren()) c->repaint(); if (dressed) dressed();
 }
 void Panel::shine(juce::Graphics &g, const juce::Component &c, int i, float o) const { const auto &im = look().piece[i]; if (o <= 0.004f || !im.isValid()) return; g.setOpacity(juce::jmin(1.0f, o)); g.drawImage(im, (place(i) - c.getPosition()).toFloat()); g.setOpacity(1); }
 void Panel::fit(double s, double near)
@@ -242,7 +242,7 @@ void Panel::timerCallback() { const double now = juce::Time::getMillisecondCount
 
 LapEditor::LapEditor(LapProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(*this, panel, Panel::W, Panel::H, panel.aqua(), panel.aqua()), proc(p)
 {
-    addAndMakeVisible(panel); zoom.setSections(Panel::sections());
+    addAndMakeVisible(panel); zoom.setSections(Panel::sections()); panel.dressed = [this] { zoom.setColour(panel.aqua()); };
     setResizable(true, true); setResizeLimits(Panel::W * 2 / 5, Panel::H * 2 / 5, Panel::W * 2, Panel::H * 2); getConstrainer()->setFixedAspectRatio((double)Panel::W / Panel::H);
     const bool kept = proc.uiScale > 0.1; double s = kept ? proc.uiScale : winsize::last(0);
     if (auto *d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay()) { const auto a = d->userArea; const double part = s > 0.1 ? 0.92 : 0.70, most = juce::jmin(a.getWidth() * part / Panel::W, a.getHeight() * part / Panel::H); s = s > 0.1 ? juce::jmin(s, most) : juce::jmin(1.0, most); }

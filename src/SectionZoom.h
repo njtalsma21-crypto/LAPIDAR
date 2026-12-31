@@ -122,7 +122,9 @@ public:
 private:
     Driver &driver;
     int index;
+public:
     juce::Colour colour;
+private:
     bool hover = false;
 };
 
@@ -176,7 +178,7 @@ public:
     }
     bool keyPressed(const juce::KeyPress &k) override;
 
-private:
+public:
     juce::Colour accent;
 };
 
@@ -193,6 +195,9 @@ public:
             sharp->changed = [this] { panel.repaint(); };
     }
     ~Driver() override { stopTimer(); }
+
+    /* the panel has other colours now */
+    void setColour(juce::Colour c) { tabCol = c; shade.accent = c; shade.repaint(); for (auto &t : tabs) { t->colour = c; t->repaint(); } }
 
     /* the sections (their names get clickable on the panel) */
     void setSections(std::vector<Section> s)

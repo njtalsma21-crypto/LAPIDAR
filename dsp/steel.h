@@ -192,6 +192,7 @@ struct Steel {
         const double note = pitchOf(m); if (gap >= 2400 || !any) count = decide();
         const bool keys = k->autos && !(k->mpe && ch > 1); const Finger me { n, ch, m, vel, note };
         if (keys) {
+            unharmonise();      /* (switched to KEYS while a grip of one finger rang: its other strings would never be let go) */
             const bool same = strokeAt < (strokeGap > .19 * SR || fingers > 1 || no > 1 ? .080 : .050) * SR && (nb > 0 || (first >= 0 && v[first].on && v[first].stroke == stroke && v[first].held));
             if (same && nb > 0) { if (nb < 8) bag[nb++] = me; if (nb >= no) move(); return; }
             /* a neighbour a breath later is a grace note, the bar runs on; everything else is one more finger */

@@ -26,7 +26,7 @@ static const swtd::TipText kTips[] = {
     { "STYLE", u8"DIRTY: the beach bar of the thirties. 60s: the drive-in, a clean, full steel, a dark amp and a big chamber. Each side keeps its own knobs." },
     { "DRIVE", u8"How hard the big amp works. Down: clean." },
     { "CHAMBER", u8"The echo chamber behind the steel guitar: big, dark and soft." },
-    { "SUNDAY DRIVE", u8"A hula shuffle at 133 BPM: bass on one and three, guitar on two and four, a light late stroke behind every beat." },
+    { "SUNDAY DRIVE", u8"A hula shuffle: bass on one and three, guitar on two and four, a light late stroke behind every beat." },
     { "SLOW LANE", u8"Slower and fuller: between the strokes the hand scratches over damped strings." },
     { "BOARDWALK", u8"The two step of the hotel bands: long basses, the up strokes nearly as strong as the down strokes." },
     { "POOLSIDE", u8"The bass goes for a walk, a step on every beat." },
@@ -41,7 +41,7 @@ static const swtd::TipText kTips[] = {
     { "MPE", u8"For MPE keyboards: every finger bends its own string (48 semitones)." },
     { "SPREAD", u8"With MPE: the strings lie next to each other from left to right." },
     { "SAVE", u8"Keep this sound under a name of your own." },
-    { "INIT", u8"Back to the first sound." },
+    { "INIT", u8"Back to the first sound of the side you are on: DRIVE-IN on 60s, INIT on DIRTY." },
     { "THE BAR", u8"It lies where the note is." },
     { "THE DISPLAY", u8"Click for all sounds, your own ones, the scale of the melody, and the key where the melody begins." },
 };

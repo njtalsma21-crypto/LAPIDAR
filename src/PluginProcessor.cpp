@@ -55,7 +55,7 @@ void LapProcessor::prepareToPlay(double sr, int)
 void LapProcessor::controls()
 {
     auto &k = trio->k; k.slide = value(SLIDE); k.glide = value(GLIDE); k.vib = value(VIB); k.sustain = value(SUSTAIN); k.guitar = value(GUITAR); k.bass = value(BASS); k.swing = value(SWING); k.loose = value(LOOSE); k.dirt = value(DIRT); k.tremolo = value(TREMOLO); k.spring = value(SPRING); k.room = value(ROOM); k.tone = value(TONE);
-    k.rhythm = choice(RHYTHM); k.bar = choice(WHEEL) > 0; k.magnet = choice(MAGNET) > 0; k.sixties = choice(STYLE) > 0; k.autos = choice(STRINGS) == 3; k.strings = std::min(choice(STRINGS) + 1, 3); k.hold = choice(HOLD) > 0; k.solo = choice(SOLO) > 0; k.mpe = choice(MPE) > 0; k.spread = choice(SPREAD) > 0; k.split = choice(SPLIT); trio->har.tune = choice(SCALE); trio->har.tonic = choice(KEY) - 1; trio->har.octave = choice(OCTAVE) + (choice(HIGH) > 0 ? 1 : 0); trio->bpm = bpm;
+    k.rhythm = choice(RHYTHM); k.bar = choice(WHEEL) > 0; k.magnet = choice(MAGNET) > 0; k.sixties = choice(STYLE) > 0; k.autos = choice(STRINGS) == 3; k.strings = std::min(choice(STRINGS) + 1, 3); k.hold = choice(HOLD) > 0; k.solo = choice(SOLO) > 0; if (const bool m = choice(MPE) > 0; m != k.mpe) { k.mpe = m; trio->steel.quiet(); }      /* (a held key would be let go on another channel) */ k.spread = choice(SPREAD) > 0; k.split = choice(SPLIT); trio->har.tune = choice(SCALE); trio->har.tonic = choice(KEY) - 1; trio->har.octave = choice(OCTAVE) + (choice(HIGH) > 0 ? 1 : 0); trio->bpm = bpm;
 }
 /* 64 more samples of the three */
 void LapProcessor::more()

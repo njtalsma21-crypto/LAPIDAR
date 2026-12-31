@@ -41,7 +41,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "Right click", "On a knob: your DAW's menu and MIDI learn." },
     { 'R', "Double click", "On a knob: its first value. Ctrl or Cmd and a click: type a value." },
     { 'R', "A click on BAR, BAND or AMP", "Brings that part closer." },
-    { 'R', "Your sounds", "SAVE keeps them in Documents/swtdr34mz/LAPIDAR/Presets. They stay through every update." },
+    { 'R', "Your sounds", "INIT goes back to the first sound of the side you are on: DRIVE-IN on 60s, INIT on DIRTY. SAVE keeps yours in Documents/swtdr34mz/LAPIDAR/Presets. They stay through every update." },
     { 'P', "LAPIDAR by swtdr34mz.", "" },
     { 0, nullptr, nullptr }
 };

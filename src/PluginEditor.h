@@ -78,7 +78,7 @@ public:
     static constexpr int FRAMES = 48;
     struct Look { juce::Image dark, piece[PIECES], grip[3][FRAMES], bar; double px = 0; };
     static juce::Rectangle<int> place(int piece, bool sixties); juce::Rectangle<int> place(int piece) const { return place(piece, style > 0); }
-    int style = 0; juce::Colour aqua() const { return juce::Colour(style ? 0xffff5470 : 0xff28dcc8); } juce::Colour ink() const { return juce::Colour(style ? 0xffffdfe0 : 0xffa8fff2); } void restyle();      /* 0: the beach bar, 1: the drive-in */
+    int style = 0; juce::Colour aqua() const { return juce::Colour(style ? 0xffff5470 : 0xff28dcc8); } juce::Colour ink() const { return juce::Colour(style ? 0xffffdfe0 : 0xffa8fff2); } void restyle(); std::function<void()> dressed;      /* 0: the beach bar, 1: the drive-in */
     void shine(juce::Graphics &, const juce::Component &, int piece, float opacity) const;
     const Look &look() const { return zoomed && closer.px > 0 ? closer : plain[style]; } const juce::Image &grip(int kind, int frame) const { return look().grip[kind][frame]; }
 private:
