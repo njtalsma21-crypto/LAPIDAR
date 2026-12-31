@@ -183,6 +183,8 @@ void Panel::make(Look &l, double s)
     for (int i = 0; i < PIECES; i++) l.piece[i] = pics::finished(out[i]); for (int i = 0; i < 3 * FRAMES; i++) l.grip[i / FRAMES][i % FRAMES] = g[(size_t)i].isValid() ? pics::finished(g[(size_t)i]) : juce::Image();
 }
 void Panel::paint(juce::Graphics &g)
+            if (!skins.isEmpty())
+    g.drawImage(skins[currentSkinIndex], getLocalBounds().toFloat()
 {
     if (const auto &d = look().dark; d.isValid()) { g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality); g.setOpacity(1); g.drawImage(d, juce::Rectangle<float>(0, 0, W, H)); } else g.fillAll(juce::Colours::black); const auto clip = g.getClipBounds();
     if (neonShown > 0 && clip.intersects(place(SIGN))) { g.setOpacity(juce::jmin(1.0f, neonShown)); g.drawImage(look().piece[SIGN], place(SIGN).toFloat()); g.setOpacity(1); }
