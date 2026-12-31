@@ -29,8 +29,8 @@ inline juce::String save(LapProcessor &p, juce::String name, const juce::String 
 }
 inline bool load(LapProcessor &p, const juce::String &name)
 {
-    const auto x = juce::parseXML(file(name)); if (x == nullptr || !x->hasTagName("LAPIDAR")) return false;
+    const auto x = juce::parseXML(file(name)); if (x == nullptr || !x->hasTagName("LAPIDAR")) return false; const int side = p.choice(lpp::STYLE);
     for (int i = 0; i < lpp::NPARAM; i++) if (lpp::ofTheSound(i)) { auto *q = p.param(i); double v = x->getDoubleAttribute(lpp::DEF[i].id, lpp::DEF[i].def); if (!std::isfinite(v)) v = lpp::DEF[i].def; q->setValueNotifyingHost(q->convertTo0to1(juce::jlimit(lpp::DEF[i].lo, lpp::DEF[i].hi, (float)v))); }
-    p.setUserName(name); return true;
+    if (p.choice(lpp::STYLE) != side) p.hands(side, 1 - side); p.setUserName(name); return true;
 }
 }

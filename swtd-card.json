@@ -3,7 +3,7 @@
   "plugin": "LAPIDAR",
   "shelf": "INSTR",
   "kind": "guitar",
-  "tile": { "code": "LPDR", "name": "LAPIDAR", "body": "#0b2321", "accent": "#28dcc8" },
+  "tile": { "code": "LPDR", "name": "LAPIDAR", "body": "#0b3a3d", "accent": "#ff5470" },
   "pitch": "mpe-switch",
-  "tip": { "text": "A lap steel guitar in a beach bar. Hold a chord below C3 and a guitar and a bass play the rhythm, the melody goes above. Hold a key and press the next: the bar slides.", "roles": ["lead", "pluck", "strings"], "genres": ["weird"] }
+  "tip": { "text": "A lap steel guitar, clean at a drive-in or dirty in a beach bar. Hold a chord below C3 and a guitar and a bass play the rhythm, the melody goes above. Hold a key and press the next: the bar slides.", "roles": ["lead", "pluck", "strings"], "genres": ["weird"] }
 }

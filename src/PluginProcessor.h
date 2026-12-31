@@ -9,28 +9,36 @@
 #include "SwtdTuning.h"
 
 namespace lpp {
-enum Param { SLIDE, GLIDE, VIB, SUSTAIN, GUITAR, BASS, SWING, LOOSE, DIRT, TREMOLO, SPRING, ROOM, TONE, VOL, RHYTHM, WHEEL, MAGNET, STRINGS, HOLD, SOLO, MPE, SPREAD, SCALE, KEY, SPLIT, OCTAVE, HIGH, NPARAM };
-juce::String shownAs(int param, float value); juce::String keyName(int note); juce::String chordName(int packed);
+enum Param { SLIDE, GLIDE, VIB, SUSTAIN, GUITAR, BASS, SWING, LOOSE, DIRT, TREMOLO, SPRING, ROOM, TONE, VOL, RHYTHM, WHEEL, MAGNET, STRINGS, HOLD, SOLO, MPE, SPREAD, SCALE, KEY, SPLIT, OCTAVE, HIGH, STYLE, NPARAM };
+juce::String shownAs(int param, float value); juce::String shownAs(int param, float value, bool sixties); juce::String nameOf(int param, bool sixties); juce::String rhythmName(int i, bool sixties); juce::String keyName(int note); juce::String chordName(int packed);
 inline bool ofTheSound(int p) { return p != VOL && p != MPE && p != HOLD && p != SCALE && p != KEY && p != SPLIT && p != OCTAVE && p != HIGH; }
-inline bool isChoice(int p) { return (p >= RHYTHM && p < SPLIT) || p == HIGH; }
+inline bool isChoice(int p) { return (p >= RHYTHM && p < SPLIT) || p == HIGH || p == STYLE; }
 struct Def { const char *id, *name; float lo, hi, def; };
 inline const Def DEF[NPARAM] = {
-    { "slide", "SLIDE", 0, 1, .46f }, { "glide", "GLIDE", 0, 1, .68f }, { "vib", "VIBRATO", 0, 1, .55f }, { "sustain", "SUSTAIN", 0, 1, .66f },
+    { "slide", "SLIDE", 0, 1, 0 }, { "glide", "GLIDE", 0, 1, .68f }, { "vib", "VIBRATO", 0, 1, .55f }, { "sustain", "SUSTAIN", 0, 1, .66f },
     { "guitar", "GUITAR", 0, 1, .62f }, { "bass", "BASS", 0, 1, .70f }, { "swing", "SWING", 0, 1, .55f }, { "loose", "LOOSE", 0, 1, .50f },
     { "dirt", "DIRT", 0, 1, .74f }, { "tremolo", "TREMOLO", 0, 1, .18f }, { "spring", "SPRING", 0, 1, .33f }, { "room", "ROOM", 0, 1, .27f },
-    { "tone", "TONE", 0, 1, .80f }, { "vol", "VOLUME", -30, 12, 0 }, { "rhythm", "RHYTHM", 0, 5, 0 }, { "wheel", "WHEEL", 0, 1, 0 }, { "magnet", "MAGNET", 0, 1, 1 }, { "strings", "STRINGS", 0, 2, 1 },
-    { "hold", "HOLD", 0, 1, 0 }, { "solo", "SOLO", 0, 1, 0 }, { "mpe", "MPE", 0, 1, 0 }, { "spread", "SPREAD", 0, 1, 0 }, { "scale", "SCALE", 0, 7, 0 }, { "key", "KEY", 0, 12, 0 }, { "split", "SPLIT", 36, 84, 60 }, { "octave", "OCTAVE", -2, 1, -1 }, { "high", "HIGH", 0, 1, 0 } };
+    { "tone", "TONE", 0, 1, .80f }, { "vol", "VOLUME", -30, 12, 0 }, { "rhythm", "RHYTHM", 0, 5, 0 }, { "wheel", "WHEEL", 0, 1, 0 }, { "magnet", "MAGNET", 0, 1, 1 }, { "strings", "STRINGS", 0, 3, 3 },
+    { "hold", "HOLD", 0, 1, 0 }, { "solo", "SOLO", 0, 1, 0 }, { "mpe", "MPE", 0, 1, 0 }, { "spread", "SPREAD", 0, 1, 0 }, { "scale", "SCALE", 0, 7, 0 }, { "key", "KEY", 0, 12, 0 }, { "split", "SPLIT", 36, 84, 60 }, { "octave", "OCTAVE", -2, 1, -1 }, { "high", "HIGH", 0, 1, 0 }, { "style", "STYLE", 0, 1, 0 } };
 struct Set { int p; float v; };
 struct Preset { const char *name; std::vector<Set> set; };
 inline const std::vector<Preset> &presets()
 {
     static const std::vector<Preset> p {
+        /* STRINGS: 0, 1, 2 are one, two, three strings under one finger, as in the first songs (0 has no place on the switch any more); 3 is KEYS */
         { "INIT", {} },
-        { "BLUE SMOKE", { { SLIDE, .62f }, { GLIDE, .70f }, { VIB, .74f }, { SUSTAIN, .78f }, { GUITAR, .56f }, { BASS, .72f }, { SWING, .62f }, { LOOSE, .55f }, { DIRT, .66f }, { TREMOLO, .34f }, { SPRING, .50f }, { ROOM, .34f }, { TONE, .70f }, { RHYTHM, 1 }, { STRINGS, 0 } } },
-        { "LAST PALM", { { SLIDE, .80f }, { GLIDE, .80f }, { VIB, .62f }, { SUSTAIN, 1.f }, { GUITAR, .46f }, { BASS, .60f }, { SWING, .55f }, { LOOSE, .50f }, { DIRT, .34f }, { TREMOLO, .52f }, { SPRING, .74f }, { ROOM, .56f }, { TONE, .62f }, { RHYTHM, 5 }, { STRINGS, 2 } } },
-        { "RUSTY BOAT", { { SLIDE, .36f }, { GLIDE, .50f }, { VIB, .40f }, { SUSTAIN, .84f }, { GUITAR, .66f }, { BASS, .78f }, { SWING, .50f }, { LOOSE, .34f }, { DIRT, 1.f }, { TREMOLO, .0f }, { SPRING, .30f }, { ROOM, .40f }, { TONE, .92f }, { RHYTHM, 0 }, { STRINGS, 1 } } } };
+        { "BLUE SMOKE", { { SLIDE, .0f }, { GLIDE, .70f }, { VIB, .74f }, { SUSTAIN, .78f }, { GUITAR, .56f }, { BASS, .72f }, { SWING, .62f }, { LOOSE, .55f }, { DIRT, .66f }, { TREMOLO, .34f }, { SPRING, .50f }, { ROOM, .34f }, { TONE, .70f }, { RHYTHM, 1 }, { STRINGS, 3 } } },
+        { "LAST PALM", { { SLIDE, .0f }, { GLIDE, .80f }, { VIB, .62f }, { SUSTAIN, 1.f }, { GUITAR, .46f }, { BASS, .60f }, { SWING, .55f }, { LOOSE, .50f }, { DIRT, .34f }, { TREMOLO, .52f }, { SPRING, .74f }, { ROOM, .56f }, { TONE, .62f }, { RHYTHM, 5 }, { STRINGS, 3 } } },
+        { "RUSTY BOAT", { { SLIDE, .0f }, { GLIDE, .50f }, { VIB, .40f }, { SUSTAIN, .84f }, { GUITAR, .66f }, { BASS, .78f }, { SWING, .50f }, { LOOSE, .34f }, { DIRT, 1.f }, { TREMOLO, .0f }, { SPRING, .30f }, { ROOM, .40f }, { TONE, .92f }, { RHYTHM, 0 }, { STRINGS, 3 } } },
+        /* the sixties: STYLE brings its own steel, amp and chamber (DIRT is DRIVE there, SPRING the CHAMBER) */
+        { "DRIVE-IN", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .68f }, { VIB, .62f }, { SUSTAIN, .40f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .66f }, { LOOSE, .30f }, { DIRT, .0f }, { TREMOLO, .08f }, { SPRING, .50f }, { ROOM, .22f }, { TONE, .86f }, { RHYTHM, 0 }, { STRINGS, 3 } } },
+        { "TWO STRAWS", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .58f }, { VIB, .74f }, { SUSTAIN, .52f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .62f }, { LOOSE, .36f }, { DIRT, .0f }, { TREMOLO, .16f }, { SPRING, .58f }, { ROOM, .26f }, { TONE, .80f }, { RHYTHM, 5 }, { STRINGS, 3 } } },
+        { "TAIL LIGHTS", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .72f }, { VIB, .55f }, { SUSTAIN, .80f }, { GUITAR, .46f }, { BASS, .56f }, { SWING, .60f }, { LOOSE, .30f }, { DIRT, .22f }, { TREMOLO, .34f }, { SPRING, .74f }, { ROOM, .34f }, { TONE, .72f }, { RHYTHM, 2 }, { STRINGS, 3 } } } };
     return p;
 }
+/* where a side begins: the beach bar with the values above, the drive-in with its first sound, high and in SUNSET. A new LAPIDAR opens in the drive-in */
+constexpr int FIRST[2] = { 0, 4 };
+inline float startOf(int p, bool sixties) { float v = DEF[p].def; if (sixties) { if (p == HIGH || p == SCALE) return 1; for (auto &s : presets()[(size_t)FIRST[1]].set) if (s.p == p) v = s.v; } return v; }
 }
 class LapProcessor : public juce::AudioProcessor, public swtd::MidiLearnHost
 {
@@ -69,9 +77,13 @@ public:
     std::unique_ptr<lap::Trio> trio;
     juce::SharedResourcePointer<Tones> tones;
     double uiScale = 0.0;
-    std::atomic<int> program { 0 };
+    std::atomic<int> program { lpp::FIRST[1] };
+    bool sixties() const { return value(lpp::STYLE) > .5f; }
+    void hands(int now, int to); struct Own { bool been = false; int high = 0, scale = 0; } own[2];      /* what each side keeps for itself */
+    void dress(int style);      /* the other style, with the knobs as they were left there; the first time its own first sound */
     juce::AudioProcessorValueTreeState apvts;
 private:
+    struct Left { bool been = false; int program = 0; juce::String user; float v[lpp::NPARAM] {}; } left[2];
     swtd::Tuning tuning;                                                /* M1CR0 or another MTS-ESP master sets the scale */
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();
     void handle(const juce::MidiMessage &); void more(); void controls();

@@ -7,16 +7,20 @@ namespace { constexpr int RING = 8192, TAP = 32, PHASE = 512; constexpr float LE
 
 juce::String lpp::keyName(int n) { static const char *k[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }; return k[n % 12] + juce::String(n / 12 - 2); }
 juce::String lpp::chordName(int c) { if (c < 0) return {}; static const char *k[] = { "C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B" }; const int q = c & 255; return juce::String(k[(c >> 8) % 12]) + (q == 255 ? "*" : lap::Chord::kindName(q)); }
+juce::String lpp::rhythmName(int i, bool sixties) { return (sixties ? lap::RHYTHMS60 : lap::RHYTHMS)[lap::rhythmFor(i)].name; }
+juce::String lpp::nameOf(int p, bool sixties) { return sixties && p == DIRT ? "DRIVE" : sixties && p == SPRING ? "CHAMBER" : DEF[p].name; }
+juce::String lpp::shownAs(int p, float v, bool sixties) { const int i = juce::roundToInt(v); if (p == RHYTHM) return rhythmName(i, sixties); if (p == SCALE && sixties) return lap::SCALES60[juce::jlimit(0, lap::NSCALE - 1, i)].name; if (p == WHEEL && sixties) return i ? "BAR" : "VIBRATO"; return shownAs(p, v); }
 juce::String lpp::shownAs(int p, float v)
 {
     const int i = juce::roundToInt(v);
     if (p == RHYTHM) return lap::RHYTHMS[lap::rhythmFor(i)].name;
     if (p == WHEEL) return i ? "BAR" : "VIBRATO";
-    if (p == STRINGS) return juce::String(juce::jlimit(1, 3, i + 1));
+    if (p == STRINGS) return i >= 3 ? juce::String("KEYS") : juce::String(juce::jlimit(1, 3, i + 1));
     if (p == SPLIT) return keyName(juce::jlimit(0, 127, i));
     if (p == OCTAVE) return (i > 0 ? "+" : "") + juce::String(i);
     if (p == SCALE) return lap::SCALES[juce::jlimit(0, lap::NSCALE - 1, i)].name;
     if (p == KEY) return i <= 0 ? juce::String("AUTO") : chordName(((i - 1) % 12) << 8);
+    if (p == STYLE) return i ? "60s" : "DIRTY";
     if (isChoice(p)) return i ? "ON" : "OFF";
     if (p == VOL) return (v > .05f ? "+" : "") + juce::String(v, 1) + " dB";
     return juce::String(juce::roundToInt(100 * v)) + " %";
@@ -26,8 +30,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout LapProcessor::layout()
     juce::AudioProcessorValueTreeState::ParameterLayout l;
     for (int p = 0; p < NPARAM; p++) {
         auto &d = DEF[p]; const juce::ParameterID id { d.id, 1 }; const auto name = juce::String(d.name).toLowerCase();
-        if (isChoice(p)) { juce::StringArray a; for (int i = 0; i <= (int)d.hi; i++) a.add(shownAs(p, (float)i)); l.add(std::make_unique<juce::AudioParameterChoice>(id, name, a, (int)d.def)); continue; }
-        l.add(std::make_unique<juce::AudioParameterFloat>(id, name, juce::NormalisableRange<float>(d.lo, d.hi, p == SPLIT || p == OCTAVE ? 1.f : 0.f), d.def, juce::AudioParameterFloatAttributes()
+        if (isChoice(p)) { juce::StringArray a; for (int i = 0; i <= (int)d.hi; i++) a.add(shownAs(p, (float)i)); l.add(std::make_unique<juce::AudioParameterChoice>(id, name, a, (int)startOf(p, true))); continue; }
+        l.add(std::make_unique<juce::AudioParameterFloat>(id, name, juce::NormalisableRange<float>(d.lo, d.hi, p == SPLIT || p == OCTAVE ? 1.f : 0.f), startOf(p, true), juce::AudioParameterFloatAttributes()
             .withStringFromValueFunction([p](float v, int) { return shownAs(p, v); })
             .withValueFromStringFunction([p](const juce::String &t) { if (p == SPLIT) { for (int n = 0; n < 128; n++) if (keyName(n).equalsIgnoreCase(t.trim())) return (float)n; return t.getFloatValue(); } return p == VOL || p == OCTAVE ? t.getFloatValue() : t.getFloatValue() / 100; })));
     }
@@ -51,7 +55,7 @@ void LapProcessor::prepareToPlay(double sr, int)
 void LapProcessor::controls()
 {
     auto &k = trio->k; k.slide = value(SLIDE); k.glide = value(GLIDE); k.vib = value(VIB); k.sustain = value(SUSTAIN); k.guitar = value(GUITAR); k.bass = value(BASS); k.swing = value(SWING); k.loose = value(LOOSE); k.dirt = value(DIRT); k.tremolo = value(TREMOLO); k.spring = value(SPRING); k.room = value(ROOM); k.tone = value(TONE);
-    k.rhythm = choice(RHYTHM); k.bar = choice(WHEEL) > 0; k.magnet = choice(MAGNET) > 0; k.strings = choice(STRINGS) + 1; k.hold = choice(HOLD) > 0; k.solo = choice(SOLO) > 0; k.mpe = choice(MPE) > 0; k.spread = choice(SPREAD) > 0; k.split = choice(SPLIT); trio->har.tune = choice(SCALE); trio->har.tonic = choice(KEY) - 1; trio->har.octave = choice(OCTAVE) + (choice(HIGH) > 0 ? 1 : 0); trio->bpm = bpm;
+    k.rhythm = choice(RHYTHM); k.bar = choice(WHEEL) > 0; k.magnet = choice(MAGNET) > 0; k.sixties = choice(STYLE) > 0; k.autos = choice(STRINGS) == 3; k.strings = std::min(choice(STRINGS) + 1, 3); k.hold = choice(HOLD) > 0; k.solo = choice(SOLO) > 0; if (const bool m = choice(MPE) > 0; m != k.mpe) { k.mpe = m; trio->steel.quiet(); }      /* (a held key would be let go on another channel) */ k.spread = choice(SPREAD) > 0; k.split = choice(SPLIT); trio->har.tune = choice(SCALE); trio->har.tonic = choice(KEY) - 1; trio->har.octave = choice(OCTAVE) + (choice(HIGH) > 0 ? 1 : 0); trio->bpm = bpm;
 }
 /* 64 more samples of the three */
 void LapProcessor::more()
@@ -64,7 +68,7 @@ void LapProcessor::more()
 void LapProcessor::handle(const juce::MidiMessage &m)
 {
     if (!made) return; auto &b = *trio; const int ch = juce::jlimit(1, 16, m.getChannel()); const bool own = value(MPE) > .5f && ch > 1;
-    if (m.isNoteOn()) { const int n = m.getNoteNumber(); if (tuning.skips(n)) return; asleep = 0; if (own) b.steel.chNow[ch] = b.steel.chBend[ch]; b.on(n, m.getFloatVelocity(), own ? ch : 1); }
+    if (m.isNoteOn()) { const int n = m.getNoteNumber(); if (tuning.skips(n)) return; if (asleep >= 1 << 19) trio->awake = true; asleep = 0; if (own) b.steel.chNow[ch] = b.steel.chBend[ch]; b.on(n, m.getFloatVelocity(), own ? ch : 1); }
     else if (m.isNoteOff()) b.off(m.getNoteNumber(), own ? ch : 1);
     else if (m.isPitchWheel()) { const float x = (float)(m.getPitchWheelValue() - 8192) / 8192.f; if (own) b.steel.chBend[ch] = x; else b.steel.bendTo = x; }
     else if (m.isChannelPressure()) b.steel.press = (float)m.getChannelPressureValue() / 127.f; else if (m.isAftertouch()) b.steel.press = (float)m.getAfterTouchValue() / 127.f;
@@ -89,7 +93,19 @@ void LapProcessor::setCurrentProgram(int i)
 {
     if (i < 0 || i >= getNumPrograms()) return;
     program = i; setUserName({}); float v[NPARAM]; for (int p = 0; p < NPARAM; p++) v[p] = DEF[p].def; for (auto &s : presets()[(size_t)i].set) v[s.p] = s.v;
+    if (const int to = (int)v[STYLE], now = choice(STYLE); to != now) { hands(now, to); }
     for (int p = 0; p < NPARAM; p++) if (ofTheSound(p)) params[p]->setValueNotifyingHost(params[p]->convertTo0to1(v[p]));
+}
+/* HIGH and the scale belong to the side, not to the sound: the drive-in begins high and in SUNSET, the beach bar as it always did */
+void LapProcessor::hands(int now, int to)
+{
+    auto &a = own[now]; a = { true, choice(HIGH), choice(SCALE) }; const auto b = own[to].been ? own[to] : Own { true, to, to }; for (auto [p, v] : { std::pair<int, int> { HIGH, b.high }, { SCALE, b.scale } }) params[p]->setValueNotifyingHost(params[p]->convertTo0to1((float)v));
+}
+void LapProcessor::dress(int style)
+{
+    const int now = choice(STYLE); if (style == now || style < 0 || style > 1) return; auto &a = left[now]; a.been = true; a.program = program; a.user = userName(); for (int p = 0; p < NPARAM; p++) a.v[p] = value(p);
+    auto &b = left[style]; if (!b.been) { setCurrentProgram(FIRST[style]); return; }
+    hands(now, style); program = b.program; setUserName(b.user); for (int p = 0; p < NPARAM; p++) if (ofTheSound(p)) params[p]->setValueNotifyingHost(params[p]->convertTo0to1(p == STYLE ? (float)style : b.v[p]));
 }
 void LapProcessor::getStateInformation(juce::MemoryBlock &dest)
 {
@@ -98,7 +114,10 @@ void LapProcessor::getStateInformation(juce::MemoryBlock &dest)
 }
 void LapProcessor::setStateInformation(const void *data, int size)
 {
-    if (auto x = getXmlFromBinary(data, size)) if (x->hasTagName(apvts.state.getType())) { auto t = juce::ValueTree::fromXml(*x); uiScale = (double)t.getProperty("uiScale", 0.0); program = juce::jlimit(0, getNumPrograms() - 1, (int)t.getProperty("program", 0)); setUserName(t.getProperty("user", "").toString()); midiLearn.load(t, *this); apvts.replaceState(t); }
+    if (auto x = getXmlFromBinary(data, size)) if (x->hasTagName(apvts.state.getType())) { auto t = juce::ValueTree::fromXml(*x); uiScale = (double)t.getProperty("uiScale", 0.0); program = juce::jlimit(0, getNumPrograms() - 1, (int)t.getProperty("program", 0)); setUserName(t.getProperty("user", "").toString()); midiLearn.load(t, *this);
+        /* a song from before STYLE: it was made on the beach. What it does not know is as it was then, not as a new LAPIDAR begins */
+        for (int p = 0; p < NPARAM; p++) if (!t.getChildWithProperty("id", DEF[p].id).isValid()) { juce::ValueTree c("PARAM"); c.setProperty("id", DEF[p].id, nullptr); c.setProperty("value", DEF[p].def, nullptr); t.appendChild(c, nullptr); }
+        apvts.replaceState(t); }
 }
 juce::AudioProcessorEditor *LapProcessor::createEditor() { return new LapEditor(*this); }
 juce::AudioProcessor *JUCE_CALLTYPE createPluginFilter() { return new LapProcessor(); }

@@ -1,12 +1,6 @@
-b00 b20
-b01 b21
-b02 b22
-b03 b23
-b10 l0
-b11 t1
-b12 t2
-b13 bar
-j0 j1
-knob0
-knob1
-knob2
+s_b11
+s_b12
+s_b13
+s_b20
+s_b21
+s_j0 s_j1

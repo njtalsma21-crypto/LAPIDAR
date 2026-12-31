@@ -3,16 +3,17 @@
 #include "SwtdHelp.h"
 
 static const swtd::ManLine kManual[] = {
-    { 'P', "An old lap steel guitar in a beach bar after midnight, and two people behind it who play the rhythm. Real strings, a bar of steel, a tired amp.", "" },
+    { 'P', "A lap steel guitar with two faces, and two people behind it who play the rhythm. 60s: a drive-in at dusk, clean and full. DIRTY: a beach bar after midnight, old wood and a tired amp.", "" },
     { 'H', "A song in 10 seconds", "" },
     { 'R', "STEP 1 Load it", "Put LAPIDAR on an instrument track. It's under the maker swtdr34mz." },
     { 'R', "STEP 2 Left hand", "Hold a chord below C3, or one or two fingers (in C: A gives A minor, G gives G): guitar and bass play it, in time with your song. While the song stands still they play on their own." },
-    { 'R', "STEP 3 Right hand", "Play the melody from C3 up. Hold one key and press the next: the bar slides there, and the right hand strikes the string again. Play a fast run and it becomes one long slide." },
+    { 'R', "STEP 3 Right hand", "Play the melody from C3 up. Let go between the keys and every note is plucked. Hold one and press the next: the bar slides there. Two or three keys at once work the same way." },
     { 'R', "STEP 4 Wait", "Let a long note stand. After a moment the bar begins to roll." },
     { 'R', "Names", "C3 is the middle C (MIDI 60). FL Studio calls it C5, some others C4." },
+    { 'R', "60s or DIRTY", "The two keys on the right switch the look, the sound, the six rhythms and the scales. Each side keeps its own knobs." },
     { 'H', "The left hand", "" },
     { 'R', "One key", "The chord it has in the key of your song. In C: C, F and G are major, D, E and A minor, B gives the G7. Two keys, a third, a fifth or a seventh: the rest is filled in. Three or more are exactly your chord." },
-    { 'R', "The six cards", "Six rhythms: two step, slow swing, island strum, waltz, rumba, ballad. SWING moves the off beats, LOOSE makes the two of them human." },
+    { 'R', "The six cards", "Six rhythms a side. 60s: hula shuffle, two step, porch strum, walking bass, easy hula, ballad. DIRTY: two step, slow swing, island strum, waltz, rumba, ballad. SWING moves the off beats, LOOSE makes the two of them human." },
     { 'R', "Your song is fast?", "Each rhythm has the tempo it belongs to. In a fast song the two count half as fast, still in time." },
     { 'R', "The waltz", "In a song in 3/4 it lies in your bars. In 4/4 its one is where you strike the first chord." },
     { 'R', "HOLD", "They play on when you let go. Without HOLD they stop with your hand." },
@@ -26,10 +27,11 @@ static const swtd::ManLine kManual[] = {
     { 'R', "Key: AUTO", "The white keys, C major and A minor, until your chords clearly belong to another key. Or choose it yourself. Every key plays the note of its own name or the one beside it." },
     { 'R', "MAGNET, STRINGS", "They keep to the scale as well." },
     { 'H', "The bar", "" },
-    { 'R', "SLIDE", "A phrase begins a fret too low, now and then two, rests there and is pushed up." },
+    { 'R', "SLIDE", "The first note after a rest begins a fret or two too low and is pushed up. On KEYS always or never, on 3 and 2 now and then." },
     { 'R', "GLIDE", "How long the way takes from a held note to the next." },
     { 'R', "WHEEL on BAR", "The mod wheel is the bar. Hold a note and push: up to an octave higher, without a new pick. With MAGNET on it settles on a note that fits." },
-    { 'R', "STRINGS", "One string; two, the sixths of the islands; three, the chord. The bar slides them together." },
+    { 'R', "STRINGS on KEYS", "Every key is a string. Let go before the next one and it is plucked; hold over and the bar slides there, with two or three strings just the same. A soft key is a pure slide, a hard one is heard." },
+    { 'R', "STRINGS on 3, on 2", "One finger is enough: three, the chord; two, the sixths of the islands. LAPIDAR decides when to slide." },
     { 'R', "Pitch wheel, pressure", "Two semitones up and down. Pressure rolls the bar, like the mod wheel on VIBRATO." },
     { 'R', "MPE", "Every finger bends its own string. SPREAD lays them from left to right." },
     { 'H', "The amp", "" },
@@ -39,7 +41,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "Right click", "On a knob: your DAW's menu and MIDI learn." },
     { 'R', "Double click", "On a knob: its first value. Ctrl or Cmd and a click: type a value." },
     { 'R', "A click on BAR, BAND or AMP", "Brings that part closer." },
-    { 'R', "Your sounds", "SAVE keeps them in Documents/swtdr34mz/LAPIDAR/Presets. They stay through every update." },
+    { 'R', "Your sounds", "INIT goes back to the first sound of the side you are on: DRIVE-IN on 60s, INIT on DIRTY. SAVE keeps yours in Documents/swtdr34mz/LAPIDAR/Presets. They stay through every update." },
     { 'P', "LAPIDAR by swtdr34mz.", "" },
     { 0, nullptr, nullptr }
 };
