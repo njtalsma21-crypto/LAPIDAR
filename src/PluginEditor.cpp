@@ -256,6 +256,23 @@ LapEditor::LapEditor(LapProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(
         return f; });
     values = std::make_unique<swtd::ValueEntry>(this, *tips);
     welcome::firstRun("LAPIDAR", false);
+
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_jpg, BinaryData::panel_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_neon_jpg, BinaryData::panel_pool_neon_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_angel_chrome_jpg, BinaryData::panel_angel_chrome_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_cans_jpg, BinaryData::panel_pool_cans_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_dolls_jpg, BinaryData::panel_pool_dolls_jpgSize));
+
+    panel.addAndMakeVisible(skinsButton);
+    skinsButton.onClick = [this]
+    {
+        if (!skins.isEmpty())
+        {
+            currentSkinIndex = (currentSkinIndex + 1) % skins.size();
+            repaint();
+        }
+    };
+
     if (welcome::pending("LAPIDAR")) {
         welcome::Card::Info i; i.plugin = "LAPIDAR"; i.title = "Lapidar"; i.signature = { "DRIVE-IN", "TWO STRAWS", "TAIL LIGHTS" }; i.glow = panel.aqua();
         card = std::make_unique<welcome::Card>(i); card->onClose = [me = juce::Component::SafePointer<LapEditor>(this)] { if (me != nullptr) me->card.reset(); }; addAndMakeVisible(*card); card->setBounds(getLocalBounds());
