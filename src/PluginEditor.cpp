@@ -184,7 +184,13 @@ void Panel::make(Look &l, double s)
 }
 void Panel::paint(juce::Graphics &g)
 {
-    if (const auto &d = look().dark; d.isValid()) { g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality); g.setOpacity(1); g.drawImage(d, juce::Rectangle<float>(0, 0, W, H)); } else g.fillAll(juce::Colours::black); const auto clip = g.getClipBounds();
+    if (const auto &d = look().dark; d.isValid()) { g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality); g.setOpacity(1); g.drawImage(d, juce::Rectangle<float>(0, 0, W, H)); } else g.fillAll(juce::Colours::black);
+    if (auto *ed = findParentComponentOfClass<LapEditor>())
+    {
+        if (ed->currentSkinIndex > 0 && ed->currentSkinIndex < ed->skins.size())
+            g.drawImage(ed->skins[ed->currentSkinIndex], juce::Rectangle<float>(0, 0, W, H));
+    }
+    const auto clip = g.getClipBounds();
     if (neonShown > 0 && clip.intersects(place(SIGN))) { g.setOpacity(juce::jmin(1.0f, neonShown)); g.drawImage(look().piece[SIGN], place(SIGN).toFloat()); g.setOpacity(1); }
     if (!clip.intersects(DISPLAY)) return; const juce::String t = shown >= 0 ? nameOf(shown, style > 0) + "   " + shownAs(shown, proc.value(shown), style > 0) : note.isNotEmpty() ? note : !proc.loaded() ? juce::String("LOADING") : soundName(); const bool side = shown < 0 && note.isEmpty() && chord.isNotEmpty();
     { auto r = NAME.toFloat().translated(0, 3); if (side) r = r.withTrimmedRight(74).withTrimmedLeft(20); auto f = font(30, .05f); if (const float w = juce::GlyphArrangement::getStringWidth(f, t), room = r.getWidth() - 8; w > room) f = f.withHeight(juce::jmax(17.0f, 30 * room / w)); g.setFont(f); glowText(g, aqua(), t, r, ink()); }
@@ -263,13 +269,13 @@ LapEditor::LapEditor(LapProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(
     skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_cans_jpg, BinaryData::panel_pool_cans_jpgSize));
     skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_dolls_jpg, BinaryData::panel_pool_dolls_jpgSize));
 
-    panel.addAndMakeVisible(skinsButton);
+      panel.addAndMakeVisible(skinsButton);
     skinsButton.onClick = [this]
     {
         if (!skins.isEmpty())
         {
             currentSkinIndex = (currentSkinIndex + 1) % skins.size();
-            repaint();
+            panel.repaint();
         }
     };
 
