@@ -3,7 +3,7 @@
 #include "SwtdHelp.h"
 
 static const swtd::TipText kTips[] = {
-    { "SLIDE", u8"How often a phrase begins a fret too low, now and then two, and is pushed up into its note. Down: every note begins on the spot." },
+    { "SLIDE", u8"The start of a phrase from below. With STRINGS on KEYS: all the way down never, then always, one fret, from the middle on two. On 3 and 2: how often." },
     { "GLIDE", u8"How long the bar takes from one held note to the next. Hold a key and play another: the bar slides there and the string is struck again on the way, softly if it still rings, clearly if it has faded or you hit the key hard. Fast keys are one long slide with a single pick." },
     { "VIBRATO", u8"The bar rolls by itself when a note stands still for a moment. How far it rolls. The mod wheel and pressure add more." },
     { "SUSTAIN", u8"How long the strings ring under the bar." },
@@ -34,7 +34,7 @@ static const swtd::TipText kTips[] = {
     { "TAILWIND", u8"An easy hula: open strings, few strokes, a lot of air." },
     { "WHEEL", u8"What the mod wheel does. VIBRATO: it rolls the bar. BAR: it is the bar. Hold a note and push the wheel: up to an octave higher, and back." },
     { "MAGNET", u8"For the wheel on BAR. On: when the bar comes to rest it settles on a note that fits the chord. Off: it stays exactly where you leave it." },
-    { "STRINGS", u8"How many strings the bar lies on: one; two, the sweet sixths of the islands; or three, the whole chord. The bar pushes them all together. On the 60s side: KEYS, every key is a string: let go and the next one is plucked, hold over and the bar slides there, two or three strings at once if you like; or two, or one. Strike it a fret too low and push it up." },
+    { "STRINGS", u8"KEYS: your hand decides, every key is a string. Let go before the next one and it is plucked, hold over and the bar slides there, with two or three keys just the same. 3 and 2: one finger plays the whole chord or the sweet sixths, and LAPIDAR decides when to slide." },
     { "HOLD", u8"The rhythm goes on when you let go of the chord. The next chord changes it, HOLD off ends it." },
     { "SOLO", u8"The steel guitar alone, over the whole keyboard. No rhythm." },
     { "HIGH", u8"The melody one octave higher, chords and bass stay. A note you hold stays where it is; play the next one bound and the bar slides up there. Right click: MIDI Learn, for a pad or a pedal that sends a CC." },

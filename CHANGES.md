@@ -5,7 +5,7 @@
 - [minor] The 60s sound: a clean, full steel guitar, played with a heavy bar
 - The strings die away like real ones, the overtones first. Bound keys move the bar, a quick run is one long slide
 - Seven scales of the time for it: SUNSET, JUKEBOX, TEARDROP, TIKI BAR, MOONLIGHT, MIDNIGHT and SURF. This side begins with HIGH on
-- [minor] STRINGS on KEYS, for the 60s side: every key is a string, and your hand decides what the bar does. Let go before the next note and it is plucked; hold over and the bar slides there, one string, two or a whole chord, as loud as you play it
+- [minor] STRINGS on KEYS, on both sides: every key is a string, and your hand decides what the bar does. Let go before the next note and it is plucked; hold over and the bar slides there, one string, two or a whole chord, as loud as you play it. STRINGS on 3 and 2 play as before, and so do your songs
 - Five grooves measured on a small Hawaiian band, from a hula shuffle to a walking bass, and a ballad
 - Fixed: after a rest in which a knob was turned or a sound was changed, the first note was a little too soft
 - Three new sounds for it: DRIVE-IN, TWO STRAWS and TAIL LIGHTS. Songs made with LAPIDAR so far stay on DIRTY and sound as before
