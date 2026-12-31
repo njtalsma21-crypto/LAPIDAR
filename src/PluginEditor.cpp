@@ -247,7 +247,11 @@ void Panel::tick(float dt)
 void Panel::timerCallback() { const double now = juce::Time::getMillisecondCounterHiRes(); const float dt = last > 0 ? (float)juce::jlimit(0.001, 0.05, (now - last) * 0.001) : 0.016f; last = now; tick(dt); }
 
 LapEditor::LapEditor(LapProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(*this, panel, Panel::W, Panel::H, panel.aqua(), panel.aqua()), proc(p)
+    LapEditor::LapEditor(LapProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(*this, panel, Panel::W, Panel::H, panel.aqua(), panel.aqua()), proc(p)
 {
+    // ... your existing code ...
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_dolls_jpg, BinaryData::panel_pool_dolls_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_cadillac_jpg, BinaryData::panel_cadillac_jpgSize));
     addAndMakeVisible(panel); zoom.setSections(Panel::sections()); panel.dressed = [this] { zoom.setColour(panel.aqua()); };
     setResizable(true, true); setResizeLimits(Panel::W * 2 / 5, Panel::H * 2 / 5, Panel::W * 2, Panel::H * 2); getConstrainer()->setFixedAspectRatio((double)Panel::W / Panel::H);
     const bool kept = proc.uiScale > 0.1; double s = kept ? proc.uiScale : winsize::last(0);
