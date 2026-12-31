@@ -98,13 +98,14 @@ public:
     lp_ui::Panel panel;
     szoom::Driver zoom;                      /* (after the panel: gone before it) */
     juce::Component *welcomeCard() const { return card.get(); }
+    juce::Array<juce::Image> skins;
+    int currentSkinIndex = 0;
+
 private:
     void timerCallback() override;
     std::unique_ptr<swtd::Tips> tips; std::unique_ptr<swtd::ValueEntry> values; std::unique_ptr<welcome::Card> card;
     double wanted() const;
     LapProcessor &proc; bool ready = false; double nearBefore = 0;
     juce::TextButton skinsButton { "SKINS" };
-    juce::Array<juce::Image> skins;
-    int currentSkinIndex = 0;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LapEditor)
 };
