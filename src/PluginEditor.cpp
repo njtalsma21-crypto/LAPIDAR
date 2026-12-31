@@ -296,6 +296,7 @@ LapEditor::LapEditor(LapProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(
         card = std::make_unique<welcome::Card>(i); card->onClose = [me = juce::Component::SafePointer<LapEditor>(this)] { if (me != nullptr) me->card.reset(); }; addAndMakeVisible(*card); card->setBounds(getLocalBounds());
     }
 }
+    }
 LapEditor::~LapEditor() { stopTimer(); if (proc.uiScale > 0.1) winsize::remember(proc.uiScale); }
 double LapEditor::wanted() const
 {
