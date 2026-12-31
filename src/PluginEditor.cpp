@@ -279,6 +279,7 @@ LapEditor::LapEditor(LapProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(
     skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_angel_chrome_jpg, BinaryData::panel_angel_chrome_jpgSize));
     skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_cans_jpg, BinaryData::panel_pool_cans_jpgSize));
     skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_dolls_jpg, BinaryData::panel_pool_dolls_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_cadillac_jpg, BinaryData::panel_cadillac_jpgSize)); 
 
       panel.addAndMakeVisible(skinsButton);
     skinsButton.onClick = [this]
