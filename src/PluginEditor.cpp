@@ -303,6 +303,12 @@ void LapEditor::timerCallback()      /* also when the window moves to a screen w
 void LapEditor::resized()
 {
     const float s = (float)getWidth() / (float)Panel::W; panel.setTopLeftPosition(0, 0); zoom.resized(); if (card != nullptr) card->setBounds(getLocalBounds());
+    skinsButton.setBounds(lp_ui::Panel::W - 180, lp_ui::Panel::H - 48, 150, 32);
+    skinsButton.toFront(false);
+    if (ready) { proc.uiScale = s; startTimer(160); }       /* while it is drawn larger the pictures only stretch */
+}
+{
+    const float s = (float)getWidth() / (float)Panel::W; panel.setTopLeftPosition(0, 0); zoom.resized(); if (card != nullptr) card->setBounds(getLocalBounds());
     skinsButton.setBounds(getWidth() - 180, getHeight() - 48, 150, 32);
     skinsButton.toFront(false);
     if (ready) { proc.uiScale = s; startTimer(160); }       /* while it is drawn larger the pictures only stretch */
