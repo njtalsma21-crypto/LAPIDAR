@@ -30,8 +30,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout LapProcessor::layout()
     juce::AudioProcessorValueTreeState::ParameterLayout l;
     for (int p = 0; p < NPARAM; p++) {
         auto &d = DEF[p]; const juce::ParameterID id { d.id, 1 }; const auto name = juce::String(d.name).toLowerCase();
-        if (isChoice(p)) { juce::StringArray a; for (int i = 0; i <= (int)d.hi; i++) a.add(shownAs(p, (float)i)); l.add(std::make_unique<juce::AudioParameterChoice>(id, name, a, (int)d.def)); continue; }
-        l.add(std::make_unique<juce::AudioParameterFloat>(id, name, juce::NormalisableRange<float>(d.lo, d.hi, p == SPLIT || p == OCTAVE ? 1.f : 0.f), d.def, juce::AudioParameterFloatAttributes()
+        if (isChoice(p)) { juce::StringArray a; for (int i = 0; i <= (int)d.hi; i++) a.add(shownAs(p, (float)i)); l.add(std::make_unique<juce::AudioParameterChoice>(id, name, a, (int)startOf(p, true))); continue; }
+        l.add(std::make_unique<juce::AudioParameterFloat>(id, name, juce::NormalisableRange<float>(d.lo, d.hi, p == SPLIT || p == OCTAVE ? 1.f : 0.f), startOf(p, true), juce::AudioParameterFloatAttributes()
             .withStringFromValueFunction([p](float v, int) { return shownAs(p, v); })
             .withValueFromStringFunction([p](const juce::String &t) { if (p == SPLIT) { for (int n = 0; n < 128; n++) if (keyName(n).equalsIgnoreCase(t.trim())) return (float)n; return t.getFloatValue(); } return p == VOL || p == OCTAVE ? t.getFloatValue() : t.getFloatValue() / 100; })));
     }
@@ -104,7 +104,7 @@ void LapProcessor::hands(int now, int to)
 void LapProcessor::dress(int style)
 {
     const int now = choice(STYLE); if (style == now || style < 0 || style > 1) return; auto &a = left[now]; a.been = true; a.program = program; a.user = userName(); for (int p = 0; p < NPARAM; p++) a.v[p] = value(p);
-    auto &b = left[style]; if (!b.been) { setCurrentProgram(style ? 4 : 0); return; }
+    auto &b = left[style]; if (!b.been) { setCurrentProgram(FIRST[style]); return; }
     hands(now, style); program = b.program; setUserName(b.user); for (int p = 0; p < NPARAM; p++) if (ofTheSound(p)) params[p]->setValueNotifyingHost(params[p]->convertTo0to1(p == STYLE ? (float)style : b.v[p]));
 }
 void LapProcessor::getStateInformation(juce::MemoryBlock &dest)
@@ -114,7 +114,10 @@ void LapProcessor::getStateInformation(juce::MemoryBlock &dest)
 }
 void LapProcessor::setStateInformation(const void *data, int size)
 {
-    if (auto x = getXmlFromBinary(data, size)) if (x->hasTagName(apvts.state.getType())) { auto t = juce::ValueTree::fromXml(*x); uiScale = (double)t.getProperty("uiScale", 0.0); program = juce::jlimit(0, getNumPrograms() - 1, (int)t.getProperty("program", 0)); setUserName(t.getProperty("user", "").toString()); midiLearn.load(t, *this); apvts.replaceState(t); }
+    if (auto x = getXmlFromBinary(data, size)) if (x->hasTagName(apvts.state.getType())) { auto t = juce::ValueTree::fromXml(*x); uiScale = (double)t.getProperty("uiScale", 0.0); program = juce::jlimit(0, getNumPrograms() - 1, (int)t.getProperty("program", 0)); setUserName(t.getProperty("user", "").toString()); midiLearn.load(t, *this);
+        /* a song from before STYLE: it was made on the beach. What it does not know is as it was then, not as a new LAPIDAR begins */
+        for (int p = 0; p < NPARAM; p++) if (!t.getChildWithProperty("id", DEF[p].id).isValid()) { juce::ValueTree c("PARAM"); c.setProperty("id", DEF[p].id, nullptr); c.setProperty("value", DEF[p].def, nullptr); t.appendChild(c, nullptr); }
+        apvts.replaceState(t); }
 }
 juce::AudioProcessorEditor *LapProcessor::createEditor() { return new LapEditor(*this); }
 juce::AudioProcessor *JUCE_CALLTYPE createPluginFilter() { return new LapProcessor(); }

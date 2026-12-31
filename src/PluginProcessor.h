@@ -36,6 +36,9 @@ inline const std::vector<Preset> &presets()
         { "TAIL LIGHTS", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .72f }, { VIB, .55f }, { SUSTAIN, .80f }, { GUITAR, .46f }, { BASS, .56f }, { SWING, .60f }, { LOOSE, .30f }, { DIRT, .22f }, { TREMOLO, .34f }, { SPRING, .74f }, { ROOM, .34f }, { TONE, .72f }, { RHYTHM, 2 }, { STRINGS, 3 } } } };
     return p;
 }
+/* where a side begins: the beach bar with the values above, the drive-in with its first sound, high and in SUNSET. A new LAPIDAR opens in the drive-in */
+constexpr int FIRST[2] = { 0, 4 };
+inline float startOf(int p, bool sixties) { float v = DEF[p].def; if (sixties) { if (p == HIGH || p == SCALE) return 1; for (auto &s : presets()[(size_t)FIRST[1]].set) if (s.p == p) v = s.v; } return v; }
 }
 class LapProcessor : public juce::AudioProcessor, public swtd::MidiLearnHost
 {
@@ -74,7 +77,7 @@ public:
     std::unique_ptr<lap::Trio> trio;
     juce::SharedResourcePointer<Tones> tones;
     double uiScale = 0.0;
-    std::atomic<int> program { 0 };
+    std::atomic<int> program { lpp::FIRST[1] };
     bool sixties() const { return value(lpp::STYLE) > .5f; }
     void hands(int now, int to); struct Own { bool been = false; int high = 0, scale = 0; } own[2];      /* what each side keeps for itself */
     void dress(int style);      /* the other style, with the knobs as they were left there; the first time its own first sound */

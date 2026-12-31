@@ -49,7 +49,7 @@ void Control::mouseUp(const juce::MouseEvent &) { if (!open) return; open = fals
 void Control::mouseDoubleClick(const juce::MouseEvent &e)
 {
     if (e.mods.isPopupMenu()) return;
-    auto *p = panel.proc.param(param); swtd::gestureTouch(this, p); p->setValueNotifyingHost(p->getDefaultValue()); start = p->getValue();
+    auto *p = panel.proc.param(param); swtd::gestureTouch(this, p); p->setValueNotifyingHost(p->convertTo0to1(startOf(param, panel.style > 0))); start = p->getValue();
 }
 void Control::mouseWheelMove(const juce::MouseEvent &, const juce::MouseWheelDetails &w)
 {
@@ -76,7 +76,7 @@ void Key::mouseDown(const juce::MouseEvent &e)
     if (kind == DRESS) { if (e.mods.isPopupMenu()) { swtd::MidiLearn::showMenuFor(*this, panel.proc.param(STYLE)); return; } panel.proc.dress(which); panel.say(which ? "60s" : "DIRTY"); return; }
     if (e.mods.isPopupMenu()) { if (param() >= 0) swtd::MidiLearn::showMenuFor(*this, panel.proc.param(param())); return; }
     if (kind == CARD) { panel.set(RHYTHM, (float)which); if (panel.proc.value(SOLO) > .5f) panel.set(SOLO, 0); panel.say(rhythmName(which, panel.style > 0)); } else if (kind == SWITCH) { panel.set(which, panel.proc.value(which) > .5f ? 0.0f : 1.0f); panel.say(juce::String(DEF[which].name) + "   " + shownAs(which, panel.proc.value(which), panel.style > 0)); }
-    else { down = true; if (kind == SAVE) panel.save(); else { panel.proc.setCurrentProgram(panel.style ? 4 : 0); panel.say("INIT"); } }
+    else { down = true; if (kind == SAVE) panel.save(); else { panel.proc.setCurrentProgram(FIRST[panel.style > 0 ? 1 : 0]); panel.say("INIT"); } }
 }
 void Key::mouseUp(const juce::MouseEvent &) { down = false; }
 
@@ -257,7 +257,7 @@ LapEditor::LapEditor(LapProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(
     values = std::make_unique<swtd::ValueEntry>(this, *tips);
     welcome::firstRun("LAPIDAR", false);
     if (welcome::pending("LAPIDAR")) {
-        welcome::Card::Info i; i.plugin = "LAPIDAR"; i.title = "Lapidar"; i.signature = { "BLUE SMOKE", "LAST PALM", "RUSTY BOAT" }; i.glow = panel.aqua();
+        welcome::Card::Info i; i.plugin = "LAPIDAR"; i.title = "Lapidar"; i.signature = { "DRIVE-IN", "TWO STRAWS", "TAIL LIGHTS" }; i.glow = panel.aqua();
         card = std::make_unique<welcome::Card>(i); card->onClose = [me = juce::Component::SafePointer<LapEditor>(this)] { if (me != nullptr) me->card.reset(); }; addAndMakeVisible(*card); card->setBounds(getLocalBounds());
     }
 }
