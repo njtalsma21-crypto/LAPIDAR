@@ -247,7 +247,14 @@ void Panel::tick(float dt)
 void Panel::timerCallback() { const double now = juce::Time::getMillisecondCounterHiRes(); const float dt = last > 0 ? (float)juce::jlimit(0.001, 0.05, (now - last) * 0.001) : 0.016f; last = now; tick(dt); }
 
 LapEditor::LapEditor(LapProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(*this, panel, Panel::W, Panel::H, panel.aqua(), panel.aqua()), proc(p)
-    LapEditor::LapEditor(LapProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(*this, panel, Panel::W, Panel::H, panel.aqua(), panel.aqua()), proc(p)
+{
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_jpg, BinaryData::panel_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_neon_jpg, BinaryData::panel_pool_neon_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_angel_chrome_jpg, BinaryData::panel_angel_chrome_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_cans_jpg, BinaryData::panel_pool_cans_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_dolls_jpg, BinaryData::panel_pool_dolls_jpgSize));
+    skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_cadillac_jpg, BinaryData::panel_cadillac_jpgSize));
+    
 {
     // ... your existing code ...
     skins.add(juce::ImageCache::getFromMemory(BinaryData::panel_pool_dolls_jpg, BinaryData::panel_pool_dolls_jpgSize));
