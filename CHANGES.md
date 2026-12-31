@@ -1,7 +1,9 @@
 # Changes
 
 ## Unreleased
-- [minor] A second face: 60s, a drive-in at dusk with a tail fin and a milkshake. A clean, full steel guitar with a big chamber, six rhythms and seven scales of its own, and three sounds: DRIVE-IN, TWO STRAWS and TAIL LIGHTS
+
+## 1.2
+- A second face: 60s, a drive-in at dusk with a tail fin and a milkshake. A clean, full steel guitar with a big chamber, six rhythms and seven scales of its own, and three sounds: DRIVE-IN, TWO STRAWS and TAIL LIGHTS
 - One switch changes the look and the sound. The beach bar is still there, it is called DIRTY now, and each side keeps its own knobs
 - A new way to play, on both sides: STRINGS on KEYS. Let go before the next key and it is plucked, hold over and the bar slides there, with one, two or three keys at once. A soft key is a pure slide, a hard one is heard
 - STRINGS on 3 and 2: one finger plays the chord, or two strings, as before. Your songs open on DIRTY and sound as you left them, a new LAPIDAR opens on the 60s side
