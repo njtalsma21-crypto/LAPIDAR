@@ -33,7 +33,20 @@ inline const std::vector<Preset> &presets()
         /* the sixties: STYLE brings its own steel, amp and chamber (DIRT is DRIVE there, SPRING the CHAMBER) */
         { "DRIVE-IN", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .68f }, { VIB, .62f }, { SUSTAIN, .40f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .66f }, { LOOSE, .30f }, { DIRT, .0f }, { TREMOLO, .08f }, { SPRING, .50f }, { ROOM, .22f }, { TONE, .86f }, { RHYTHM, 0 }, { STRINGS, 3 } } },
         { "TWO STRAWS", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .58f }, { VIB, .74f }, { SUSTAIN, .52f }, { GUITAR, .54f }, { BASS, .62f }, { SWING, .62f }, { LOOSE, .36f }, { DIRT, .0f }, { TREMOLO, .16f }, { SPRING, .58f }, { ROOM, .26f }, { TONE, .80f }, { RHYTHM, 5 }, { STRINGS, 3 } } },
-        { "TAIL LIGHTS", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .72f }, { VIB, .55f }, { SUSTAIN, .80f }, { GUITAR, .46f }, { BASS, .56f }, { SWING, .60f }, { LOOSE, .30f }, { DIRT, .22f }, { TREMOLO, .34f }, { SPRING, .74f }, { ROOM, .34f }, { TONE, .72f }, { RHYTHM, 2 }, { STRINGS, 3 } } } };
+        { "TAIL LIGHTS", { { STYLE, 1 }, { SLIDE, .0f }, { GLIDE, .72f }, { VIB, .55f }, { SUSTAIN, .80f }, { GUITAR, .46f }, { BASS, .56f }, { SWING, .60f }, { LOOSE, .30f }, { DIRT, .22f }, { TREMOLO, .34f }, { SPRING, .74f }, { ROOM, .34f }, { TONE, .72f }, { RHYTHM, 2 }, { STRINGS, 3 } } },
+        { "BLEACH SLIDE", { { STYLE, 0 }, { DIRT, .85f }, { SLIDE, .45f }, { SUSTAIN, .70f }, { TREMOLO, .10f }, { ROOM, .40f } } },
+        { "MUDDY AMP", { { STYLE, 0 }, { DIRT, .92f }, { SLIDE, .55f }, { GLIDE, .35f }, { SUSTAIN, .80f }, { ROOM, .55f } } },
+        { "FLANNEL FUZZ", { { STYLE, 0 }, { DIRT, .78f }, { VIB, .30f }, { SUSTAIN, .75f }, { TREMOLO, .25f }, { ROOM, .35f } } },
+        { "GARAGE FEEDBACK", { { STYLE, 0 }, { DIRT, .95f }, { SLIDE, .60f }, { SUSTAIN, .90f }, { LOOSE, .40f }, { ROOM, .65f } } },
+        { "SUBPOP DRONE", { { STYLE, 0 }, { DIRT, .72f }, { GLIDE, .50f }, { SUSTAIN, .85f }, { BASS, .70f }, { ROOM, .50f } } },
+        { "TIDAL DRIP", { { STYLE, 1 }, { DIRT, .25f }, { TREMOLO, .45f }, { ROOM, .85f }, { SLIDE, .40f }, { SUSTAIN, .60f } } },
+        { "PIPELINE TWANG", { { STYLE, 1 }, { DIRT, .35f }, { TREMOLO, .60f }, { ROOM, .75f }, { GUITAR, .80f }, { SWING, .20f } } },
+        { "BOARDWALK REVERB", { { STYLE, 1 }, { DIRT, .15f }, { TREMOLO, .30f }, { ROOM, .95f }, { VIB, .35f }, { SUSTAIN, .65f } } },
+        { "SHARK COVE", { { STYLE, 1 }, { DIRT, .45f }, { TREMOLO, .70f }, { ROOM, .80f }, { SLIDE, .50f }, { BASS, .55f } } },
+        { "SUNSET WOBBLE", { { STYLE, 1 }, { DIRT, .20f }, { TREMOLO, .80f }, { VIB, .50f }, { ROOM, .70f }, { SUSTAIN, .60f } } },
+        { "VOCODER SLIDE", { { STYLE, 0 }, { DIRT, .65f }, { SLIDE, .70f }, { VIB, .45f }, { SUSTAIN, .85f }, { TREMOLO, .75f }, { ROOM, .45f } } },
+        { "MOOG THEREMIN", { { STYLE, 1 }, { DIRT, .10f }, { SLIDE, .90f }, { GLIDE, .95f }, { VIB, .80f }, { SUSTAIN, .95f }, { ROOM, .75f } } }
+    };
     return p;
 }
 /* where a side begins: the beach bar with the values above, the drive-in with its first sound, high and in SUNSET. A new LAPIDAR opens in the drive-in */
